@@ -8,6 +8,7 @@ use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Models\ArticleTag;
 use App\Models\Tag;
+use App\Services\ContentNotificationDispatcher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -26,6 +27,7 @@ class ArticleController extends Controller
             ->withCount(['media as content_imgs_count' => function ($q) {
                 $q->where('collection_name', 'content_imgs');
             }])
+            ->latest()
             ->paginate(10);
         $supportedLocales = \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getSupportedLocales();
         return view("admin.articles.index", compact('articles', 'supportedLocales'));
@@ -100,6 +102,10 @@ class ArticleController extends Controller
             ->withResponsiveImages()
             ->toMediaCollection("featured_imgs");
 
+        if ($article->status === ContentStatus::PUBLISHED) {
+            $this->dispatchReadyTranslationsForArticle($article);
+        }
+
         return to_route('admin.articles.index')->with('success', 'Article Created Successfully.');
     }
 
@@ -109,10 +115,6 @@ class ArticleController extends Controller
 
         if (!$user->hasRole(['super-admin', 'editor'])) {
             abort(403, 'غير مسموح لك بتعديل المقالات.');
-        }
-
-        if (!$user->hasRole(['super-admin', 'editor'])) {
-            abort(403, 'غير مسموح لك بتعديل المقالات الأساسية.');
         }
 
         $article = Article::with('category', 'tags')->findOrFail($article_id);
@@ -153,6 +155,8 @@ class ArticleController extends Controller
                 'label'      => trim($request->label),
                 'status'              => $status,
             ]);
+
+            $article->refresh();
 
             // ✅ 2. تحديث الصورة (إن وُجدت) — يبقى على طريقة الكائن لأن MediaLibrary يحتاج instance
             if ($request->hasFile('featured_img')) {
@@ -196,6 +200,10 @@ class ArticleController extends Controller
             // ✅ 4. تحديث الوسوم
             $tags = $request->input('tags', []);
             $article->tags()->sync($tags);
+
+            if ($article->status === ContentStatus::PUBLISHED) {
+                $this->dispatchReadyTranslationsForArticle($article);
+            }
 
             return to_route('admin.articles.index')->with('success', 'Article Updated Successfully.');
         } catch (\Exception $e) {  // ✅ Throwable بدل Exception
@@ -320,6 +328,8 @@ class ArticleController extends Controller
         $article = Article::findOrFail($article_id);
         $article->update(['status' => ContentStatus::PUBLISHED->value]);
 
+        $this->dispatchReadyTranslationsForArticle($article);
+
         return redirect()->route('admin.articles.pending')->with('success', 'Article approved and published successfully.');
     }
 
@@ -333,5 +343,23 @@ class ArticleController extends Controller
         $article->update(['status' => ContentStatus::DRAFT->value]);
 
         return redirect()->route('admin.articles.pending')->with('success', 'Article rejected and moved back to draft.');
+    }
+
+    private function dispatchReadyTranslationsForArticle(Article $article): void
+    {
+        $article->loadMissing('translations');
+
+        foreach ($article->translations as $translation) {
+            if ($translation->status === ContentStatus::PUBLISHED && is_null($translation->notification_sent_at)) {
+                app(ContentNotificationDispatcher::class)->dispatchIfReady(
+                    translation: $translation,
+                    contentType: 'article',
+                    translationTable: 'article_translations',
+                    parentRelation: 'article',
+                    parentTable: 'articles',
+                    parentForeignKey: 'article_id',
+                );
+            }
+        }
     }
 }

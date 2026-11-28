@@ -78,43 +78,6 @@
                     <p class="text-[11px] text-slate-400 mt-1">Unique internal reference identifier (not shown to visitors).</p>
                 </div>
 
-                {{--
-                <!-- Status Switcher Section -->
-                <div class="bg-white rounded-xl p-4 border border-slate-200">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Publication Status</label>
-                    <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
-                        <div class="flex items-center space-x-3">
-                            <input type="hidden" name="status" value="draft">
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" 
-                                       name="status" 
-                                       value="published" 
-                                       class="sr-only peer status-checkbox"
-                                       {{ old('status', $article->status) == 'published' ? 'checked' : '' }}>
-                                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
-                                <span class="ml-3 text-xs font-semibold text-slate-700 status-label min-w-[60px]">
-                                    {{ old('status', $article->status) == 'published' ? 'Published' : 'Draft' }}
-                                </span>
-                            </label>
-                        </div>
-                        <span class="text-xs text-slate-500 status-description">
-                            {{ old('status', $article->status) == 'published' ? 'Visible to public immediately' : 'Saved as draft' }}
-                        </span>
-                    </div>
-                    @error('status')
-                        <div class="text-red-500 text-xs mt-1 flex items-center gap-1">
-                            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                            </svg>
-                            {{ $message }}
-                        </div>
-                    @enderror
-                </div>
-                --}}
-
-
-
-
                 <!-- Publication Status Section -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Publication Status</label>
@@ -124,9 +87,9 @@
                         <div class="relative">
                             <select name="status" id="status" 
                                     class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 pr-10 outline-none transition bg-white cursor-pointer">
-                                <option value="draft" {{ old('status', $article->status?->value) == 'draft' ? 'selected' : '' }}>Draft (مسودة)</option>
-                                <option value="pending" {{ old('status', $article->status?->value) == 'pending' ? 'selected' : '' }}>Pending (قيد المراجعة)</option>
-                                <option value="published" {{ old('status', $article->status?->value) == 'published' ? 'selected' : '' }}>Published (منشور)</option>
+                                <option value="draft" {{ old('status', $article->status?->value) == 'draft' ? 'selected' : '' }}>Draft</option>
+                                <option value="pending" {{ old('status', $article->status?->value) == 'pending' ? 'selected' : '' }}>Pending</option>
+                                <option value="published" {{ old('status', $article->status?->value) == 'published' ? 'selected' : '' }}>Published</option>
                             </select>
                         </div>
                     @else

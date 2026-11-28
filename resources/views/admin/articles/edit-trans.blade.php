@@ -222,9 +222,9 @@
                             <label for="status" class="input-label">Translation Status <span class="required">*</span></label>
                             <div class="relative">
                                 <select name="status" id="status" class="input-field cursor-pointer pr-10">
-                                    <option value="draft" {{ old('status', $article_trans->status) == 'draft' ? 'selected' : '' }}>Draft (مسودة)</option>
-                                    <option value="pending" {{ old('status', $article_trans->status) == 'pending' ? 'selected' : '' }}>Pending (قيد المراجعة)</option>
-                                    <option value="published" {{ old('status', $article_trans->status) == 'published' ? 'selected' : '' }}>Published (منشور)</option>
+                                    <option value="draft" {{ old('status', $article_trans->status?->value) == 'draft' ? 'selected' : '' }}>Draft</option>
+                                    <option value="pending" {{ old('status', $article_trans->status?->value) == 'pending' ? 'selected' : '' }}>Pending</option>
+                                    <option value="published" {{ old('status', $article_trans->status?->value) == 'published' ? 'selected' : '' }}>Published</option>
                                 </select>
                                 <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
                                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -243,7 +243,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                             </svg>
                             <div>
-                                <span class="text-xs font-semibold text-amber-800 block">Status: {{ ucfirst($article_trans->status) }} (Pending Review on Update)</span>
+                                <span class="text-xs font-semibold text-amber-800 block">Status: {{ ucfirst($article_trans->status?->value) }} (Pending Review on Update)</span>
                                 <span class="text-[11px] text-amber-600">Updating your translation will submit it back for review by an editor.</span>
                             </div>
                         </div>

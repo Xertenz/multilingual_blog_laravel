@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
@@ -41,9 +42,9 @@ class ArticleTranslationController extends Controller
 
         // تحديد الحالة (status) بناءً على صلاحيات المستخدم
         // الكاتب (writer) ترسل ترجمته تلقائياً كـ pending للمراجعة، بينما المحرر/الأدمن يمكنهم نشرها أو حفظها كمسودة
-        $status = 'pending';
+        $status = ContentStatus::PENDING->value;
         if ($request->user()->hasRole(['super-admin', 'editor']) || $request->user()->can('publish-articles')) {
-            $status = $request->input('status', 'draft');
+            $status = $request->input('status', ContentStatus::DRAFT->value);
         }
 
         // 1. استخراج الـ slug أو الاعتماد على الـ title كخيار بديل
@@ -79,7 +80,7 @@ class ArticleTranslationController extends Controller
             'description' => "required|string|min:20",
             'meta_title' => "required|string|min:3",
             'meta_description' => "required|string|min:20",
-            'status' => 'sometimes|in:draft,pending,published',
+            'status' => ['sometimes', new Enum(ContentStatus::class)],
         ]);
 
         try {
@@ -190,7 +191,7 @@ class ArticleTranslationController extends Controller
             'description' => "required|string|min:20",
             'meta_title' => "required|string|min:3",
             'meta_description' => "required|string|min:20",
-            'status' => 'sometimes|in:draft,pending,published',
+            'status' => ['sometimes', new Enum(ContentStatus::class)],
         ]);
 
         try {

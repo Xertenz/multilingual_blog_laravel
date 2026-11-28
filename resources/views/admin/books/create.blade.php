@@ -64,9 +64,9 @@
 
             <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">General Information</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200"> <!-- <-- معدّل من grid-cols-2 إلى grid-cols-3 -->
 
-                    <div class="md:col-span-2">
+                    <div class="md:col-span-3"> <!-- <-- معدّل ليأخذ العرض الكامل -->
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Internal Title <span class="text-red-500">*</span></label>
                         <input type="text" name="label" value="{{ old('label') }}" class="w-full rounded-lg border @error('label') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="e.g., atomic-habits-summary" autocomplete="off">
                         @error('label')
@@ -82,6 +82,7 @@
                             <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                         @enderror
                     </div>
+
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Pages Count</label>
                         <input type="number" name="pages_count" value="{{ old('pages_count') }}" class="w-full rounded-lg border @error('pages_count') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="e.g. 320">
@@ -90,8 +91,21 @@
                         @enderror
                     </div>
 
-                    <!-- 🖼️ حقل الغلاف العام المضاف -->
-                    <div class="md:col-span-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Book Status</label>
+                        <select name="status" class="w-full rounded-lg border @error('status') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                            @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                                <option value="{{ $statusCase->value }}" {{ old('status', \App\Enums\ContentStatus::DRAFT->value) === $statusCase->value ? 'selected' : '' }}>
+                                    {{ ucfirst($statusCase->value) }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('status')
+                            <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                        @enderror
+                    </div> 
+
+                    <div class="md:col-span-3"> <!-- <-- معدّل ليأخذ العرض الكامل -->
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Main Cover Image (Fallback)</label>
                         <input type="file" name="cover_image" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 cursor-pointer">
                         @error('cover_image')
@@ -142,7 +156,7 @@
                                 <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                             @enderror
                         </div>
-
+                        
                         <!-- Affiliate URL & Pricing -->
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div class="md:col-span-2">
@@ -172,13 +186,29 @@
                             </div>
                         </div>
 
-                        <!-- Slug -->
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Slug ({{ strtoupper($localeCode) }})</label>
-                            <input type="text" name="translations[{{ $localeCode }}][slug]" value="{{ old("translations.{$localeCode}.slug") }}" placeholder="Leave blank to auto-generate from title" class="w-full rounded-lg border @error("translations.{$localeCode}.slug") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
-                            @error("translations.{$localeCode}.slug")
-                                <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
-                            @enderror
+                        <!-- Slug & Translation Status (في صف واحد متناسق) -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Slug ({{ strtoupper($localeCode) }})</label>
+                                <input type="text" name="translations[{{ $localeCode }}][slug]" value="{{ old("translations.{$localeCode}.slug") }}" placeholder="Leave blank to auto-generate from title" class="w-full rounded-lg border @error("translations.{$localeCode}.slug") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                                @error("translations.{$localeCode}.slug")
+                                    <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Status ({{ strtoupper($localeCode) }})</label>
+                                <select name="translations[{{ $localeCode }}][status]" class="w-full rounded-lg border @error("translations.{$localeCode}.status") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                                    @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                                        <option value="{{ $statusCase->value }}" {{ old("translations.{$localeCode}.status", \App\Enums\ContentStatus::DRAFT->value) === $statusCase->value ? 'selected' : '' }}>
+                                            {{ ucfirst($statusCase->value) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error("translations.{$localeCode}.status")
+                                    <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
 
                         <!-- Summary -->

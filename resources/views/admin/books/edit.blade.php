@@ -68,9 +68,9 @@
 
             <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">General Information</h3>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200 items-center">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200 items-center">
 
-                    <div class="md:col-span-2">
+                    <div class="md:col-span-3">
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Internal Title <span class="text-red-500">*</span></label>
                         <input type="text" name="label" value="{{ old('label', $book->label ?? '') }}" class="w-full rounded-lg border @error('label') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="e.g., atomic-habits-summary" autocomplete="off">
                         @error('label')
@@ -86,6 +86,7 @@
                             <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                         @enderror
                     </div>
+
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Pages Count</label>
                         <input type="number" name="pages_count" value="{{ old('pages_count', $book->pages_count) }}" class="w-full rounded-lg border @error('pages_count') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
@@ -94,8 +95,26 @@
                         @enderror
                     </div>
 
-                    <!-- 🖼️ حقل الغلاف العام للتعديل مع المعاينة -->
-                    <div class="md:col-span-2">
+                    @php
+                        $currentBookStatus = $book->status instanceof \App\Enums\ContentStatus
+                            ? $book->status->value
+                            : (string) ($book->status ?? \App\Enums\ContentStatus::DRAFT->value);
+                    @endphp
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Book Status</label>
+                        <select name="status" class="w-full rounded-lg border @error('status') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                            @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                                <option value="{{ $statusCase->value }}" {{ old('status', $currentBookStatus) === $statusCase->value ? 'selected' : '' }}>
+                                    {{ ucfirst($statusCase->value) }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('status')
+                            <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="md:col-span-3">
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Main Cover Image (Fallback)</label>
                         <div class="flex items-center gap-3">
                             @if($book->hasMedia('cover_imgs'))
@@ -138,7 +157,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Author Name ({{ strtoupper($localeCode) }}) <span class="text-red-500">*</span></label>
-                                <input type="text" name="translations[{{ $localeCode }}][author]" value="{{ old("translations.{$localeCode}.author", $translation->author ?? '') }}" class="w-full rounded-lg border @error("translations.{$localeCode}.author") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                                <input type="text" name="translations[{{ $localeCode }}][author]" value="{{ old("translations.{$localeCode}.author", $translation->book_author ?? '') }}" class="w-full rounded-lg border @error("translations.{$localeCode}.author") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
                                 @error("translations.{$localeCode}.author")
                                     <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                                 @enderror
@@ -188,13 +207,39 @@
                             </div>
                         </div>
 
-                        <!-- Slug -->
-                        <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Slug ({{ strtoupper($localeCode) }})</label>
-                            <input type="text" name="translations[{{ $localeCode }}][slug]" value="{{ old("translations.{$localeCode}.slug", $translation->slug ?? '') }}" class="w-full rounded-lg border @error("translations.{$localeCode}.slug") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
-                            @error("translations.{$localeCode}.slug")
-                                <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
-                            @enderror
+                        @php
+                            $currentTransStatus = $translation?->status instanceof \App\Enums\ContentStatus
+                                ? $translation->status->value
+                                : (string) ($translation?->status ?? \App\Enums\ContentStatus::DRAFT->value);
+                        @endphp
+                        <!-- Slug & Translation Status -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="md:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Slug ({{ strtoupper($localeCode) }})</label>
+                                <input type="text" name="translations[{{ $localeCode }}][slug]" value="{{ old("translations.{$localeCode}.slug", $translation->slug ?? '') }}" class="w-full rounded-lg border @error("translations.{$localeCode}.slug") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                                @error("translations.{$localeCode}.slug")
+                                    <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            @php
+                                $currentTransStatus = $translation?->status instanceof \App\Enums\ContentStatus
+                                    ? $translation->status->value
+                                    : (string) ($translation?->status ?? \App\Enums\ContentStatus::DRAFT->value);
+                            @endphp
+                            <div> <!-- <-- مضاف -->
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Status ({{ strtoupper($localeCode) }})</label>
+                                <select name="translations[{{ $localeCode }}][status]" class="w-full rounded-lg border @error("translations.{$localeCode}.status") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                                    @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                                        <option value="{{ $statusCase->value }}" {{ old("translations.{$localeCode}.status", $currentTransStatus) === $statusCase->value ? 'selected' : '' }}>
+                                            {{ ucfirst($statusCase->value) }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                @error("translations.{$localeCode}.status")
+                                    <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                                @enderror
+                            </div>
                         </div>
 
                         <!-- Summary -->
