@@ -10,8 +10,8 @@ return new class extends Migration {
         // 1. الجدول الأساسي للعبة (بيانات عامة)
         Schema::create('games', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            $table->foreignId('game_category_id')->constrained()->cascadeOnDelete(); // فئة اللعبة الزامية
+            $table->foreignId('user_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('category_id')->nullable()->constrained('categories')->nullOnDelete();
             $table->string('label')->unique(); // معرف داخلي
             $table->year('published_year')->nullable(); // سنة الإصدار
             $table->string('developer')->nullable(); // المطور أو الاستوديو

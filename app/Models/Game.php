@@ -28,6 +28,7 @@ class Game extends Model implements HasMedia
         return $this->belongsTo(User::class, 'user_id');
     }
 
+    /*
     public function category(): BelongsTo
     {
         return $this->belongsTo(GameCategory::class, 'game_category_id');
@@ -41,6 +42,25 @@ class Game extends Model implements HasMedia
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(GameTag::class, 'game_tag', 'game_id', 'game_tag_id');
+    }
+    */
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id')
+            ->where('section', 'game');
+    }
+
+    public function translations(): HasMany
+    {
+        return $this->hasMany(GameTranslation::class);
+    }
+
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(Tag::class, 'taggable', 'taggables')
+            ->where('tags.section', 'game')
+            ->withTimestamps();
     }
 
     // دالة مساعدة لجلب الترجمة حسب اللغة الحالية أو الافتراضية

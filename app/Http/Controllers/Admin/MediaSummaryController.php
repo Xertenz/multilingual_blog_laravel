@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Location;
 use App\Models\MediaSummary;
 use App\Models\MediaSummaryCategory;
 use App\Models\MediaSummaryTag;
+use App\Models\Tag;
 use App\Services\ContentNotificationDispatcher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -34,45 +36,48 @@ class MediaSummaryController extends Controller
 
     public function create(Request $request)
     {
-        // ✅ الكاتب مسموح
         if (!$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
             abort(403, 'غير مسموح لك بإنشاء ملخصات الوسائط.');
         }
 
         $locations = Location::with('translations')->get();
 
-        // ✅ الفئات النشطة فقط
-        $categories = MediaSummaryCategory::where('is_active', true)
+        $categories = Category::where('section', 'media_summary')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
             ->with('translations')
             ->get();
 
-        $tags = MediaSummaryTag::with('translations')->get();
+        $tags = Tag::where('section', 'media_summary')
+            ->with('translations')
+            ->get();
 
         return view('admin.media_summaries.create', compact('locations', 'categories', 'tags'));
     }
 
     public function store(Request $request)
     {
-        // ✅ الكاتب مسموح
         if (!$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
             abort(403, 'غير مسموح لك بإنشاء ملخصات الوسائط.');
         }
 
-        // ✅ الكاتب لا يمكنه النشر مباشرة → pending
         $status = ContentStatus::PENDING->value;
         if ($request->user()->hasRole(['super-admin', 'editor']) || $request->user()->can('publish-articles')) {
             $status = $request->input('status', ContentStatus::DRAFT->value);
         }
 
         $request->validate([
-            // ✅ التحقق الصارم: يجب أن تكون الفئة نشطة
-            'media_summary_category_id' => [
+            'category_id' => [
                 'required',
-                Rule::exists('media_summary_categories', 'id')->where('is_active', true),
+                Rule::exists('categories', 'id')
+                    ->where(fn($q) => $q->where('section', 'media_summary')->where('is_active', true)),
             ],
             'label' => 'required|string|unique:media_summaries,label|max:255',
             'tags' => 'nullable|array',
-            'tags.*' => 'integer|exists:media_summary_tags,id',
+            'tags.*' => [
+                'integer',
+                Rule::exists('tags', 'id')->where(fn($q) => $q->where('section', 'media_summary')),
+            ],
             'release_year' => 'nullable|integer|min:1900|max:2100',
             'imdb_rating' => 'nullable|numeric|min:0|max:10',
             'featured_img' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
@@ -82,7 +87,7 @@ class MediaSummaryController extends Controller
         $summary = MediaSummary::create([
             'user_id' => Auth::id(),
             'label' => trim($request->label),
-            'media_summary_category_id' => $request->media_summary_category_id,
+            'category_id' => $request->category_id,
             'release_year' => $request->release_year,
             'imdb_rating' => $request->imdb_rating,
             'status' => $status,
@@ -111,7 +116,6 @@ class MediaSummaryController extends Controller
     {
         $mediaSummary = MediaSummary::with(['translations', 'media', 'tags', 'locations.translations'])->findOrFail($id);
 
-        // ✅ المحرر/المدير: أي سجل. الكاتب: فقط سجله.
         if (
             !$request->user()->hasRole(['super-admin', 'editor'])
             && $mediaSummary->user_id !== $request->user()->id
@@ -121,15 +125,18 @@ class MediaSummaryController extends Controller
 
         $locations = Location::with('translations')->get();
 
-        // ✅ الفئات النشطة + الفئة الحالية (حتى لو كانت معطلة)
-        $categories = MediaSummaryCategory::where(function ($query) use ($mediaSummary) {
-            $query->where('is_active', true)
-                ->orWhere('id', $mediaSummary->media_summary_category_id);
-        })
+        $categories = Category::where('section', 'media_summary')
+            ->where(function ($query) use ($mediaSummary) {
+                $query->where('is_active', true)
+                    ->orWhere('id', $mediaSummary->category_id);
+            })
+            ->orderBy('sort_order')
             ->with('translations')
             ->get();
 
-        $tags = MediaSummaryTag::with('translations')->get();
+        $tags = Tag::where('section', 'media_summary')
+            ->with('translations')
+            ->get();
 
         return view('admin.media_summaries.edit', compact('mediaSummary', 'locations', 'categories', 'tags'));
     }
@@ -138,7 +145,6 @@ class MediaSummaryController extends Controller
     {
         $summary = MediaSummary::findOrFail($id);
 
-        // ✅ المحرر/المدير: أي سجل. الكاتب: فقط سجله.
         if (
             !$request->user()->hasRole(['super-admin', 'editor'])
             && $summary->user_id !== $request->user()->id
@@ -146,7 +152,6 @@ class MediaSummaryController extends Controller
             abort(403, 'غير مسموح لك بتحديث هذا الملخص.');
         }
 
-        // ✅ الكاتب: التعديل يعيد الحالة إلى pending
         $status = $summary->status?->value ?? (string) $summary->status;
         if ($request->user()->hasRole(['super-admin', 'editor']) || $request->user()->can('publish-articles')) {
             $status = $request->input('status', $status);
@@ -155,8 +160,10 @@ class MediaSummaryController extends Controller
         }
 
         $request->validate([
-            // ✅ مرن: يسمح بالفئة الحالية حتى لو كانت معطلة
-            'media_summary_category_id' => 'required|exists:media_summary_categories,id',
+            'category_id' => [
+                'required',
+                Rule::exists('categories', 'id')->where(fn($q) => $q->where('section', 'media_summary')),
+            ],
             'label' => [
                 'required',
                 'string',
@@ -164,7 +171,10 @@ class MediaSummaryController extends Controller
                 Rule::unique('media_summaries', 'label')->ignore($id),
             ],
             'tags' => 'nullable|array',
-            'tags.*' => 'integer|exists:media_summary_tags,id',
+            'tags.*' => [
+                'integer',
+                Rule::exists('tags', 'id')->where(fn($q) => $q->where('section', 'media_summary')),
+            ],
             'release_year' => 'nullable|integer|min:1900|max:2100',
             'imdb_rating' => 'nullable|numeric|min:0|max:10',
             'featured_img' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
@@ -174,7 +184,7 @@ class MediaSummaryController extends Controller
         try {
             MediaSummary::where('id', $id)->update([
                 'label' => trim($request->label),
-                'media_summary_category_id' => $request->media_summary_category_id,
+                'category_id' => $request->category_id,
                 'release_year' => $request->release_year,
                 'imdb_rating' => $request->imdb_rating,
                 'status' => $status,

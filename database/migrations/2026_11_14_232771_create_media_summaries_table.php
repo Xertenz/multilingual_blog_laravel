@@ -11,7 +11,7 @@ return new class extends Migration
         // 1. الجدول الأساسي (البيانات المشتركة الثابتة)
         Schema::create('media_summaries', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('media_summary_category_id')->nullable()->constrained('media_summary_categories')->nullOnDelete();
+            $table->foreignId('category_id')->nullable()->constrained('categories')->nullOnDelete();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
 
             $table->string('label')->unique();

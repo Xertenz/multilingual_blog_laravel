@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\Game;
-use App\Models\GameCategory;
-use App\Models\GameTag;
+use App\Models\Tag;
 use App\Services\ContentNotificationDispatcher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -32,22 +32,38 @@ class GameController extends Controller
 
     public function create(Request $request)
     {
-        $cats = GameCategory::with('translations')->get();
-        $tags = GameTag::with('translations')->get();
+        $cats = Category::where('section', 'game')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->with('translations')
+            ->get();
+
+        $tags = Tag::where('section', 'game')
+            ->with('translations')
+            ->get();
+
         return view('admin.games.create', compact('cats', 'tags'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
-            'game_category_id' => 'required|numeric|exists:game_categories,id',
-            'label'            => 'required|string|unique:games,label',
-            'published_year'   => 'nullable|integer|min:1900|max:' . (date('Y') + 1),
-            'developer'        => 'nullable|string|max:255',
-            'status'           => ['sometimes', new Enum(ContentStatus::class)],
-            'featured_img'     => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
-            'tags'             => 'nullable|array',
-            'tags.*'           => 'exists:game_tags,id',
+            'category_id' => [
+                'required',
+                'integer',
+                Rule::exists('categories', 'id')
+                    ->where(fn($q) => $q->where('section', 'game')->where('is_active', true)),
+            ],
+            'label'          => 'required|string|unique:games,label',
+            'published_year' => 'nullable|integer|min:1900|max:' . (date('Y') + 1),
+            'developer'      => 'nullable|string|max:255',
+            'status'         => ['sometimes', new Enum(ContentStatus::class)],
+            'featured_img'   => 'required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'tags'           => 'nullable|array',
+            'tags.*'         => [
+                'integer',
+                Rule::exists('tags', 'id')->where(fn($q) => $q->where('section', 'game')),
+            ],
         ]);
 
         $status = ContentStatus::PENDING->value;
@@ -56,16 +72,16 @@ class GameController extends Controller
         }
 
         $game = Game::create([
-            'game_category_id' => (int) $request->game_category_id,
-            'user_id'          => Auth::id(),
-            'label'            => trim($request->label),
-            'published_year'   => $request->published_year,
-            'developer'        => $request->developer,
-            'status'           => $status,
+            'category_id'    => (int) $request->category_id,
+            'user_id'        => Auth::id(),
+            'label'          => trim($request->label),
+            'published_year' => $request->published_year,
+            'developer'      => $request->developer,
+            'status'         => $status,
         ]);
 
         if ($request->has('tags')) {
-            $game->tags()->sync($request->tags);
+            $game->tags()->sync($request->tags ?? []);
         }
 
         if ($request->hasFile('featured_img')) {
@@ -84,8 +100,20 @@ class GameController extends Controller
     public function edit(Request $request, int $id)
     {
         $game = Game::with('category', 'tags')->findOrFail($id);
-        $cats = GameCategory::with('translations')->get();
-        $tags = GameTag::with('translations')->get();
+
+        $cats = Category::where('section', 'game')
+            ->where(function ($query) use ($game) {
+                $query->where('is_active', true)
+                    ->orWhere('id', $game->category_id);
+            })
+            ->orderBy('sort_order')
+            ->with('translations')
+            ->get();
+
+        $tags = Tag::where('section', 'game')
+            ->with('translations')
+            ->get();
+
         return view('admin.games.edit', compact('game', 'cats', 'tags'));
     }
 
@@ -94,14 +122,21 @@ class GameController extends Controller
         $game = Game::findOrFail($id);
 
         $request->validate([
-            'game_category_id' => 'required|numeric|exists:game_categories,id',
-            'label'            => ['required', 'string', Rule::unique('games', 'label')->ignore($id)],
-            'published_year'   => 'nullable|integer|min:1900|max:' . (date('Y') + 1),
-            'developer'        => 'nullable|string|max:255',
-            'status'           => ['sometimes', new Enum(ContentStatus::class)],
-            'featured_img'     => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
-            'tags'             => 'nullable|array',
-            'tags.*'           => 'exists:game_tags,id',
+            'category_id' => [
+                'required',
+                'integer',
+                Rule::exists('categories', 'id')->where(fn($q) => $q->where('section', 'game')),
+            ],
+            'label'          => ['required', 'string', Rule::unique('games', 'label')->ignore($id)],
+            'published_year' => 'nullable|integer|min:1900|max:' . (date('Y') + 1),
+            'developer'      => 'nullable|string|max:255',
+            'status'         => ['sometimes', new Enum(ContentStatus::class)],
+            'featured_img'   => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120',
+            'tags'           => 'nullable|array',
+            'tags.*'         => [
+                'integer',
+                Rule::exists('tags', 'id')->where(fn($q) => $q->where('section', 'game')),
+            ],
         ]);
 
         $status = $game->status?->value ?? (string) $game->status;
@@ -112,11 +147,11 @@ class GameController extends Controller
         }
 
         $game->update([
-            'game_category_id' => (int) $request->game_category_id,
-            'label'            => trim($request->label),
-            'published_year'   => $request->published_year,
-            'developer'        => $request->developer,
-            'status'           => $status,
+            'category_id'    => (int) $request->category_id,
+            'label'          => trim($request->label),
+            'published_year' => $request->published_year,
+            'developer'      => $request->developer,
+            'status'         => $status,
         ]);
 
         if ($request->hasFile('featured_img')) {
@@ -151,7 +186,6 @@ class GameController extends Controller
         return redirect()->route('admin.games.index')->with('success', 'Game Deleted Successfully.');
     }
 
-    // رفع وإدارة صور المحتوى داخل TinyMCE
     public function uploadContentImg(Request $request)
     {
         $request->validate([

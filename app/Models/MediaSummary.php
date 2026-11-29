@@ -50,6 +50,7 @@ class MediaSummary extends Model implements HasMedia
         return $this->morphMany(Location::class, 'locatable');
     }
 
+    /*
     public function category(): BelongsTo
     {
         return $this->belongsTo(MediaSummaryCategory::class, 'media_summary_category_id');
@@ -62,6 +63,20 @@ class MediaSummary extends Model implements HasMedia
             'media_summary_id',
             'media_summary_tag_id'
         )->withTimestamps();
+    }
+    */
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id')
+            ->where('section', 'media_summary');
+    }
+
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(Tag::class, 'taggable', 'taggables')
+            ->where('tags.section', 'media_summary')
+            ->withTimestamps();
     }
 
     public function comments(): MorphMany

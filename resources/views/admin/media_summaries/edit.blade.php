@@ -28,8 +28,8 @@
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">
                             Category <span class="text-red-500">*</span>
                         </label>
-                        <select name="media_summary_category_id"
-                                class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 bg-white @error('media_summary_category_id') border-red-500 @enderror">
+                        <select name="category_id"
+                                class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 bg-white @error('category_id') border-red-500 @enderror">
                             <option value="">-- Select Category --</option>
                             @foreach($categories as $category)
                                 @php
@@ -37,12 +37,12 @@
                                         ?? $category->translations->first()?->name
                                         ?? $category->label;
                                 @endphp
-                                <option value="{{ $category->id }}" {{ old('media_summary_category_id', $mediaSummary->media_summary_category_id) == $category->id ? 'selected' : '' }}>
+                                <option value="{{ $category->id }}" {{ old('category_id', $mediaSummary->category_id) == $category->id ? 'selected' : '' }}>
                                     {{ $catName }}
                                 </option>
                             @endforeach
                         </select>
-                        @error('media_summary_category_id') <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        @error('category_id') <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="bg-white rounded-xl p-4 border border-slate-200">
@@ -147,9 +147,6 @@
             });
         }
 
-
-
-        // Show Sweet Alert Toast
         if (typeof window.showToast === 'function') {
             @if(session('error'))
                 window.showToast({

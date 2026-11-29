@@ -54,8 +54,14 @@
                         </td>
 
                         <td class="py-3.5 px-4 font-medium text-slate-700 whitespace-nowrap">
+                            @php
+                                $catName = $summary->category?->translations->firstWhere('locale', app()->getLocale())?->name
+                                    ?? $summary->category?->translations->first()?->name
+                                    ?? $summary->category?->label
+                                    ?? '[Null]';
+                            @endphp
                             <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-200">
-                                {{ $summary->category?->label ?? '[Null]' }}
+                                {{ $catName }}
                             </span>
                         </td>
 

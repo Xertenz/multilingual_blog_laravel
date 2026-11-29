@@ -24,19 +24,19 @@
 
                 {{-- Category --}}
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
-                    <label for="game_category_id" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                    <label for="category_id" class="block text-xs font-semibold text-slate-600 mb-1.5">
                         Choose Category <span class="text-red-500">*</span>
                     </label>
-                    <select name="game_category_id" id="game_category_id"
-                            class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none @error('game_category_id') border-red-500 @enderror">
+                    <select name="category_id" id="category_id"
+                            class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none @error('category_id') border-red-500 @enderror">
                         <option value="" disabled selected>-- Select a category --</option>
                         @foreach ($cats as $cat)
-                            <option value="{{ $cat->id }}" {{ old('game_category_id') == $cat->id ? 'selected' : '' }}>
+                            <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>
                                 {{ optional($cat->translations->where('locale', app()->getLocale())->first())->name ?? $cat->label }}
                             </option>
                         @endforeach
                     </select>
-                    @error('game_category_id') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
+                    @error('category_id') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                 </div>
 
                 {{-- Label --}}

@@ -44,6 +44,7 @@ class CommunityCase extends Model
     /**
      * تأكد من مطابقة أسماء أعمدة جدول pivot (مثلاً community_case_id و tag_id أو community_case_tag_id)
      */
+    /*
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(
@@ -52,6 +53,14 @@ class CommunityCase extends Model
             'community_case_id',
             'tag_id'
         )->where('tags.section', 'community_case')
+            ->withTimestamps();
+    }
+    */
+
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(Tag::class, 'taggable', 'taggables')
+            ->where('tags.section', 'community_case')
             ->withTimestamps();
     }
 
