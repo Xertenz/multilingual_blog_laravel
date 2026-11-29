@@ -111,6 +111,7 @@ class Book extends Model implements HasMedia
         return $this->morphMany(Comment::class, 'commentable');
     }
 
+    /*
     public function category(): BelongsTo
     {
         return $this->belongsTo(BookCategory::class, 'book_category_id');
@@ -119,6 +120,18 @@ class Book extends Model implements HasMedia
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(BookTag::class, 'book_tag', 'book_id', 'book_tag_id'); //->withTimestamps();
+    }
+    */
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(Tag::class, 'taggable', 'taggables')
+            ->withTimestamps();
     }
 
     public function savedBy(): MorphToMany

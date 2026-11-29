@@ -22,26 +22,28 @@
             @method('PUT')
 
             <!-- Global Book Attributes -->
-            <!-- Book Category Selection -->
+            <!-- Book Category Selection (Unified) -->
             <div class="md:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Book Category</label>
-                <select name="book_category_id" class="w-full rounded-lg border @error('book_category_id') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                <label for="category_id" class="block text-xs font-semibold text-slate-600 mb-1">Book Category</label>
+                <select name="category_id" id="category_id" class="w-full rounded-lg border @error('category_id') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
                     <option value="" disabled selected>-- Select Category --</option>
                     @foreach($bookCategories as $cat)
                         @php
-                            $catTrans = $cat->translations->where('locale', app()->getLocale())->first() ?? $cat->translations->first();
+                            $catName = $cat->currentTranslation?->name
+                                ?? $cat->translations->first()?->name
+                                ?? $cat->label;
                         @endphp
-                        <option value="{{ $cat->id }}" {{ old('book_category_id', $book->book_category_id) == $cat->id ? 'selected' : '' }}>
-                            {{ $catTrans->name ?? $cat->label }}
+                        <option value="{{ $cat->id }}" {{ old('category_id', $book->category_id) == $cat->id ? 'selected' : '' }}>
+                            {{ $catName }}
                         </option>
                     @endforeach
                 </select>
-                @error('book_category_id')
+                @error('category_id')
                     <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <!-- Book Tags Checkboxes -->
+            <!-- Book Tags Checkboxes (Unified) -->
             <div class="md:col-span-2">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Book Tags</label>
                 <div class="flex flex-wrap gap-2 p-3 bg-white rounded-lg border border-slate-200">
@@ -50,8 +52,9 @@
                     @endphp
                     @forelse($tags as $tag)
                         @php
-                            $tagTrans = $tag->translations->where('locale', app()->getLocale())->first() ?? $tag->translations->first();
-                            $tagName = $tagTrans->name ?? $tag->label;
+                            $tagName = $tag->currentTranslation?->name
+                                ?? $tag->translations->first()?->name
+                                ?? $tag->label;
                         @endphp
                         <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer bg-slate-50 px-2.5 py-1.5 rounded-md border border-slate-200 hover:bg-slate-100 transition">
                             <input type="checkbox" name="tags[]" value="{{ $tag->id }}" {{ in_array($tag->id, $selectedTags) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
@@ -222,12 +225,7 @@
                                 @enderror
                             </div>
 
-                            @php
-                                $currentTransStatus = $translation?->status instanceof \App\Enums\ContentStatus
-                                    ? $translation->status->value
-                                    : (string) ($translation?->status ?? \App\Enums\ContentStatus::DRAFT->value);
-                            @endphp
-                            <div> <!-- <-- مضاف -->
+                            <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Status ({{ strtoupper($localeCode) }})</label>
                                 <select name="translations[{{ $localeCode }}][status]" class="w-full rounded-lg border @error("translations.{$localeCode}.status") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
                                     @foreach(\App\Enums\ContentStatus::cases() as $statusCase)

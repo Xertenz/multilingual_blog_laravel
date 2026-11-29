@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="container mx-auto pb-8 px-4 max-w-4xl">
-    
+
     <!-- Header -->
     <div class="flex items-center justify-between mb-4">
         <div>
@@ -21,33 +21,36 @@
             @csrf
 
             <!-- Global Book Attributes (بدون غلاف عام) -->
-            <!-- Book Category Selection -->
+            <!-- Book Category Selection (Unified) -->
             <div class="md:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Book Category</label>
-                <select name="book_category_id" class="w-full rounded-lg border @error('book_category_id') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                <label for="category_id" class="block text-xs font-semibold text-slate-600 mb-1">Book Category</label>
+                <select name="category_id" id="category_id" class="w-full rounded-lg border @error('category_id') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
                     <option value="" disabled selected>-- Select Category --</option>
                     @foreach($bookCategories as $cat)
                         @php
-                            $catTrans = $cat->translations->where('locale', app()->getLocale())->first() ?? $cat->translations->first();
+                            $catName = $cat->currentTranslation?->name
+                                ?? $cat->translations->first()?->name
+                                ?? $cat->label;
                         @endphp
-                        <option value="{{ $cat->id }}" {{ old('book_category_id') == $cat->id ? 'selected' : '' }}>
-                            {{ $catTrans->name ?? $cat->label }}
+                        <option value="{{ $cat->id }}" {{ old('category_id') == $cat->id ? 'selected' : '' }}>
+                            {{ $catName }}
                         </option>
                     @endforeach
                 </select>
-                @error('book_category_id')
+                @error('category_id')
                     <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                 @enderror
             </div>
 
-            <!-- Book Tags Checkboxes -->
+            <!-- Book Tags Checkboxes (Unified) -->
             <div class="md:col-span-2">
                 <label class="block text-xs font-semibold text-slate-600 mb-1">Book Tags</label>
                 <div class="flex flex-wrap gap-2 p-3 bg-white rounded-lg border border-slate-200">
                     @forelse($tags as $tag)
                         @php
-                            $tagTrans = $tag->translations->where('locale', app()->getLocale())->first() ?? $tag->translations->first();
-                            $tagName = $tagTrans->name ?? $tag->label;
+                            $tagName = $tag->currentTranslation?->name
+                                ?? $tag->translations->first()?->name
+                                ?? $tag->label;
                         @endphp
                         <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer bg-slate-50 px-2.5 py-1.5 rounded-md border border-slate-200 hover:bg-slate-100 transition">
                             <input type="checkbox" name="tags[]" value="{{ $tag->id }}" {{ in_array($tag->id, old('tags', [])) ? 'checked' : '' }} class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
@@ -64,9 +67,9 @@
 
             <div>
                 <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">General Information</h3>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200"> <!-- <-- معدّل من grid-cols-2 إلى grid-cols-3 -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
 
-                    <div class="md:col-span-3"> <!-- <-- معدّل ليأخذ العرض الكامل -->
+                    <div class="md:col-span-3">
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Internal Title <span class="text-red-500">*</span></label>
                         <input type="text" name="label" value="{{ old('label') }}" class="w-full rounded-lg border @error('label') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="e.g., atomic-habits-summary" autocomplete="off">
                         @error('label')
@@ -103,9 +106,9 @@
                         @error('status')
                             <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                         @enderror
-                    </div> 
+                    </div>
 
-                    <div class="md:col-span-3"> <!-- <-- معدّل ليأخذ العرض الكامل -->
+                    <div class="md:col-span-3">
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Main Cover Image (Fallback)</label>
                         <input type="file" name="cover_image" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 cursor-pointer">
                         @error('cover_image')
@@ -156,7 +159,7 @@
                                 <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                             @enderror
                         </div>
-                        
+
                         <!-- Affiliate URL & Pricing -->
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div class="md:col-span-2">
@@ -186,7 +189,7 @@
                             </div>
                         </div>
 
-                        <!-- Slug & Translation Status (في صف واحد متناسق) -->
+                        <!-- Slug & Translation Status -->
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div class="md:col-span-2">
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Slug ({{ strtoupper($localeCode) }})</label>

@@ -5,15 +5,14 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Book;
-use App\Models\BookCategory;
-use App\Models\BookTag;
-use App\Models\BookTranslation;
+use App\Models\Category;
+use App\Models\Tag;
 use App\Services\ContentNotificationDispatcher;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Enum; // <-- مضاف
+use Illuminate\Validation\Rules\Enum;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class BookController extends Controller
@@ -23,9 +22,18 @@ class BookController extends Controller
      */
     public function index()
     {
-        $books = Book::with(['translations', 'media', 'category.translations', 'tags.translations'])->latest()->paginate(10);
-        $supportedLocales = LaravelLocalization::getSupportedLocales(); // <-- مضاف
-        return view('admin.books.index', compact('books', 'supportedLocales')); // <-- معدّل
+        $books = Book::with([
+            'translations',
+            'media',
+            'category.translations',
+            'category.currentTranslation',
+            'tags.translations',
+            'tags.currentTranslation',
+        ])->latest()->paginate(10);
+
+        $supportedLocales = LaravelLocalization::getSupportedLocales();
+
+        return view('admin.books.index', compact('books', 'supportedLocales'));
     }
 
     /**
@@ -34,8 +42,18 @@ class BookController extends Controller
     public function create()
     {
         $locales = LaravelLocalization::getSupportedLocales();
-        $bookCategories = BookCategory::with('translations')->get();
-        $tags = BookTag::with('translations')->get();
+
+        $bookCategories = Category::forSection('book')
+            ->active()
+            ->ordered()
+            ->with(['currentTranslation', 'translations'])
+            ->get();
+
+        $tags = Tag::forSection('book')
+            ->active()
+            ->with(['currentTranslation', 'translations'])
+            ->get();
+
         return view('admin.books.create', compact('locales', 'bookCategories', 'tags'));
     }
 
@@ -49,13 +67,13 @@ class BookController extends Controller
         // 1. قواعد التحقق العامة والفرعية (جعل حقول الترجمة اختيارية nullable)
         $rules = [
             'label'            => 'required|string|max:255|unique:books,label',
-            'book_category_id' => 'required|exists:book_categories,id',
+            'category_id'      => 'required|integer|exists:categories,id',
             'tags'             => 'nullable|array',
-            'tags.*'           => 'exists:book_tags,id',
+            'tags.*'           => 'integer|exists:tags,id',
             'published_year'   => 'nullable|integer|min:1500|max:' . (date('Y') + 1),
             'pages_count'      => 'nullable|integer|min:1',
             'cover_image'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'status'           => ['sometimes', new Enum(ContentStatus::class)], // <-- معدّل
+            'status'           => ['sometimes', new Enum(ContentStatus::class)],
 
             'translations.*.title'         => 'nullable|string|max:255',
             'translations.*.author'        => 'nullable|string|max:255',
@@ -64,24 +82,24 @@ class BookController extends Controller
             'translations.*.price'         => 'nullable|numeric|min:0',
             'translations.*.currency'      => 'nullable|string|max:10',
             'translations.*.slug'          => 'nullable|string|max:255|unique:book_translations,slug',
-            'translations.*.status'        => ['sometimes', new Enum(ContentStatus::class)], // <-- معدّل
+            'translations.*.status'        => ['sometimes', new Enum(ContentStatus::class)],
         ];
 
         $request->validate($rules);
 
         // 2. إنشاء السجل العام للكتاب
         $book = Book::create([
-            'user_id'          => Auth::id(),
-            'book_category_id' => (int) $request->book_category_id,
-            'label'            => $request->label,
-            'published_year'   => $request->published_year,
-            'pages_count'      => (int) $request->pages_count,
-            'status'           => $request->input('status', ContentStatus::DRAFT->value),
+            'user_id'        => Auth::id(),
+            'category_id'    => (int) $request->category_id,
+            'label'          => $request->label,
+            'published_year' => $request->published_year,
+            'pages_count'    => (int) $request->pages_count,
+            'status'         => $request->input('status', ContentStatus::DRAFT->value),
         ]);
 
-        // ربط الوسوم (Many-to-Many)
+        // ربط الوسوم بوليمورفياً عبر جدول taggables
         if ($request->has('tags')) {
-            $book->tags()->sync($request->tags);
+            $book->tags()->sync($request->input('tags', []));
         }
 
         // 3. رفع غلاف الكتاب باستخدام Spatie Media Library
@@ -123,7 +141,7 @@ class BookController extends Controller
         }
 
         // ✅ إرسال إشعارات الترجمات الجاهزة إذا كان الكتاب منشوراً
-        $this->dispatchReadyTranslationsForBook($book); // <-- معدّل
+        $this->dispatchReadyTranslationsForBook($book);
 
         return redirect()->route('admin.books.index')
             ->with('success', __('Book created successfully.'));
@@ -134,10 +152,25 @@ class BookController extends Controller
      */
     public function edit(Book $book)
     {
-        $book->load(['translations', 'media', 'tags']);
+        $book->load([
+            'translations',
+            'media',
+            'category.currentTranslation',
+            'tags.currentTranslation'
+        ]);
         $locales = LaravelLocalization::getSupportedLocales();
-        $bookCategories = BookCategory::with('translations')->get();
-        $tags = BookTag::with('translations')->get();
+
+        $bookCategories = Category::forSection('book')
+            ->active()
+            ->ordered()
+            ->with(['currentTranslation', 'translations'])
+            ->get();
+
+        $tags = Tag::forSection('book')
+            ->active()
+            ->with(['currentTranslation', 'translations'])
+            ->get();
+
         $translations = $book->translations->keyBy('locale');
 
         return view('admin.books.edit', compact('book', 'locales', 'translations', 'bookCategories', 'tags'));
@@ -152,13 +185,13 @@ class BookController extends Controller
 
         $rules = [
             'label'            => ['required', 'string', 'max:255', Rule::unique('books', 'label')->ignore($book->id)],
-            'book_category_id' => 'required|exists:book_categories,id',
+            'category_id'      => 'required|integer|exists:categories,id',
             'tags'             => 'nullable|array',
-            'tags.*'           => 'exists:book_tags,id',
+            'tags.*'           => 'integer|exists:tags,id',
             'published_year'   => 'nullable|integer|min:1500|max:' . (date('Y') + 1),
             'pages_count'      => 'nullable|integer|min:1',
             'cover_image'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-            'status'           => ['sometimes', new Enum(ContentStatus::class)], // <-- معدّل
+            'status'           => ['sometimes', new Enum(ContentStatus::class)],
 
             'translations.*.title'         => 'nullable|string|max:255',
             'translations.*.author'        => 'nullable|string|max:255',
@@ -166,7 +199,7 @@ class BookController extends Controller
             'translations.*.affiliate_url' => 'nullable|url',
             'translations.*.price'         => 'nullable|numeric|min:0',
             'translations.*.currency'      => 'nullable|string|max:10',
-            'translations.*.status'        => ['sometimes', new Enum(ContentStatus::class)], // <-- معدّل
+            'translations.*.status'        => ['sometimes', new Enum(ContentStatus::class)],
         ];
 
         $request->validate($rules);
@@ -185,15 +218,15 @@ class BookController extends Controller
 
         // 1. تحديث البيانات العامة
         $book->update([
-            'book_category_id' => (int) $request->book_category_id,
-            'label'            => $request->label,
-            'published_year'   => $request->published_year,
-            'pages_count'      => (int) $request->pages_count,
-            'status'           => $request->input('status', $book->status?->value ?? ContentStatus::DRAFT->value),
+            'category_id'    => (int) $request->category_id,
+            'label'          => $request->label,
+            'published_year' => $request->published_year,
+            'pages_count'    => (int) $request->pages_count,
+            'status'         => $request->input('status', $book->status?->value ?? ContentStatus::DRAFT->value),
         ]);
 
-        // تحديث الوسوم
-        $book->tags()->sync($request->tags ?? []);
+        // تحديث الوسوم بوليمورفياً عبر جدول taggables
+        $book->tags()->sync($request->input('tags', []));
 
         // 2. تحديث صورة الغلاف إن وُجدت
         if ($request->hasFile('cover_image')) {
@@ -241,14 +274,13 @@ class BookController extends Controller
                     $translation->addMediaFromRequest("translations.{$localeCode}.cover_image")
                         ->toMediaCollection('cover_imgs');
                 }
-                // <-- تمت إزالة الاستدعاء المكرر لـ dispatchIfReady من هنا حتى يكون الإرسال موحداً بعد التحديث
             }
         }
 
-        $book->refresh(); // <-- مضاف: لضمان قراءة أحدث حالة للكتاب بعد التحديث
+        $book->refresh();
 
         // ✅ إرسال إشعارات الترجمات الجاهزة بعد التحقق من حالة الكتاب والترجمة و notification_sent_at
-        $this->dispatchReadyTranslationsForBook($book); // <-- معدّل
+        $this->dispatchReadyTranslationsForBook($book);
 
         return redirect()->route('admin.books.index')
             ->with('success', __('Book updated successfully.'));
@@ -259,6 +291,7 @@ class BookController extends Controller
      */
     public function destroy(Book $book)
     {
+        $book->tags()->detach();
         $book->clearMediaCollection('cover_imgs');
         $book->delete();
 
@@ -277,14 +310,14 @@ class BookController extends Controller
             return;
         }
 
-        $book->load('translations'); // <-- معدّل: تحميل أحدث الترجمات بعد الإنشاء أو التحديث
+        $book->load('translations');
 
         foreach ($book->translations as $translation) {
             $translationStatus = $translation->status instanceof ContentStatus
                 ? $translation->status
                 : ContentStatus::tryFrom((string) $translation->status);
 
-            if ($translationStatus === ContentStatus::PUBLISHED && is_null($translation->notification_sent_at)) { // <-- معدّل
+            if ($translationStatus === ContentStatus::PUBLISHED && is_null($translation->notification_sent_at)) {
                 app(ContentNotificationDispatcher::class)->dispatchIfReady(
                     translation: $translation,
                     contentType: 'book',
