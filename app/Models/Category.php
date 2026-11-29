@@ -9,9 +9,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Facades\App;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
-class Category extends Model
+class Category extends Model implements HasMedia
 {
+    use InteractsWithMedia;
+
     protected $table = 'categories';
 
     protected $fillable = [
@@ -92,5 +97,19 @@ class Category extends Model
     public function mediaSummaries(): HasMany
     {
         return $this->hasMany(MediaSummary::class, 'category_id');
+    }
+
+    public function registerMediaCollections(): void
+    {
+        $this->addMediaCollection('featured_imgs')
+            ->singleFile();
+    }
+
+    public function registerMediaConversions(?Media $media = null): void
+    {
+        $this->addMediaConversion('thumb')
+            ->width(300)
+            ->height(300)
+            ->nonQueued();
     }
 }

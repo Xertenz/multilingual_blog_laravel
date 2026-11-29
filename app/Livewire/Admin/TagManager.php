@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Admin;
 
+use App\Models\Tag;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Illuminate\Support\Str;
@@ -12,32 +13,48 @@ class TagManager extends Component
 {
     use WithPagination;
 
-    // ✅ خصائص المكون (تُمرَّر من Blade)
-    public string $modelType;          // e.g. \App\Models\ArticleTag::class
-    public string $translationType;    // e.g. \App\Models\ArticleTagTranslation::class
-    public string $pageTitle;          // e.g. 'Article Tags'
+    public string $pageTitle = 'Unified Tags';
+
+    // ✅ الفلترة
+    public string $sectionFilter = '';
+    public string $search = '';
 
     // ✅ حالة النموذج (Modal)
     public bool $showModal = false;
     public ?int $editingId = null;
+    public string $section = '';
     public string $label = '';
     public bool $is_active = true;
     public array $translations = [];
 
-    // ✅ التهيئة
-    public function mount(
-        string $modelType,
-        string $translationType,
-        string $pageTitle = 'Tags'
-    ) {
-        $this->modelType = $modelType;
-        $this->translationType = $translationType;
-        $this->pageTitle = $pageTitle;
+    public function getSectionsProperty(): array
+    {
+        return [
+            'article'        => 'Articles',
+            'book'           => 'Books',
+            'community_case' => 'Community Cases',
+            'game'           => 'Games',
+            'media_summary'  => 'Media Summaries',
+        ];
+    }
 
+    public function mount(string $pageTitle = 'Unified Tags', string $defaultSection = '')
+    {
+        $this->pageTitle = $pageTitle;
+        $this->sectionFilter = $defaultSection;
         $this->translations = $this->emptyTranslations();
     }
 
-    // ✅ تهيئة مصفوفة الترجمات لكل لغة مدعومة
+    public function updatingSectionFilter()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSearch()
+    {
+        $this->resetPage();
+    }
+
     protected function emptyTranslations(): array
     {
         $out = [];
@@ -53,25 +70,25 @@ class TagManager extends Component
         return $out;
     }
 
-    // ✅ فتح Modal الإضافة
     public function openCreateModal()
     {
         $this->resetValidation();
         $this->editingId = null;
+        $this->section = $this->sectionFilter ?: '';
         $this->label = '';
         $this->is_active = true;
         $this->translations = $this->emptyTranslations();
         $this->showModal = true;
     }
 
-    // ✅ فتح Modal التعديل
     public function openEditModal(int $id)
     {
         $this->resetValidation();
 
-        $model = $this->modelType::with('translations')->findOrFail($id);
+        $model = Tag::with('translations')->findOrFail($id);
 
         $this->editingId = $id;
+        $this->section = $model->section;
         $this->label = $model->label;
         $this->is_active = (bool) $model->is_active;
         $this->translations = $this->emptyTranslations();
@@ -89,19 +106,21 @@ class TagManager extends Component
         $this->showModal = true;
     }
 
-    // ✅ حفظ (إنشاء أو تعديل)
     public function save()
     {
-        // 1. التحقق الأساسي
+        $sluggedLabel = (string) Str::of($this->label)->slug('-');
+
         $rules = [
-            'label' => [
+            'section' => ['required', 'string', Rule::in(array_keys($this->sections))],
+            'label'   => [
                 'required',
                 'string',
                 'max:50',
-                Rule::unique((new $this->modelType)->getTable(), 'label')
+                Rule::unique('tags', 'label')
+                    ->where(fn($q) => $q->where('section', $this->section))
                     ->ignore($this->editingId),
             ],
-            'is_active' => 'boolean',
+            'is_active'                       => 'boolean',
             'translations.*.name'             => 'nullable|string|max:100',
             'translations.*.slug'             => 'nullable|string|max:100',
             'translations.*.description'      => 'nullable|string',
@@ -111,52 +130,48 @@ class TagManager extends Component
 
         $this->validate($rules);
 
-        // 2. إنشاء/تحديث السجل الأساسي
         $data = [
-            'label'     => (string) Str::of($this->label)->slug('-'),
+            'section'   => $this->section,
+            'label'     => $sluggedLabel,
             'is_active' => $this->is_active,
         ];
 
         if ($this->editingId) {
-            $model = $this->modelType::findOrFail($this->editingId);
+            $model = Tag::findOrFail($this->editingId);
             $model->update($data);
         } else {
             $data['user_id'] = auth()->id();
-            $model = $this->modelType::create($data);
+            $model = Tag::create($data);
         }
 
-        // 3. مزامنة الترجمات
-        foreach ($this->translations as $locale => $data) {
-            // إذا كان الاسم فارغاً → احذف الترجمة إن وجدت
-            if (empty($data['name'])) {
+        foreach ($this->translations as $locale => $transData) {
+            if (empty($transData['name'])) {
                 $model->translations()->where('locale', $locale)->delete();
                 continue;
             }
 
-            $finalSlug = !empty($data['slug'])
-                ? (string) Str::of($data['slug'])->slug('-')
-                : (string) Str::of($data['name'])->slug('-');
+            $finalSlug = !empty($transData['slug'])
+                ? (string) Str::of($transData['slug'])->slug('-')
+                : (string) Str::of($transData['name'])->slug('-');
 
             $model->translations()->updateOrCreate(
                 ['locale' => $locale],
                 [
-                    'name'             => trim($data['name']),
+                    'name'             => trim($transData['name']),
                     'slug'             => trim($finalSlug),
-                    'description'      => trim($data['description'] ?? ''),
-                    'meta_title'       => trim($data['meta_title'] ?? $data['name']),
-                    'meta_description' => trim($data['meta_description'] ?? Str::limit(strip_tags($data['description'] ?? ''), 150)),
+                    'description'      => trim($transData['description'] ?? ''),
+                    'meta_title'       => trim($transData['meta_title'] ?? $transData['name']),
+                    'meta_description' => trim($transData['meta_description'] ?? Str::limit(strip_tags($transData['description'] ?? ''), 150)),
                 ]
             );
         }
 
-        // 4. إغلاق Modal + رسالة نجاح
         $isUpdate = (bool) $this->editingId;
 
         $this->showModal = false;
-        $this->reset(['label', 'is_active', 'translations', 'editingId']);
+        $this->reset(['section', 'label', 'is_active', 'translations', 'editingId']);
         $this->translations = $this->emptyTranslations();
 
-        //$this->dispatch('toast', type: 'success', message: __('Saved successfully'));
         $this->dispatch('toast', [
             'icon'  => 'success',
             'title' => $isUpdate ? __('Updated!') : __('Saved!'),
@@ -164,14 +179,12 @@ class TagManager extends Component
         ]);
     }
 
-    // ✅ حذف
     public function delete(int $id)
     {
-        $model = $this->modelType::findOrFail($id);
+        $model = Tag::findOrFail($id);
         $model->translations()->delete();
         $model->delete();
 
-        //$this->dispatch('toast', type: 'success', message: __('Deleted successfully'));
         $this->dispatch('toast', [
             'icon'  => 'success',
             'title' => __('Deleted!'),
@@ -179,10 +192,9 @@ class TagManager extends Component
         ]);
     }
 
-    // ✅ تبديل حالة التفعيل بسرعة من الجدول
     public function toggleActive(int $id)
     {
-        $model = $this->modelType::findOrFail($id);
+        $model = Tag::findOrFail($id);
         $model->update(['is_active' => !$model->is_active]);
 
         $this->dispatch('toast', [
@@ -192,13 +204,25 @@ class TagManager extends Component
         ]);
     }
 
-    // ✅ العرض
     public function render()
     {
-        $items = $this->modelType::with('translations')
-            ->latest()
-            ->paginate(10);
+        $query = Tag::with('translations')
+            ->orderBy('section')
+            ->latest();
 
+        if ($this->sectionFilter !== '') {
+            $query->where('section', $this->sectionFilter);
+        }
+
+        if (trim($this->search) !== '') {
+            $term = trim($this->search);
+            $query->where(function ($q) use ($term) {
+                $q->where('label', 'LIKE', "%{$term}%")
+                    ->orWhereHas('translations', fn($tq) => $tq->where('name', 'LIKE', "%{$term}%"));
+            });
+        }
+
+        $items = $query->paginate(10);
         $supportedLocales = LaravelLocalization::getSupportedLocales();
 
         return view('livewire.admin.tag-manager', compact('items', 'supportedLocales'));

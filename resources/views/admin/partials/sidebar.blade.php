@@ -44,6 +44,56 @@
         </div>
 
         {{-- =====================================================================
+             UNIFIED CATEGORIES & TAGS SECTION
+             ===================================================================== --}}
+        @hasanyrole('super-admin|editor')
+        <div class="mb-6">
+            <div class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-2 px-3">
+                Taxonomy
+            </div>
+
+            <ul class="space-y-1">
+                <li>
+                    <a href="{{ route('admin.categories.index') }}"
+                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
+                              {{ request()->routeIs('admin.categories.*')
+                                 ? 'bg-gradient-to-r from-indigo-600/20 to-purple-600/20 text-white'
+                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
+                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
+                            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                            </svg>
+                        </div>
+                        <span class="flex-1 text-sm font-medium">All Categories</span>
+                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
+                            {{ \App\Models\Category::count() }}
+                        </span>
+                    </a>
+                </li>
+
+                <li>
+                    <a href="{{ route('admin.tags.index') }}"
+                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
+                              {{ request()->routeIs('admin.tags.*')
+                                 ? 'bg-gradient-to-r from-amber-600/20 to-orange-600/20 text-white'
+                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
+                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M6 20l6.5-6.5A2.5 2.5 0 0012 10a2.5 2.5 0 00-3.5 0L2 16.5V20h4zM21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3"></path>
+                            </svg>
+                        </div>
+                        <span class="flex-1 text-sm font-medium">All Tags</span>
+                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
+                            {{ \App\Models\Tag::count() }}
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="border-t border-slate-700 my-4"></div>
+        @endhasanyrole
+
+        {{-- =====================================================================
              ARTICLES SECTION
              ===================================================================== --}}
         <div class="mb-6">

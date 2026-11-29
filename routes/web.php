@@ -70,6 +70,7 @@ use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\PenaltyController;
 use App\Http\Controllers\Admin\TimelineController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Livewire\Profile\MyCommunityCases;
 
 Route::group([
@@ -277,6 +278,7 @@ Route::group([
         // ---------------------------------------------------------------------
         Route::group(['middleware' => ['role:super-admin|editor']], function () {
 
+
             Route::get('/timelines', [TimelineController::class, 'index'])->name('admin.timelines.index');
             Route::post('/articles/{article}/timelines', [TimelineController::class, 'store'])->name('admin.timelines.store');
             Route::put('/timelines/{timeline}', [TimelineController::class, 'update'])->name('admin.timelines.update');
@@ -293,8 +295,22 @@ Route::group([
             Route::post('/articles/{id}/approve', [ArticleController::class, 'approve'])->name('admin.articles.approve');
             Route::post('/articles/{id}/reject', [ArticleController::class, 'reject'])->name('admin.articles.reject');
 
-            Route::view('/categories', 'admin.article_categories.index')->name('admin.article-categories.index');
-            Route::view('/tags', 'admin.article_tags.index')->name('admin.article-tags.index');
+            Route::view('/categories-old', 'admin.article_categories.index')->name('admin.article-categories.index');
+            // الفئات الموحدة (Unified Categories)
+            /*
+            Route::get('/categories', [CategoryController::class, 'index'])->name('admin.categories.index');
+            Route::get('/categories/create', [CategoryController::class, 'create'])->name('admin.categories.create');
+            Route::post('/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+            Route::get('/categories/{category}/edit', [CategoryController::class, 'edit'])->name('admin.categories.edit');
+            Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+            Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
+
+
+            */
+            Route::view('/tags-old', 'admin.article_tags.index')->name('admin.article-tags.index');
+
+            Route::view('/categories', 'admin.categories.index')->name('admin.categories.index');
+            Route::view('/tags', 'admin.tags.index')->name('admin.tags.index');
 
             Route::get('/locations', [LocationController::class, 'index'])->name('admin.locations.index');
             Route::post('/articles/{article}/locations', [LocationController::class, 'store'])->name('admin.locations.store');
