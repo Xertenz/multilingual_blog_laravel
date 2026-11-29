@@ -3,8 +3,9 @@
 namespace Database\Seeders;
 
 use App\Models\Article;
-use App\Models\ArticleCategory;
+#use App\Models\ArticleCategory;
 use App\Models\ArticleTranslation;
+use App\Models\Category;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
@@ -35,12 +36,12 @@ class ArticleTranslationSeeder extends Seeder
         );
 
         // 2. إنشاء 25 مقالة منشورة جديدة عبر ArticleFactory + ترجمتها عبر ArticleTranslationFactory
-        $categoryIds = ArticleCategory::query()->pluck('id');
+        $categoryIds = Category::query()->pluck('id');
 
         Article::factory()
             ->count(25)
             ->state(fn() => [
-                'article_category_id' => $categoryIds->isNotEmpty() ? $categoryIds->random() : null,
+                'category_id' => $categoryIds->isNotEmpty() ? $categoryIds->random() : null,
                 'user_id'             => 1,
                 'status'              => 'published',
             ])

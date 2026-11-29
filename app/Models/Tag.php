@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Support\Facades\App;
+
+class Tag extends Model
+{
+    protected $table = 'tags';
+
+    protected $fillable = [
+        'section',
+        'user_id',
+        'label',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'is_active' => 'boolean',
+    ];
+
+    public function author(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function translations(): HasMany
+    {
+        return $this->hasMany(TagTranslation::class, 'tag_id');
+    }
+
+    public function currentTranslation(): HasOne
+    {
+        $locale = App::getLocale();
+
+        return $this->hasOne(TagTranslation::class, 'tag_id')
+            ->where('locale', $locale);
+    }
+
+    public function translate(?string $locale = null): ?TagTranslation
+    {
+        $locale = $locale ?? App::getLocale();
+
+        return $this->translations->where('locale', $locale)->first()
+            ?? $this->translations->first();
+    }
+
+    public function scopeForSection(Builder $query, string $section): Builder
+    {
+        return $query->where('section', $section);
+    }
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    // علاقات بوليمورفية عبر جدول taggables
+    public function articles(): MorphToMany
+    {
+        return $this->morphedByMany(Article::class, 'taggable', 'taggables')->withTimestamps();
+    }
+
+    public function books(): MorphToMany
+    {
+        return $this->morphedByMany(Book::class, 'taggable', 'taggables')->withTimestamps();
+    }
+
+    public function communityCases(): MorphToMany
+    {
+        return $this->morphedByMany(CommunityCase::class, 'taggable', 'taggables')->withTimestamps();
+    }
+
+    public function games(): MorphToMany
+    {
+        return $this->morphedByMany(Game::class, 'taggable', 'taggables')->withTimestamps();
+    }
+
+    public function mediaSummaries(): MorphToMany
+    {
+        return $this->morphedByMany(MediaSummary::class, 'taggable', 'taggables')->withTimestamps();
+    }
+}

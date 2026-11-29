@@ -30,10 +30,12 @@ class Article extends Model  implements HasMedia
         return $this->hasMany(ArticleTranslation::class);
     }
 
+    /*
     public function category(): BelongsTo
     {
         return $this->belongsTo(ArticleCategory::class, 'article_category_id');
     }
+    */
 
     public function author(): BelongsTo
     {
@@ -50,10 +52,12 @@ class Article extends Model  implements HasMedia
         return $this->morphMany(Reaction::class, 'reactionable');
     }
 
+    /*
     public function tags()
     {
         return $this->belongsToMany(ArticleTag::class, 'article_tag', 'article_id', 'article_tag_id');
     }
+    */
 
     public function favoritedBy(): BelongsToMany
     {
@@ -173,5 +177,30 @@ class Article extends Model  implements HasMedia
         return $this->morphMany(Timeline::class, 'timelineable')
             ->orderBy('sort_order')
             ->orderBy('id');
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class, 'category_id');
+    }
+
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(Tag::class, 'taggable', 'taggables')
+            ->withTimestamps();
     }
 }

@@ -42,10 +42,21 @@
                     @foreach ($articles as $article)
                     <tr class="hover:bg-slate-50/70 transition-colors">
                         {{-- Category --}}
-                        <td class="py-3.5 px-4 font-medium text-slate-700 whitespace-nowrap">
-                            <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-200">
-                                {{ $article->category->label ?? '[Null]' }}
-                            </span>
+                        <td class="py-3.5 px-4 font-medium text-slate-700 whitespace-nowrap space-y-1">
+                            <div>
+                                <span class="bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-md text-xs font-semibold border border-indigo-200">
+                                    {{ $article->category?->currentTranslation?->name ?? $article->category?->label ?? '[Null]' }}
+                                </span>
+                            </div>
+                            @if($article->tags->isNotEmpty())
+                                <div class="flex flex-wrap gap-1 pt-0.5">
+                                    @foreach($article->tags as $tag)
+                                        <span class="bg-emerald-50 text-emerald-700 px-1.5 py-0.5 rounded text-[10px] border border-emerald-200">
+                                            #{{ $tag->currentTranslation?->name ?? $tag->label }}
+                                        </span>
+                                    @endforeach
+                                </div>
+                            @endif
                         </td>
 
                         {{-- Featured Image --}}

@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\ArticleCategory>
  */
-class ArticleCategoryFactory extends Factory
+class CategoryFactory extends Factory
 {
     protected $model = ArticleCategory::class;
 
@@ -20,8 +20,10 @@ class ArticleCategoryFactory extends Factory
 
         return [
             'user_id'   => User::query()->inRandomOrder()->value('id') ?? 1,
+            'section'   => 'article',
             'label'     => Str::slug($word) . '-' . fake()->unique()->numberBetween(100, 99999),
             'is_active' => true,
+            'sort_order' => 1,
         ];
     }
 }

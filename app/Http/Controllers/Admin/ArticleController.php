@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\ArticleCategory;
 use App\Models\ArticleTag;
+use App\Models\Category;
 use App\Models\Tag;
 use App\Services\ContentNotificationDispatcher;
 use Illuminate\Http\Request;
@@ -20,10 +21,14 @@ class ArticleController extends Controller
 {
     public function index()
     {
-        /*
-        $articles = Article::with(['translations', 'user', 'category'])->paginate(10);
-        */
-        $articles = Article::with(['translations', 'author', 'category'])
+        $articles = Article::with([
+            'translations',
+            'author',
+            'category.translations',
+            'category.currentTranslation',
+            'tags.translations',
+            'tags.currentTranslation'
+        ])
             ->withCount(['media as content_imgs_count' => function ($q) {
                 $q->where('collection_name', 'content_imgs');
             }])
@@ -39,8 +44,9 @@ class ArticleController extends Controller
             abort(403, 'غير مسموح لك بإنشاء المقالات الأساسية.');
         }
 
-        $cats = ArticleCategory::orderBy('label', 'asc')->get();
-        $tags = ArticleTag::all();
+        $cats = Category::forSection('article')->active()->ordered()->with(['currentTranslation', 'translations'])->get();
+        $tags = Tag::forSection('article')->active()->with(['currentTranslation', 'translations'])->get();
+
         return view('admin.articles.create', compact('cats', 'tags'));
     }
 
@@ -54,14 +60,18 @@ class ArticleController extends Controller
         $status = $request->input('status', 'draft');
 
         $request->validate([
-            'category_id' => 'required|numeric|exists:article_categories,id',
+            'category_id' => 'required|integer|exists:categories,id',
+
+            'tags' => 'nullable|array',
+            'tags.*' => 'integer|exists:tags,id',
+
             'featured_img' => "required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120",
             'label' => 'required|string|unique:articles,label',
             'status' => 'required|in:draft,pending,published',
         ]);
 
         $article = Article::create([
-            'article_category_id' => (int)$request->category_id,
+            'category_id' => (int)$request->category_id,
             'user_id' => Auth::id(),
             'label' => trim($request->label),
             'views' => 0,
@@ -117,9 +127,19 @@ class ArticleController extends Controller
             abort(403, 'غير مسموح لك بتعديل المقالات.');
         }
 
-        $article = Article::with('category', 'tags')->findOrFail($article_id);
-        $cats = ArticleCategory::all();
-        $tags = ArticleTag::all();
+        $article = Article::with(['category', 'tags'])->findOrFail($article_id);
+
+        $cats = Category::forSection('article')
+            ->active()
+            ->ordered()
+            ->with(['currentTranslation', 'translations'])
+            ->get();
+
+        $tags = Tag::forSection('article')
+            ->active()
+            ->with(['currentTranslation', 'translations'])
+            ->get();
+
         return view('admin.articles.edit', compact('article', 'cats', 'tags'));
     }
 
@@ -136,24 +156,24 @@ class ArticleController extends Controller
         $status = $request->input('status', $article->status?->value ?? $article->status);
 
         $request->validate([
-            'category_id' => 'required|numeric|exists:article_categories,id',
+            'category_id' => 'required|integer|exists:categories,id',
             'featured_img' => "nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120",
             'label' => [
-                'required',  // ✅ أُضيف
+                'required',
                 'string',
                 Rule::unique('articles', 'label')->ignore($article_id),
             ],
             'status' => 'required|in:draft,pending,published',
             'tags' => 'nullable|array',
-            'tags.*' => 'exists:article_tags,id',
+            'tags.*' => 'integer|exists:tags,id',
         ]);
 
         try {
             // ✅ 1. تحديث الحقول الأساسية عبر Mass Update
             Article::where('id', $article_id)->update([
-                'article_category_id' => (int)$request->category_id,
-                'label'      => trim($request->label),
-                'status'              => $status,
+                'category_id' => (int) $request->category_id,
+                'label'       => trim($request->label),
+                'status'      => $status,
             ]);
 
             $article->refresh();
@@ -198,16 +218,14 @@ class ArticleController extends Controller
             }
 
             // ✅ 4. تحديث الوسوم
-            $tags = $request->input('tags', []);
-            $article->tags()->sync($tags);
+            $article->tags()->sync($request->input('tags', []));
 
             if ($article->status === ContentStatus::PUBLISHED) {
                 $this->dispatchReadyTranslationsForArticle($article);
             }
 
             return to_route('admin.articles.index')->with('success', 'Article Updated Successfully.');
-        } catch (\Exception $e) {  // ✅ Throwable بدل Exception
-
+        } catch (\Throwable $e) {
             return redirect()->back()
                 ->withInput()
                 ->with('error', 'Failed to update article: ' . $e->getMessage());
@@ -222,11 +240,9 @@ class ArticleController extends Controller
         }
 
         try {
-            $article = Article::with('locations.translations')->findOrFail($article_id);
-            $article->load('locations.translations', 'timelines.translations');
+            $article = Article::with('locations.translations', 'timelines.translations')->findOrFail($article_id);
 
             DB::transaction(function () use ($article) {
-
                 foreach ($article->locations as $location) {
                     $location->translations()->delete();
                     $location->delete();
@@ -240,11 +256,12 @@ class ArticleController extends Controller
                 $article->tags()->detach();
                 $article->clearMediaCollection('featured_imgs');
                 $article->clearMediaCollection('content_imgs');
+
                 $article->delete();
             });
 
             return to_route('admin.articles.index')->with('success', 'Article Deleted Successfully.');
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             return redirect()->back()
                 ->with('error', 'Failed to delete article. Please try again.');
         }

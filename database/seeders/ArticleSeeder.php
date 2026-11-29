@@ -15,7 +15,7 @@ class ArticleSeeder extends Seeder
     public function run(): void
     {
         Article::create([
-            'article_category_id' => 2,
+            'category_id' => 2,
             'user_id' => 1,
             'label' => 'a',
             'views' => 0,

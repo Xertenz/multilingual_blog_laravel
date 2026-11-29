@@ -4,6 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Article;
 use App\Models\ArticleCategory;
+use App\Models\Category;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
@@ -20,7 +21,7 @@ class ArticleFactory extends Factory
         $word = fake()->unique()->words(3, true);
 
         return [
-            'article_category_id' => ArticleCategory::query()->inRandomOrder()->value('id'),
+            'category_id'         => Category::query()->inRandomOrder()->value('id'),
             'user_id'             => User::query()->inRandomOrder()->value('id') ?? 1,
             'label'               => Str::slug($word) . '-' . fake()->unique()->numberBetween(1000, 999999),
             'views'               => fake()->numberBetween(0, 5000),

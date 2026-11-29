@@ -4,15 +4,16 @@ namespace Database\Factories;
 
 use App\Models\ArticleCategory;
 use App\Models\ArticleCategoryTranslation;
+use App\Models\CategoryTranslation;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\ArticleCategoryTranslation>
  */
-class ArticleCategoryTranslationFactory extends Factory
+class CategoryTranslationFactory extends Factory
 {
-    protected $model = ArticleCategoryTranslation::class;
+    protected $model = CategoryTranslation::class;
 
     public function definition(): array
     {
@@ -21,7 +22,7 @@ class ArticleCategoryTranslationFactory extends Factory
         $desc = fake()->sentence(14);
 
         return [
-            'article_category_id' => ArticleCategory::query()->inRandomOrder()->value('id') ?? 1,
+            'category_id'         => ArticleCategory::query()->inRandomOrder()->value('id') ?? 1,
             'locale'              => 'en',
             'slug'                => $slug,
             'name'                => Str::title($name),

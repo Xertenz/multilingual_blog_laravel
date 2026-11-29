@@ -3,7 +3,7 @@
 
 @section('content')
 <div class="container mx-auto pb-8 px-4 max-w-2xl">
-    
+
     <!-- Compact Header -->
     <div class="flex items-center justify-between mb-4">
         <div>
@@ -14,28 +14,33 @@
             &larr; Back to Articles
         </a>
     </div>
-    
+
     <!-- Form Card -->
     <div class="bg-white shadow rounded-2xl border border-slate-200 overflow-hidden">
-        
+
         <!-- Form Body -->
         <div class="p-6">
             <form action="{{ route('admin.articles.update', $article->id) }}" method="POST" enctype="multipart/form-data" id="articleForm" class="space-y-4">
                 @csrf
                 @method('PUT')
-                
+
                 <!-- Category Selection -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
-                    <label for="category" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                    <label for="category_id" class="block text-xs font-semibold text-slate-600 mb-1.5">
                         Choose Category <span class="text-red-500">*</span>
                     </label>
                     <div class="relative">
-                        <select name="category_id" id="category" 
+                        <select name="category_id" id="category_id"
                                 class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 pr-10 outline-none transition bg-white cursor-pointer @error('category_id') border-red-500 bg-red-50/50 @enderror">
                             <option value="" disabled>-- Select a category --</option>
                             @foreach ($cats as $cat)
-                                <option value="{{ $cat['id'] }}" {{ $cat['id'] == $article->category_id ? 'selected' : '' }}>
-                                    {{ $cat['label'] }}
+                                @php
+                                    $catTitle = $cat->currentTranslation?->name
+                                        ?? $cat->translations->first()?->name
+                                        ?? $cat->label;
+                                @endphp
+                                <option value="{{ $cat->id }}" {{ old('category_id', $article->category_id) == $cat->id ? 'selected' : '' }}>
+                                    {{ $catTitle }}
                                 </option>
                             @endforeach
                         </select>
@@ -60,12 +65,12 @@
                     <label for="label" class="block text-xs font-semibold text-slate-600 mb-1.5">
                         Label <span class="text-red-500">*</span>
                     </label>
-                    <input type="text" 
-                           name="label" 
-                           id="label" 
-                           value="{{ old('label', $article->label) }}" 
-                           class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition @error('label') border-red-500 bg-red-50/50 @enderror" 
-                           placeholder="e.g., roswell-mystery" 
+                    <input type="text"
+                           name="label"
+                           id="label"
+                           value="{{ old('label', $article->label) }}"
+                           class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition @error('label') border-red-500 bg-red-50/50 @enderror"
+                           placeholder="e.g., roswell-mystery"
                            autocomplete="off">
                     @error('label')
                         <div class="text-red-500 text-xs mt-1 flex items-center gap-1">
@@ -81,11 +86,10 @@
                 <!-- Publication Status Section -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Publication Status</label>
-                    
+
                     @can('publish-articles')
-                        {{-- إذا كان المستخدم مشرفاً أو محرراً، يمكنه التحكم بالحالة وتغييرها بحرية --}}
                         <div class="relative">
-                            <select name="status" id="status" 
+                            <select name="status" id="status"
                                     class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 pr-10 outline-none transition bg-white cursor-pointer">
                                 <option value="draft" {{ old('status', $article->status?->value) == 'draft' ? 'selected' : '' }}>Draft</option>
                                 <option value="pending" {{ old('status', $article->status?->value) == 'pending' ? 'selected' : '' }}>Pending</option>
@@ -93,7 +97,6 @@
                             </select>
                         </div>
                     @else
-                        {{-- إذا كان المستخدم كاتباً (Writer)، يتم إخباره بأن أي تعديل سيعيد المقال لقيد المراجعة تلقائياً --}}
                         <div class="flex items-center justify-between bg-amber-50 p-3 rounded-xl border border-amber-200">
                             <input type="hidden" name="status" value="pending">
                             <div class="flex items-center space-x-2">
@@ -108,9 +111,6 @@
                         </div>
                     @endcan
                 </div>
-
-
-
 
                 <!-- Featured Image Upload (Optional) -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
@@ -143,6 +143,10 @@
                     @enderror
                 </div>
 
+                @php
+                    $selectedTags = old('tags', $article->tags->pluck('id')->toArray());
+                @endphp
+
                 <!-- Article Tags -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
                     <label for="tags" class="block text-xs font-semibold text-slate-600 mb-1.5">
@@ -151,10 +155,13 @@
                     <select name="tags[]" id="tags" multiple
                             class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm p-2 outline-none transition h-24 @error('tags') border-red-500 bg-red-50/50 @enderror">
                         @foreach ($tags as $tag)
-                            <option value="{{ $tag['id'] }}" 
-                                {{ is_array(old('tags')) && in_array($tag['id'], old('tags')) ? 'selected' : '' }}
-                                {{ !is_array(old('tags')) && in_array($tag['id'], $article->tags->pluck('id')->toArray()) ? 'selected' : '' }}>
-                                {{ $tag['label'] }}
+                            @php
+                                $tagTitle = $tag->currentTranslation?->name
+                                    ?? $tag->translations->first()?->name
+                                    ?? $tag->label;
+                            @endphp
+                            <option value="{{ $tag->id }}" {{ in_array($tag->id, $selectedTags) ? 'selected' : '' }}>
+                                {{ $tagTitle }} ({{ $tag->label }})
                             </option>
                         @endforeach
                     </select>
@@ -168,7 +175,7 @@
                     @enderror
                     <p class="text-[11px] text-slate-400 mt-1">Hold Ctrl / Cmd to toggle multiple tags.</p>
                 </div>
-                
+
                 <!-- Form Actions -->
                 <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
                     <a href="{{ route('admin.articles.index') }}" class="bg-white text-slate-700 font-semibold px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 transition text-sm">
@@ -191,19 +198,19 @@
         const fileInput = document.getElementById('featured_img');
         const imagePreview = document.getElementById('imagePreview');
         const currentImageWrapper = document.getElementById('currentImageWrapper');
-        
+
         if(uploadArea && fileInput) {
             uploadArea.addEventListener('click', () => fileInput.click());
-            
+
             uploadArea.addEventListener('dragover', (e) => {
                 e.preventDefault();
                 uploadArea.classList.add('border-indigo-500', 'bg-indigo-50/50');
             });
-            
+
             uploadArea.addEventListener('dragleave', () => {
                 uploadArea.classList.remove('border-indigo-500', 'bg-indigo-50/50');
             });
-            
+
             uploadArea.addEventListener('drop', (e) => {
                 e.preventDefault();
                 uploadArea.classList.remove('border-indigo-500', 'bg-indigo-50/50');
@@ -212,16 +219,15 @@
                     handleImagePreview(e.dataTransfer.files[0]);
                 }
             });
-            
+
             fileInput.addEventListener('change', function() {
                 if (this.files && this.files[0]) {
                     handleImagePreview(this.files[0]);
                 }
             });
         }
-        
+
         function handleImagePreview(file) {
-            // إخفاء رسالة الصورة الحالية تلقائياً عند اختيار صورة جديدة
             if (currentImageWrapper) {
                 currentImageWrapper.style.display = 'none';
             }
@@ -236,8 +242,6 @@
             reader.readAsDataURL(file);
         }
 
-
-        // Show Sweet Alert Toast
         if (typeof window.showToast === 'function') {
             @if(session('error'))
                 window.showToast({
@@ -260,21 +264,5 @@
             @endif
         }
     });
-
-    const statusCheckbox = document.querySelector('.status-checkbox');
-    const statusLabel = document.querySelector('.status-label');
-    const statusDescription = document.querySelector('.status-description');
-    
-    if (statusCheckbox) {
-        statusCheckbox.addEventListener('change', function() {
-            if (this.checked) {
-                statusLabel.textContent = 'Published';
-                statusDescription.textContent = 'Visible to public immediately';
-            } else {
-                statusLabel.textContent = 'Draft';
-                statusDescription.textContent = 'Saved as draft';
-            }
-        });
-    }
 </script>
 @endpush
