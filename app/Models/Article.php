@@ -151,9 +151,9 @@ class Article extends Model  implements HasMedia
         });
     }
 
-    public function series(): BelongsToMany
+    public function series(): MorphToMany
     {
-        return $this->belongsToMany(Series::class, 'article_series', 'article_id', 'series_id')
+        return $this->morphToMany(Series::class, 'seriesable', 'series_items')
             ->withPivot('sort_order')
             ->withTimestamps();
     }

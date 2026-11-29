@@ -87,6 +87,13 @@ class MediaSummary extends Model implements HasMedia
         )->withTimestamps();
     }
 
+    public function series(): MorphToMany
+    {
+        return $this->morphToMany(Series::class, 'seriesable', 'series_items')
+            ->withPivot('sort_order')
+            ->withTimestamps();
+    }
+
     public function registerMediaConversions(?Media $media = null): void
     {
         // 1. الحجم المصغر (Thumb)

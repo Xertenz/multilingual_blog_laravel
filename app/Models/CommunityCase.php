@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Facades\Auth;
 
 class CommunityCase extends Model
@@ -102,5 +103,12 @@ class CommunityCase extends Model
         $vote = $this->votes()->where('user_id', Auth::id())->first();
 
         return $vote ? (int) $vote->vote : null;
+    }
+
+    public function series(): MorphToMany
+    {
+        return $this->morphToMany(Series::class, 'seriesable', 'series_items')
+            ->withPivot('sort_order')
+            ->withTimestamps();
     }
 }

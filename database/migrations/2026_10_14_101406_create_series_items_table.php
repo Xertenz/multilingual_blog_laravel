@@ -8,19 +8,19 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('article_series', function (Blueprint $table) {
+        Schema::create('series_items', function (Blueprint $table) {
             $table->id();
             $table->foreignId('series_id')->constrained('series')->cascadeOnDelete();
-            $table->foreignId('article_id')->constrained('articles')->cascadeOnDelete();
-            $table->integer('sort_order')->default(1); // ترتيب ظهور المقال داخل السلسلة
+            $table->morphs('seriesable'); // ينشئ seriesable_type و seriesable_id مع index
+            $table->integer('sort_order')->default(1);
             $table->timestamps();
 
-            $table->unique(['series_id', 'article_id']);
+            $table->unique(['series_id', 'seriesable_id', 'seriesable_type']);
         });
     }
 
     public function down(): void
     {
-        Schema::dropIfExists('article_series');
+        Schema::dropIfExists('series_items');
     }
 };

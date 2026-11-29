@@ -3,10 +3,13 @@
 @section('title', 'Create New Series')
 
 @section('content')
-<div class="max-w-3xl mx-auto px-4 py-8">
+<div class="max-w-4xl mx-auto px-4 py-8">
     <div class="flex justify-between items-center mb-6">
-        <h1 class="text-2xl font-bold text-slate-800">Create New Series</h1>
-        <a href="{{ route('admin.series.index') }}" class="bg-slate-600 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm transition">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Create New Series</h1>
+            <p class="text-xs text-slate-500 mt-0.5">Organize articles and community cases into a multi-language playlist.</p>
+        </div>
+        <a href="{{ route('admin.series.index') }}" class="bg-slate-600 hover:bg-slate-700 text-white px-4 py-2 rounded-lg text-sm transition whitespace-nowrap">
             &larr; Back to Series
         </a>
     </div>
@@ -14,180 +17,234 @@
     <form action="{{ route('admin.series.store') }}" method="POST" class="space-y-6">
         @csrf
 
-        {{-- General Information (Vertical Layout) --}}
-        <div class="bg-white shadow rounded-xl p-6 border border-slate-100 space-y-4">
-            <h2 class="text-lg font-semibold text-slate-700 pb-2 border-b">General Information</h2>
-            
-            {{-- Internal Title --}}
-            <div>
-                <label for="label" class="block text-sm font-medium text-slate-700 mb-1">Label (Unique Identifier)</label>
-                <input type="text" name="label" id="label" value="{{ old('label') }}" 
-                       class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition @error('label') border-red-500 bg-red-50/50 @enderror"
-                       placeholder="e.g., php-mastery-series">
-                <p class="text-xs text-slate-500 mt-1">Used programmatically to identify the series in templates.</p>
-                @error('label')
-                    <div class="text-red-500 text-xs mt-1 flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                        </svg>
-                        {{ $message }}
-                    </div>
-                @enderror
-            </div>
+        {{-- General Information --}}
+        <div class="bg-white shadow rounded-xl p-6 border border-slate-200 space-y-4">
+            <h2 class="text-lg font-semibold text-slate-700 pb-2 border-b border-slate-100">General Information</h2>
 
-            {{-- Status --}}
-            <div>
-                <label for="status" class="block text-sm font-medium text-slate-700 mb-1">Status</label>
-                <select name="status" id="status" class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition @error('status') border-red-500 bg-red-50/50 @enderror">
-                    <option value="published" {{ old('status') == 'published' ? 'selected' : '' }}>Published</option>
-                    <option value="draft" {{ old('status') == 'draft' ? 'selected' : '' }}>Draft</option>
-                </select>
-                @error('status')
-                    <div class="text-red-500 text-xs mt-1 flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                        </svg>
-                        {{ $message }}
-                    </div>
-                @enderror
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                {{-- Internal Title --}}
+                <div class="md:col-span-2">
+                    <label for="label" class="block text-xs font-semibold text-slate-600 mb-1">Label (Unique Identifier) <span class="text-red-500">*</span></label>
+                    <input type="text" name="label" id="label" value="{{ old('label') }}"
+                           class="w-full rounded-lg border @error('label') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition"
+                           placeholder="e.g., unsolved-mysteries-series">
+                    <p class="text-[11px] text-slate-400 mt-1">Used programmatically to identify the series in templates.</p>
+                    @error('label')
+                        <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                {{-- Status --}}
+                <div>
+                    <label for="status" class="block text-xs font-semibold text-slate-600 mb-1">Status <span class="text-red-500">*</span></label>
+                    <select name="status" id="status" class="w-full rounded-lg border @error('status') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                        @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                            <option value="{{ $statusCase->value }}" {{ old('status', \App\Enums\ContentStatus::DRAFT->value) === $statusCase->value ? 'selected' : '' }}>
+                                {{ ucfirst($statusCase->value) }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('status')
+                        <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
             </div>
         </div>
 
-        {{-- Translations (Vertical Layout) --}}
-        <div class="bg-white shadow rounded-xl p-6 border border-slate-100 space-y-6">
-            <h2 class="text-lg font-semibold text-slate-700 pb-2 border-b">Translations</h2>
-            
+        {{-- Dynamic Translations for All Supported Locales --}}
+        <div class="bg-white shadow rounded-xl p-6 border border-slate-200 space-y-6">
+            <div class="pb-2 border-b border-slate-100">
+                <h2 class="text-lg font-semibold text-slate-700">Translations</h2>
+                <p class="text-xs text-slate-500">Fill in the languages you want to support for this series.</p>
+                @error('translations')
+                    <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                @enderror
+            </div>
+
             <div class="space-y-6">
-                {{-- English Translation (en) --}}
-                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
-                    <h3 class="font-bold text-indigo-600 text-sm flex items-center">
-                        <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs ml-2">en</span> English
-                    </h3>
-                    
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Series Title (English)*</label>
-                        <input type="text" name="translations[en][title]" value="{{ old('translations.en.title') }}" 
-                               class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition @error('translations.en.title') border-red-500 bg-red-50/50 @enderror">
-                        @error('translations.en.title')
-                            <div class="text-red-500 text-xs mt-1 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                </svg>
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Slug (English)*</label>
-                        <input type="text" name="translations[en][slug]" value="{{ old('translations.en.slug') }}" 
-                               class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition @error('translations.en.slug') border-red-500 bg-red-50/50 @enderror">
-                        @error('translations.en.slug')
-                            <div class="text-red-500 text-xs mt-1 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                </svg>
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Description (English)</label>
-                        <textarea name="translations[en][description]" rows="3" 
-                                  class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition @error('translations.en.description') border-red-500 bg-red-50/50 @enderror">{{ old('translations.en.description') }}</textarea>
-                        @error('translations.en.description')
-                            <div class="text-red-500 text-xs mt-1 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                </svg>
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-                </div>
+                @foreach($locales as $localeCode => $properties)
+                    @php
+                        $isRtl = ($properties['dir'] ?? ($localeCode === 'ar' ? 'rtl' : 'ltr')) === 'rtl';
+                    @endphp
+                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-indigo-100 text-indigo-700 px-2.5 py-0.5 rounded text-xs font-bold">
+                                {{ strtoupper($localeCode) }}
+                            </span>
+                            <h3 class="font-bold text-slate-800 text-sm">
+                                {{ $properties['native'] ?? strtoupper($localeCode) }}
+                            </h3>
+                        </div>
 
-                {{-- Arabic Translation (ar) --}}
-                <div class="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-4">
-                    <h3 class="font-bold text-indigo-600 text-sm flex items-center">
-                        <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded text-xs ml-2">ar</span> Arabic
-                    </h3>
-                    
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Series Title (Arabic)*</label>
-                        <input type="text" name="translations[ar][title]" value="{{ old('translations.ar.title') }}" 
-                               dir="rtl"
-                               class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition @error('translations.ar.title') border-red-500 bg-red-50/50 @enderror">
-                        @error('translations.ar.title')
-                            <div class="text-red-500 text-xs mt-1 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                </svg>
-                                {{ $message }}
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Series Title ({{ strtoupper($localeCode) }})</label>
+                                <input type="text" name="translations[{{ $localeCode }}][title]"
+                                       value="{{ old("translations.{$localeCode}.title") }}"
+                                       dir="{{ $isRtl ? 'rtl' : 'ltr' }}"
+                                       class="w-full rounded-lg border @error("translations.{$localeCode}.title") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white"
+                                       placeholder="Enter series title">
+                                @error("translations.{$localeCode}.title")
+                                    <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
-                        @enderror
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Slug (Arabic)*</label>
-                        <input type="text" name="translations[ar][slug]" value="{{ old('translations.ar.slug') }}" 
-                               dir="ltr"
-                               class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition @error('translations.ar.slug') border-red-500 bg-red-50/50 @enderror">
-                        @error('translations.ar.slug')
-                            <div class="text-red-500 text-xs mt-1 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                </svg>
-                                {{ $message }}
+
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Slug ({{ strtoupper($localeCode) }})</label>
+                                <input type="text" name="translations[{{ $localeCode }}][slug]"
+                                       value="{{ old("translations.{$localeCode}.slug") }}"
+                                       dir="ltr"
+                                       class="w-full rounded-lg border @error("translations.{$localeCode}.slug") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white"
+                                       placeholder="Leave blank to auto-generate from title">
+                                @error("translations.{$localeCode}.slug")
+                                    <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                                @enderror
                             </div>
-                        @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Description ({{ strtoupper($localeCode) }})</label>
+                            <textarea name="translations[{{ $localeCode }}][description]" rows="3"
+                                      dir="{{ $isRtl ? 'rtl' : 'ltr' }}"
+                                      class="w-full rounded-lg border @error("translations.{$localeCode}.description") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white"
+                                      placeholder="Optional description...">{{ old("translations.{$localeCode}.description") }}</textarea>
+                            @error("translations.{$localeCode}.description")
+                                <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-600 mb-1">Description (Arabic)</label>
-                        <textarea name="translations[ar][description]" rows="3" 
-                                  dir="rtl"
-                                  class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition @error('translations.ar.description') border-red-500 bg-red-50/50 @enderror">{{ old('translations.ar.description') }}</textarea>
-                        @error('translations.ar.description')
-                            <div class="text-red-500 text-xs mt-1 flex items-center gap-1">
-                                <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                                </svg>
-                                {{ $message }}
-                            </div>
-                        @enderror
-                    </div>
-                </div>
+                @endforeach
             </div>
         </div>
 
-        {{-- Connected Articles --}}
-        <div class="bg-white shadow rounded-xl p-6 border border-slate-100">
-            <h2 class="text-lg font-semibold text-slate-700 mb-2">Connected Articles</h2>
-            <p class="text-xs text-slate-500 mb-4">Select the articles you want to add to this series. The order in the list below will reflect their sequence.</p>
+        {{-- Connected Content Items --}}
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {{-- Connected Articles --}}
+            <div class="bg-white shadow rounded-xl p-6 border border-slate-200">
+                <h2 class="text-base font-semibold text-slate-700 mb-1">Connected Articles</h2>
+                <p class="text-xs text-slate-500 mb-3">Select articles to include in this series.</p>
 
-            <div class="max-h-60 overflow-y-auto border border-slate-200 rounded-lg p-3 space-y-2">
-                @forelse($articles as $article)
-                    <label class="flex items-center space-x-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer transition">
-                        <input type="checkbox" name="articles[]" value="{{ $article->id }}" 
-                               {{ (is_array(old('articles')) && in_array($article->id, old('articles'))) ? 'checked' : '' }}
-                               class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4 ml-3">
-                        <span class="text-sm text-slate-700 font-medium flex-1">
-                            {{ $article->translations->first()->title ?? 'Untitled Article (ID: ' . $article->id . ')' }}
-                        </span>
-                    </label>
-                @empty
-                    <p class="text-sm text-slate-500 text-center py-4">No articles available to add currently.</p>
-                @endforelse
-            </div>
-            @error('articles')
-                <div class="text-red-500 text-xs mt-2 flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path>
-                    </svg>
-                    {{ $message }}
+                <div class="max-h-60 overflow-y-auto border border-slate-200 rounded-lg p-3 space-y-2">
+                    @forelse($articles as $article)
+                        <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer transition">
+                            <input type="checkbox" name="articles[]" value="{{ $article->id }}"
+                                   {{ (is_array(old('articles')) && in_array($article->id, old('articles'))) ? 'checked' : '' }}
+                                   class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                            <span class="text-xs text-slate-700 font-medium flex-1">
+                                {{ $article->translations->first()->title ?? $article->label ?? ('Untitled Article #' . $article->id) }}
+                            </span>
+                        </label>
+                    @empty
+                        <p class="text-xs text-slate-400 text-center py-4">No articles available.</p>
+                    @endforelse
                 </div>
-            @enderror
+                @error('articles')
+                    <p class="text-red-500 text-[11px] mt-2">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Connected Community Cases --}}
+            <div class="bg-white shadow rounded-xl p-6 border border-slate-200">
+                <h2 class="text-base font-semibold text-slate-700 mb-1">Connected Community Cases</h2>
+                <p class="text-xs text-slate-500 mb-3">Select community cases to include in this series.</p>
+
+                <div class="max-h-60 overflow-y-auto border border-slate-200 rounded-lg p-3 space-y-2">
+                    @forelse($communityCases as $case)
+                        <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer transition">
+                            <input type="checkbox" name="community_cases[]" value="{{ $case->id }}"
+                                   {{ (is_array(old('community_cases')) && in_array($case->id, old('community_cases'))) ? 'checked' : '' }}
+                                   class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                            <span class="text-xs text-slate-700 font-medium flex-1">
+                                {{ $case->title ?? ('Case #' . $case->id) }}
+                            </span>
+                        </label>
+                    @empty
+                        <p class="text-xs text-slate-400 text-center py-4">No community cases available.</p>
+                    @endforelse
+                </div>
+                @error('community_cases')
+                    <p class="text-red-500 text-[11px] mt-2">{{ $message }}</p>
+                @enderror
+            </div>
+
+            {{-- Connected Books --}}
+            <div class="bg-white shadow rounded-xl p-6 border border-slate-200">
+                <h2 class="text-base font-semibold text-slate-700 mb-1">Connected Books</h2>
+                <p class="text-xs text-slate-500 mb-3">Select books to include in this series.</p>
+
+                <div class="max-h-60 overflow-y-auto border border-slate-200 rounded-lg p-3 space-y-2">
+                    @forelse($books as $book)
+                        @php
+                            $bookTitle = $book->translate(app()->getLocale())->title
+                                ?? $book->translations->first()->title
+                                ?? $book->label
+                                ?? ('Book #' . $book->id);
+                        @endphp
+                        <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer transition">
+                            <input type="checkbox" name="books[]" value="{{ $book->id }}"
+                                {{ (is_array(old('books')) && in_array($book->id, old('books'))) ? 'checked' : '' }}
+                                class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                            <span class="text-xs text-slate-700 font-medium flex-1">{{ $bookTitle }}</span>
+                        </label>
+                    @empty
+                        <p class="text-xs text-slate-400 text-center py-4">No books available.</p>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Connected Games --}}
+            <div class="bg-white shadow rounded-xl p-6 border border-slate-200">
+                <h2 class="text-base font-semibold text-slate-700 mb-1">Connected Games</h2>
+                <p class="text-xs text-slate-500 mb-3">Select games to include in this series.</p>
+
+                <div class="max-h-60 overflow-y-auto border border-slate-200 rounded-lg p-3 space-y-2">
+                    @forelse($games as $game)
+                        @php
+                            $gameTitle = $game->translate(app()->getLocale())->title
+                                ?? $game->translations->first()->title
+                                ?? $game->label
+                                ?? ('Game #' . $game->id);
+                        @endphp
+                        <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer transition">
+                            <input type="checkbox" name="games[]" value="{{ $game->id }}"
+                                {{ (is_array(old('games')) && in_array($game->id, old('games'))) ? 'checked' : '' }}
+                                class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                            <span class="text-xs text-slate-700 font-medium flex-1">{{ $gameTitle }}</span>
+                        </label>
+                    @empty
+                        <p class="text-xs text-slate-400 text-center py-4">No games available.</p>
+                    @endforelse
+                </div>
+            </div>
+
+            {{-- Connected Media Summaries --}}
+            <div class="bg-white shadow rounded-xl p-6 border border-slate-200">
+                <h2 class="text-base font-semibold text-slate-700 mb-1">Connected Media Summaries</h2>
+                <p class="text-xs text-slate-500 mb-3">Select media summaries to include in this series.</p>
+
+                <div class="max-h-60 overflow-y-auto border border-slate-200 rounded-lg p-3 space-y-2">
+                    @forelse($mediaSummaries as $media)
+                        @php
+                            $mediaTitle = $media->translation->title
+                                ?? $media->translations->first()->title
+                                ?? $media->label
+                                ?? ('Media #' . $media->id);
+                        @endphp
+                        <label class="flex items-center gap-3 p-2 hover:bg-slate-50 rounded-lg cursor-pointer transition">
+                            <input type="checkbox" name="media_summaries[]" value="{{ $media->id }}"
+                                {{ (is_array(old('media_summaries')) && in_array($media->id, old('media_summaries'))) ? 'checked' : '' }}
+                                class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                            <span class="text-xs text-slate-700 font-medium flex-1">{{ $mediaTitle }}</span>
+                        </label>
+                    @empty
+                        <p class="text-xs text-slate-400 text-center py-4">No media summaries available.</p>
+                    @endforelse
+                </div>
+            </div>
         </div>
 
         {{-- Form Actions --}}
-        <div class="flex justify-end space-x-3">
+        <div class="flex justify-end gap-3">
             <a href="{{ route('admin.series.index') }}" class="bg-slate-200 hover:bg-slate-300 text-slate-700 px-6 py-2.5 rounded-lg text-sm font-medium transition">
                 Cancel
             </a>

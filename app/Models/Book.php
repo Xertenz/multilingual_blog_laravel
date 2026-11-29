@@ -133,4 +133,11 @@ class Book extends Model implements HasMedia
             'id'
         )->withTimestamps();
     }
+
+    public function series(): MorphToMany
+    {
+        return $this->morphToMany(Series::class, 'seriesable', 'series_items')
+            ->withPivot('sort_order')
+            ->withTimestamps();
+    }
 }
