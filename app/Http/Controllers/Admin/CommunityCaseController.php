@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Category;
 use App\Models\CommunityCase;
-use App\Models\CommunityCaseCategory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
@@ -16,24 +16,25 @@ class CommunityCaseController extends Controller
         $query = CommunityCase::with(['author', 'category.translations', 'tags.translations'])
             ->latest();
 
-        // فلترة حسب الحالة (اختياري)
         if ($request->filled('status')) {
             $query->where('moderation_status', $request->status);
         }
 
-        // فلترة حسب الفئة (اختياري)
         if ($request->filled('category')) {
-            $query->where('community_case_category_id', $request->category);
+            $query->where('category_id', $request->category);
         }
 
-        // بحث بالعنوان (اختياري)
         if ($request->filled('search')) {
             $query->where('title', 'like', '%' . $request->search . '%');
         }
 
         $cases = $query->paginate(15);
 
-        $categories = CommunityCaseCategory::with('translations')->get();
+        $categories = Category::where('section', 'community_case')
+            ->with('translations')
+            ->orderBy('sort_order')
+            ->get();
+
         $supportedLocales = LaravelLocalization::getSupportedLocales();
 
         return view('admin.community_cases.index', compact('cases', 'categories', 'supportedLocales'));
@@ -41,12 +42,6 @@ class CommunityCaseController extends Controller
 
     public function approve(Request $request, int $id)
     {
-        /*
-        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
-            abort(403);
-        }
-        */
-
         $case = CommunityCase::findOrFail($id);
         $case->update(['moderation_status' => 'approved']);
 
@@ -55,12 +50,6 @@ class CommunityCaseController extends Controller
 
     public function reject(Request $request, int $id)
     {
-        /*
-        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
-            abort(403);
-        }
-        */
-
         $case = CommunityCase::findOrFail($id);
         $case->update(['moderation_status' => 'rejected']);
 
@@ -69,12 +58,6 @@ class CommunityCaseController extends Controller
 
     public function destroy(Request $request, int $id)
     {
-        /*
-        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
-            abort(403);
-        }
-        */
-
         $case = CommunityCase::with('locations.translations')->findOrFail($id);
 
         DB::transaction(function () use ($case) {

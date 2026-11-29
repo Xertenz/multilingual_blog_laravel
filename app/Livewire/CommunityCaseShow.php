@@ -3,10 +3,11 @@
 namespace App\Livewire;
 
 use App\Enums\CommunityCaseStatus;
+use App\Models\Category;
 use App\Models\CommunityCase;
-use App\Models\CommunityCaseCategory;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Livewire\Component;
 
@@ -17,7 +18,7 @@ class CommunityCaseShow extends Component
     // ✅ خصائص Modal التعديل
     public bool $showEditModal = false;
     public string $edit_title = '';
-    public string $edit_community_case_category_id = '';
+    public string $edit_category_id = '';
     public string $edit_body = '';
     public string $edit_case_status = 'open';
 
@@ -77,10 +78,10 @@ class CommunityCaseShow extends Component
             ];
         })->values()->all();
 
-        $this->edit_title                      = $this->communityCase->title;
-        $this->edit_community_case_category_id = (string) $this->communityCase->community_case_category_id;
-        $this->edit_body                       = $this->communityCase->body;
-        $this->edit_case_status                = $this->communityCase->case_status?->value ?? $this->communityCase->case_status ?? 'open';
+        $this->edit_title       = $this->communityCase->title;
+        $this->edit_category_id = (string) $this->communityCase->category_id;
+        $this->edit_body        = $this->communityCase->body;
+        $this->edit_case_status = $this->communityCase->case_status?->value ?? $this->communityCase->case_status ?? 'open';
 
         $this->showEditModal = true;
     }
@@ -97,18 +98,21 @@ class CommunityCaseShow extends Component
             abort(403);
         }
 
-        $this->validate([
-            'edit_title'                      => 'required|string|max:255',
-            'edit_community_case_category_id' => 'required|exists:community_case_categories,id',
-            'edit_body'                       => 'required|string|min:50',
-            'edit_case_status'                => ['required', new Enum(CommunityCaseStatus::class)],
+        $caseCategoryRule = Rule::exists('categories', 'id')
+            ->where(fn($q) => $q->where('section', 'community_case'));
 
-            'edit_locations'                  => 'nullable|array',
-            'edit_locations.*.id'             => 'nullable|integer',
-            'edit_locations.*.title'          => 'nullable|string|max:255',
-            'edit_locations.*.description'    => 'nullable|string|max:2000',
-            'edit_locations.*.latitude'       => 'nullable|numeric|between:-90,90|required_with:edit_locations.*.longitude',
-            'edit_locations.*.longitude'      => 'nullable|numeric|between:-180,180|required_with:edit_locations.*.latitude',
+        $this->validate([
+            'edit_title'                  => 'required|string|max:255',
+            'edit_category_id'            => ['required', $caseCategoryRule],
+            'edit_body'                   => 'required|string|min:50',
+            'edit_case_status'            => ['required', new Enum(CommunityCaseStatus::class)],
+
+            'edit_locations'              => 'nullable|array',
+            'edit_locations.*.id'         => 'nullable|integer',
+            'edit_locations.*.title'      => 'nullable|string|max:255',
+            'edit_locations.*.description' => 'nullable|string|max:2000',
+            'edit_locations.*.latitude'   => 'nullable|numeric|between:-90,90|required_with:edit_locations.*.longitude',
+            'edit_locations.*.longitude'  => 'nullable|numeric|between:-180,180|required_with:edit_locations.*.latitude',
         ]);
 
         $newStatus = $this->communityCase->moderation_status;
@@ -117,11 +121,11 @@ class CommunityCaseShow extends Component
         }
 
         $this->communityCase->update([
-            'title'                        => $this->edit_title,
-            'community_case_category_id' => $this->edit_community_case_category_id,
-            'body'                         => $this->edit_body,
-            'moderation_status'            => $newStatus,
-            'case_status'                  => $this->edit_case_status,
+            'title'             => $this->edit_title,
+            'category_id'       => $this->edit_category_id,
+            'body'              => $this->edit_body,
+            'moderation_status' => $newStatus,
+            'case_status'       => $this->edit_case_status,
         ]);
 
         $this->syncCaseLocations($this->communityCase, $this->edit_locations);
@@ -264,11 +268,13 @@ class CommunityCaseShow extends Component
 
     public function render()
     {
-        $categoryTrans = $this->communityCase->category->translations()
+        $categoryTrans = $this->communityCase->category?->translations()
             ->where('locale', app()->getLocale())
-            ->first() ?? $this->communityCase->category->translations()->first();
+            ->first() ?? $this->communityCase->category?->translations()->first();
 
-        $categories = CommunityCaseCategory::where('is_active', true)
+        $categories = Category::where('section', 'community_case')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
             ->with(['translations' => fn($q) => $q->where('locale', app()->getLocale())])
             ->get();
 

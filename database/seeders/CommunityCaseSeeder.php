@@ -25,7 +25,7 @@ class CommunityCaseSeeder extends Seeder
         if ($category) {
             CommunityCase::create([
                 'user_id' => $user->id,
-                'community_case_category_id' => $category->id,
+                'category_id' => $category->id,
                 'locale' => app()->getLocale(),
                 'title' => 'قضية تجريبية: سرقة لوحة الموناليزا الغامضة',
                 'slug' => Str::slug('قضية تجريبية سرقة لوحة الموناليزا الغامضة') . '-' . uniqid(),

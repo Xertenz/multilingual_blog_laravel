@@ -19,54 +19,45 @@ class CommunityCase extends Model
 
     protected $guarded = [];
 
-    // إضافة الـ Casts هنا
     protected $casts = [
         'moderation_status' => ModerationStatus::class,
         'case_status' => CommunityCaseStatus::class,
     ];
 
-    /**
-     * Scope لجلب القضايا المقبولة فقط وحسب اللغة الحالية
-     */
     public function scopeApprovedForCurrentLocale(Builder $query): Builder
     {
         return $query->where('moderation_status', 'approved')
             ->where('locale', app()->getLocale());
     }
 
-    /**
-     * العلاقة مع العضو صاحب القضية
-     */
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
 
-    /*
-    public function comments()
+    public function category(): BelongsTo
     {
-        return $this->hasMany(CaseComment::class)->whereNull('parent_id')->latest();
-    }
-    */
-
-    public function category()
-    {
-        return $this->belongsTo(CommunityCaseCategory::class, 'community_case_category_id');
+        return $this->belongsTo(Category::class, 'category_id')
+            ->where('section', 'community_case');
     }
 
+    /**
+     * تأكد من مطابقة أسماء أعمدة جدول pivot (مثلاً community_case_id و tag_id أو community_case_tag_id)
+     */
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(
-            CommunityCaseTag::class,
+            Tag::class,
             'community_case_tag',
             'community_case_id',
-            'community_case_tag_id'
-        )->withTimestamps();
+            'tag_id'
+        )->where('tags.section', 'community_case')
+            ->withTimestamps();
     }
 
     public function activeTags()
     {
-        return $this->tags()->where('community_case_tags.is_active', true);
+        return $this->tags()->where('tags.is_active', true);
     }
 
     public function comments()
@@ -84,16 +75,16 @@ class CommunityCase extends Model
         return $this->morphMany(Location::class, 'locatable');
     }
 
-
-    // for votes (upvote/downvote)
     public function votes(): MorphMany
     {
         return $this->morphMany(Vote::class, 'votable');
     }
+
     public function getScoreAttribute(): int
     {
         return (int) $this->votes()->sum('vote');
     }
+
     public function getUserVoteAttribute(): ?int
     {
         if (!Auth::check()) {

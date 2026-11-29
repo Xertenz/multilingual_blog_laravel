@@ -6,18 +6,14 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('community_cases', function (Blueprint $table) {
             $table->id();
 
-            // صاحب القضية (المستخدم)
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-
-            $table->foreignId('community_case_category_id')->constrained('community_case_categories')->cascadeOnDelete();
+            // صاحب القضية (المستخدم) والفئة الموحدة
+            $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
+            $table->foreignId('category_id')->nullable()->constrained('categories')->nullOnDelete();
 
             // لغة القضية (ar, en, de, etc)
             $table->string('locale', 5)->default('en');
@@ -29,11 +25,13 @@ return new class extends Migration
             // تفاصيل القضية والأدلة المطروحة
             $table->longText('body');
 
-            // نظام الاعتماد والرقابة (pending = بانتظار المراجعة, approved = مقبولة ومقروءة للجميع, rejected = مرفوضة)
+            // نظام الاعتماد والرقابة (pending, approved, rejected)
             $table->string('moderation_status')->default('pending');
-            // حالة القضية بالنسبة للنقاش (open = مفتوحة, closed = مغلقة, solved = تم حلها)
+
+            // حالة القضية بالنسبة للنقاش (open, closed, solved)
             $table->string('case_status')->default('open');
-            // سبب الرفض في حال رفضت الإدارة القضية (ليظهر للعضو)
+
+            // سبب الرفض في حال رفضت الإدارة القضية
             $table->text('rejection_reason')->nullable();
 
             // عدادات خفيفة الأداء للزيارات والتعليقات
@@ -44,13 +42,11 @@ return new class extends Migration
             $table->timestamps();
 
             // الفهارس لتسريع استعلامات القوائم والفلترة
-            $table->index(['locale', 'moderation_status', 'community_case_category_id'], 'cc_locale_status_cat_idx');
+            $table->index(['locale', 'moderation_status', 'category_id'], 'cc_locale_status_cat_idx');
+            $table->index(['moderation_status', 'case_status'], 'cc_mod_case_status_idx');
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('community_cases');

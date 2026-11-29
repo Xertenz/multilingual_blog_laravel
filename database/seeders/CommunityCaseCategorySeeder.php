@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\CommunityCaseCategory;
 use Illuminate\Database\Seeder;
 
@@ -10,10 +11,12 @@ class CommunityCaseCategorySeeder extends Seeder
     public function run(): void
     {
         // الفئة الأولى: جرائم غامضة / Unsolved Crimes
-        $cat1 = CommunityCaseCategory::create([
+        $cat1 = Category::create([
             'user_id' => 1,
+            'section' => 'community_case',
             'label' => 'unsolved crimes',
             'is_active' => true,
+            'sort_order' => 1,
         ]);
 
         $cat1->translations()->createMany([
@@ -36,10 +39,12 @@ class CommunityCaseCategorySeeder extends Seeder
         ]);
 
         // الفئة الثانية: اختفاء محير / Mysterious Disappearances
-        $cat2 = CommunityCaseCategory::create([
+        $cat2 = Category::create([
             'user_id' => 1,
+            'section' => 'community_case',
             'label' => 'mysterious disappearances',
             'is_active' => true,
+            'sort_order' => 1,
         ]);
         $cat2->translations()->createMany([
             [

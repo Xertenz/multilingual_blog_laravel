@@ -3,10 +3,11 @@
 namespace App\Livewire;
 
 use App\Enums\CommunityCaseStatus;
+use App\Models\Category;
 use App\Models\CommunityCase;
-use App\Models\CommunityCaseCategory;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -16,7 +17,7 @@ class CommunityBoard extends Component
     use WithPagination;
 
     // متغيرات نموذج إضافة قضية جديدة
-    public $community_case_category_id = '';
+    public $category_id = '';
     public $case_status = 'open';
     public $title = '';
     public $body = '';
@@ -27,7 +28,7 @@ class CommunityBoard extends Component
     // لتعديل القضية
     public ?int $editingCaseId = null;
     public $edit_title = '';
-    public $edit_community_case_category_id = '';
+    public $edit_category_id = '';
     public $edit_body = '';
     public $edit_case_status = 'open';
 
@@ -76,17 +77,20 @@ class CommunityBoard extends Component
 
     protected function rules()
     {
-        return [
-            'title'                         => 'required|string|max:255',
-            'community_case_category_id'  => 'required|exists:community_case_categories,id',
-            'body'                          => 'required|string|min:50',
-            'case_status'                   => ['required', new Enum(CommunityCaseStatus::class)],
+        $caseCategoryRule = Rule::exists('categories', 'id')
+            ->where(fn($q) => $q->where('section', 'community_case'));
 
-            'locations'                     => 'nullable|array',
-            'locations.*.title'             => 'nullable|string|max:255',
-            'locations.*.description'       => 'nullable|string|max:2000',
-            'locations.*.latitude'          => 'nullable|numeric|between:-90,90|required_with:locations.*.longitude',
-            'locations.*.longitude'         => 'nullable|numeric|between:-180,180|required_with:locations.*.latitude',
+        return [
+            'title'                  => 'required|string|max:255',
+            'category_id'            => ['required', $caseCategoryRule],
+            'body'                   => 'required|string|min:50',
+            'case_status'            => ['required', new Enum(CommunityCaseStatus::class)],
+
+            'locations'              => 'nullable|array',
+            'locations.*.title'      => 'nullable|string|max:255',
+            'locations.*.description' => 'nullable|string|max:2000',
+            'locations.*.latitude'   => 'nullable|numeric|between:-90,90|required_with:locations.*.longitude',
+            'locations.*.longitude'  => 'nullable|numeric|between:-180,180|required_with:locations.*.latitude',
         ];
     }
 
@@ -109,14 +113,14 @@ class CommunityBoard extends Component
             : 'pending';
 
         $case = CommunityCase::create([
-            'user_id'                      => Auth::id(),
-            'locale'                       => app()->getLocale(),
-            'community_case_category_id' => $this->community_case_category_id,
-            'title'                        => $this->title,
-            'slug'                         => Str::slug($this->title) . '-' . uniqid(),
-            'body'                         => $this->body,
-            'moderation_status'            => $moderationStatus,
-            'case_status'                  => $this->case_status,
+            'user_id'           => Auth::id(),
+            'locale'            => app()->getLocale(),
+            'category_id'       => $this->category_id,
+            'title'             => $this->title,
+            'slug'              => Str::slug($this->title) . '-' . uniqid(),
+            'body'              => $this->body,
+            'moderation_status' => $moderationStatus,
+            'case_status'       => $this->case_status,
         ]);
 
         $this->syncCaseLocations($case, $this->locations);
@@ -130,7 +134,7 @@ class CommunityBoard extends Component
 
         $this->reset([
             'title',
-            'community_case_category_id',
+            'category_id',
             'body',
             'case_status',
             'locations',
@@ -170,29 +174,32 @@ class CommunityBoard extends Component
             ];
         })->values()->all();
 
-        $this->editingCaseId                   = $case->id;
-        $this->edit_title                      = $case->title;
-        $this->edit_community_case_category_id = $case->community_case_category_id;
-        $this->edit_body                       = $case->body;
-        $this->edit_case_status                = $case->case_status?->value ?? $case->case_status ?? 'open';
+        $this->editingCaseId    = $case->id;
+        $this->edit_title       = $case->title;
+        $this->edit_category_id = $case->category_id;
+        $this->edit_body        = $case->body;
+        $this->edit_case_status = $case->case_status?->value ?? $case->case_status ?? 'open';
 
         $this->dispatch('open-edit-case-modal');
     }
 
     public function updateCase()
     {
-        $this->validate([
-            'edit_title'                      => 'required|string|max:255',
-            'edit_community_case_category_id' => 'required|exists:community_case_categories,id',
-            'edit_body'                       => 'required|string|min:50',
-            'edit_case_status'                => ['required', new Enum(CommunityCaseStatus::class)],
+        $caseCategoryRule = Rule::exists('categories', 'id')
+            ->where(fn($q) => $q->where('section', 'community_case'));
 
-            'edit_locations'                  => 'nullable|array',
-            'edit_locations.*.id'             => 'nullable|integer',
-            'edit_locations.*.title'          => 'nullable|string|max:255',
-            'edit_locations.*.description'    => 'nullable|string|max:2000',
-            'edit_locations.*.latitude'       => 'nullable|numeric|between:-90,90|required_with:edit_locations.*.longitude',
-            'edit_locations.*.longitude'      => 'nullable|numeric|between:-180,180|required_with:edit_locations.*.latitude',
+        $this->validate([
+            'edit_title'                  => 'required|string|max:255',
+            'edit_category_id'            => ['required', $caseCategoryRule],
+            'edit_body'                   => 'required|string|min:50',
+            'edit_case_status'            => ['required', new Enum(CommunityCaseStatus::class)],
+
+            'edit_locations'              => 'nullable|array',
+            'edit_locations.*.id'         => 'nullable|integer',
+            'edit_locations.*.title'      => 'nullable|string|max:255',
+            'edit_locations.*.description' => 'nullable|string|max:2000',
+            'edit_locations.*.latitude'   => 'nullable|numeric|between:-90,90|required_with:edit_locations.*.longitude',
+            'edit_locations.*.longitude'  => 'nullable|numeric|between:-180,180|required_with:edit_locations.*.latitude',
         ]);
 
         $case = CommunityCase::findOrFail($this->editingCaseId);
@@ -207,11 +214,11 @@ class CommunityBoard extends Component
         }
 
         $case->update([
-            'title'                        => $this->edit_title,
-            'community_case_category_id' => $this->edit_community_case_category_id,
-            'body'                         => $this->edit_body,
-            'moderation_status'            => $newStatus,
-            'case_status'                  => $this->edit_case_status,
+            'title'             => $this->edit_title,
+            'category_id'       => $this->edit_category_id,
+            'body'              => $this->edit_body,
+            'moderation_status' => $newStatus,
+            'case_status'       => $this->edit_case_status,
         ]);
 
         $this->syncCaseLocations($case, $this->edit_locations);
@@ -219,7 +226,7 @@ class CommunityBoard extends Component
         $this->reset([
             'editingCaseId',
             'edit_title',
-            'edit_community_case_category_id',
+            'edit_category_id',
             'edit_body',
             'edit_case_status',
             'edit_locations',
@@ -243,14 +250,11 @@ class CommunityBoard extends Component
             abort(403, 'غير مسموح لك بحذف هذه القضية.');
         }
 
-        // Deleting Case Locations
         foreach ($case->locations as $location) {
             $location->translations()->delete();
             $location->delete();
         }
-        // Deleting Case Votes
         $case->votes()->delete();
-        // Deleting The Case
         $case->delete();
 
         session()->flash('message', __('Case has been deleted successfully!'));
@@ -301,7 +305,6 @@ class CommunityBoard extends Component
             );
         }
 
-        // حذف المواقع التي أزالها المستخدم أثناء التعديل
         $locationsToDelete = empty($keptIds)
             ? $case->locations()->with('translations')->get()
             : $case->locations()->whereNotIn('id', $keptIds)->with('translations')->get();
@@ -352,12 +355,14 @@ class CommunityBoard extends Component
             ->latest();
 
         if ($this->selectedCategory) {
-            $query->where('community_case_category_id', $this->selectedCategory);
+            $query->where('category_id', $this->selectedCategory);
         }
 
         $cases = $query->paginate(9);
 
-        $categories = CommunityCaseCategory::where('is_active', true)
+        $categories = Category::where('section', 'community_case')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
             ->with(['translations' => function ($q) {
                 $q->where('locale', app()->getLocale());
             }])
