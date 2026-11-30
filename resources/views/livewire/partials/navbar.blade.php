@@ -377,7 +377,7 @@ new class extends Component {
                                         </a>
 
                                         @if(Auth::user()->hasAnyRole(['super-admin', 'editor']))
-                                        <a href="{{ route('admin.article-categories.index') }}" class="flex items-center gap-2 px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white transition">
+                                        <a href="{{ route('dashboard') }}" class="flex items-center gap-2 px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white transition">
                                             <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
                                             <span>Admin Dashboard</span>
                                         </a>

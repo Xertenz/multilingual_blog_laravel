@@ -3,27 +3,16 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\ProfileUpdateRequest;
-use App\Models\Article;
-use App\Models\Book;
-use App\Models\Game;
-use App\Models\MediaSummary;
-use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\View\View;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
-use Illuminate\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Collection;
 
 class ProfileController extends Controller
 {
-    /**
-     * Display the user's profile form.
-     */
-
-
     public function savedItems(Request $request)
     {
         $user = auth()->user();
@@ -72,7 +61,6 @@ class ProfileController extends Controller
             $items = $items->concat($mediaSummaries);
         }
 
-        // ترتيب الأحدث حفظاً أولاً بناءً على created_at في جدول saved_items (pivot)
         $sorted = $items->sortByDesc(function (array $entry) {
             return optional($entry['saved_at'])->timestamp ?? 0;
         })->values();
@@ -110,7 +98,6 @@ class ProfileController extends Controller
             'saved_at' => $model->pivot->created_at ?? $model->created_at,
         ];
     }
-
 
     public function following(Request $request)
     {
@@ -253,71 +240,6 @@ class ProfileController extends Controller
         ];
     }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    /*
-    public function favoriteCategories(Request $request)
-    {
-        $currentLocale = LaravelLocalization::getCurrentLocale();
-
-        // جلب المستخدم الحالي مع فئاته المفضلة، تراجعمها باللغة الحالية، وصورها البارزة لمنع N+1
-        $user = $request->user()->load([
-            'favoriteCategories.translations' => function ($query) use ($currentLocale) {
-                $query->where('locale', $currentLocale);
-            },
-            'favoriteCategories.media' // 👈 جلب وسائط الفئات (featured_imgs)
-        ]);
-
-        return view('profile.favorite-categories', [
-            'favoriteCategories' => $user->favoriteCategories,
-        ]);
-    }
-
-    public function savedArticles(Request $request)
-    {
-        $currentLocale = LaravelLocalization::getCurrentLocale();
-
-        $user = $request->user()->load([
-            'savedArticles.translations' => function ($query) use ($currentLocale) {
-                $query->where('locale', $currentLocale);
-            },
-            'savedArticles.media',                  // 👈 الصور البارزة للمقال (featured_imgs)
-            'savedArticles.category.translations' => function ($query) use ($currentLocale) {
-                $query->where('locale', $currentLocale);
-            }
-        ]);
-
-        return view('profile.saved-articles', [
-            'savedArticles' => $user->savedArticles,
-        ]);
-    }
-
-    public function followingAuthors(Request $request)
-    {
-        // جلب الكتّاب المتابَعين مع صور الـ Avatar الخاصة بهم لمنع N+1
-        $user = $request->user()->load('followingAuthors.media');
-
-        return view('profile.following-authors', [
-            'followingAuthors' => $user->followingAuthors,
-        ]);
-    }
-    */
-
     public function edit(Request $request): View
     {
         $user = $request->user();
@@ -331,9 +253,6 @@ class ProfileController extends Controller
         ]);
     }
 
-    /**
-     * Update the user's profile information.
-     */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
         $validated = $request->validated();
@@ -372,9 +291,6 @@ class ProfileController extends Controller
             ->with('success', __('Profile updated successfully.'));
     }
 
-    /**
-     * Delete the user's account.
-     */
     public function destroy(Request $request): RedirectResponse
     {
         $request->validateWithBag('userDeletion', [

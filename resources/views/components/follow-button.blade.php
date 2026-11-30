@@ -7,21 +7,37 @@
 
 @php
     $user = auth()->user();
+    $morphType = $model->getMorphClass();
+    $morphId = $model->getKey();
 
     $isFollowed = $user
         ? \App\Models\Follow::query()
             ->where('user_id', $user->id)
-            ->where('followable_type', $model->getMorphClass())
-            ->where('followable_id', $model->getKey())
+            ->where('followable_type', $morphType)
+            ->where('followable_id', $morphId)
             ->exists()
         : false;
 
     $followersCount = \App\Models\Follow::query()
-        ->where('followable_type', $model->getMorphClass())
-        ->where('followable_id', $model->getKey())
+        ->where('followable_type', $morphType)
+        ->where('followable_id', $morphId)
         ->count();
 
-    $toggleUrl = route('follows.toggle', ['type' => $type, 'id' => $model->id]);
+    $followedToastText = match ($type) {
+        'author' => __('You are now following this author.'),
+        'article_category', 'book_category', 'game_category', 'media_summary_category' => __('You are now following this category.'),
+        'article_tag', 'book_tag', 'game_tag', 'media_summary_tag' => __('You are now following this tag.'),
+        default => __('You are now following this item.'),
+    };
+
+    $unfollowedToastText = match ($type) {
+        'author' => __('You unfollowed this author.'),
+        'article_category', 'book_category', 'game_category', 'media_summary_category' => __('You unfollowed this category.'),
+        'article_tag', 'book_tag', 'game_tag', 'media_summary_tag' => __('You unfollowed this tag.'),
+        default => __('You unfollowed this item.'),
+    };
+
+    $toggleUrl = route('follows.toggle', ['type' => $type, 'id' => $morphId]);
     $loginUrl = route('login');
 @endphp
 
@@ -31,15 +47,15 @@
         count: @js((int) $followersCount),
         isAuth: @js((bool) $user),
         type: @js($type),
-        modelId: @js($model->id),
+        modelId: @js($morphId),
         toggleUrl: @js($toggleUrl),
         loginUrl: @js($loginUrl),
         followText: @js($followText),
         followingText: @js($followingText),
         toastFollowedTitle: @js(__('Followed')),
-        toastFollowedText: @js($type === 'author' ? __('You are now following this author.') : __('You are now following this item.')),
+        toastFollowedText: @js($followedToastText),
         toastUnfollowedTitle: @js(__('Unfollowed')),
-        toastUnfollowedText: @js($type === 'author' ? __('You unfollowed this author.') : __('You unfollowed this item.')),
+        toastUnfollowedText: @js($unfollowedToastText),
         toastErrorTitle: @js(__('Error')),
         toastErrorText: @js(__('Failed to update follow status.')),
     })"
@@ -55,12 +71,10 @@
             : 'bg-red-600 hover:bg-red-700 text-white border-red-600'"
         class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-[11px] font-semibold border shadow-sm transition-all duration-200 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed select-none"
     >
-        {{-- أيقونة علامة الصح عند المتابعة --}}
         <svg x-show="followed" x-cloak class="w-3.5 h-3.5 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M5 13l4 4L19 7"></path>
         </svg>
 
-        {{-- أيقونة الإضافة عند عدم المتابعة --}}
         <svg x-show="!followed" x-cloak class="w-3.5 h-3.5 text-white shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"></path>
         </svg>

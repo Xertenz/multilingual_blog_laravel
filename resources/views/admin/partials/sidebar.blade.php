@@ -121,44 +121,6 @@
                     </a>
                 </li>
 
-                {{-- Article Categories --}}
-                <li>
-                    <a href="{{ route('admin.article-categories.index') }}"
-                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.article-categories.*')
-                                 ? 'bg-gradient-to-r from-blue-600/20 to-purple-600/20 text-white'
-                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path>
-                            </svg>
-                        </div>
-                        <span class="flex-1 text-sm font-medium">Article Categories</span>
-                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
-                            {{ \App\Models\ArticleCategory::count() }}
-                        </span>
-                    </a>
-                </li>
-
-                {{-- Article Tags --}}
-                <li>
-                    <a href="{{ route('admin.article-tags.index') }}"
-                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.article-tags.*')
-                                 ? 'bg-gradient-to-r from-orange-600/20 to-amber-600/20 text-white'
-                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M6 20l6.5-6.5A2.5 2.5 0 0012 10a2.5 2.5 0 00-3.5 0L2 16.5V20h4zM21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3"></path>
-                            </svg>
-                        </div>
-                        <span class="flex-1 text-sm font-medium">Article Tags</span>
-                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
-                            {{ \App\Models\ArticleTag::count() }}
-                        </span>
-                    </a>
-                </li>
-
                 {{-- Map Locations --}}
                 <li>
                     <a href="{{ route('admin.locations.index') }}"
@@ -227,7 +189,7 @@
                 <li>
                     <a href="{{ route('admin.books.index') }}"
                        class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.books.*') && !request()->routeIs('admin.book-categories.*') && !request()->routeIs('admin.book-tags.*')
+                              {{ request()->routeIs('admin.books.*')
                                  ? 'bg-gradient-to-r from-red-600/20 to-rose-600/20 text-white'
                                  : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
                         <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
@@ -238,42 +200,6 @@
                         <span class="flex-1 text-sm font-medium">All Books</span>
                         <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
                             {{ \App\Models\Book::count() }}
-                        </span>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{{ route('admin.book-categories.index') }}"
-                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.book-categories.*')
-                                 ? 'bg-gradient-to-r from-rose-600/20 to-pink-600/20 text-white'
-                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                            </svg>
-                        </div>
-                        <span class="flex-1 text-sm font-medium">Book Categories</span>
-                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
-                            {{ \App\Models\BookCategory::count() }}
-                        </span>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{{ route('admin.book-tags.index') }}"
-                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.book-tags.*')
-                                 ? 'bg-gradient-to-r from-rose-600/20 to-pink-600/20 text-white'
-                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M6 20l6.5-6.5A2.5 2.5 0 0012 10a2.5 2.5 0 00-3.5 0L2 16.5V20h4zM21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3"></path>
-                            </svg>
-                        </div>
-                        <span class="flex-1 text-sm font-medium">Book Tags</span>
-                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
-                            {{ \App\Models\BookTag::count() }}
                         </span>
                     </a>
                 </li>
@@ -295,7 +221,7 @@
                 <li>
                     <a href="{{ route('admin.media-summaries.index') }}"
                        class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.media-summaries.*') && !request()->routeIs('admin.media-summary-categories.*') && !request()->routeIs('admin.media-summary-tags.*')
+                              {{ request()->routeIs('admin.media-summaries.*')
                                  ? 'bg-gradient-to-r from-indigo-600/20 to-blue-600/20 text-white'
                                  : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
                         <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
@@ -309,44 +235,6 @@
                         </span>
                     </a>
                 </li>
-
-                @hasanyrole('super-admin|editor')
-                <li>
-                    <a href="{{ route('admin.media-summary-categories.index') }}"
-                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.media-summary-categories.*')
-                                 ? 'bg-gradient-to-r from-indigo-600/20 to-blue-600/20 text-white'
-                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                            </svg>
-                        </div>
-                        <span class="flex-1 text-sm font-medium">Media Categories</span>
-                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
-                            {{ \App\Models\MediaSummaryCategory::count() }}
-                        </span>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{{ route('admin.media-summary-tags.index') }}"
-                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.media-summary-tags.*')
-                                 ? 'bg-gradient-to-r from-indigo-600/20 to-blue-600/20 text-white'
-                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M6 20l6.5-6.5A2.5 2.5 0 0012 10a2.5 2.5 0 00-3.5 0L2 16.5V20h4zM21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3"></path>
-                            </svg>
-                        </div>
-                        <span class="flex-1 text-sm font-medium">Media Tags</span>
-                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
-                            {{ \App\Models\MediaSummaryTag::count() }}
-                        </span>
-                    </a>
-                </li>
-                @endhasanyrole
             </ul>
         </div>
         @endhasanyrole
@@ -365,7 +253,7 @@
                 <li>
                     <a href="{{ route('admin.games.index') }}"
                        class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.games.*') && !request()->routeIs('admin.game-categories.*') && !request()->routeIs('admin.game-tags.*')
+                              {{ request()->routeIs('admin.games.*')
                                  ? 'bg-gradient-to-r from-emerald-600/20 to-teal-600/20 text-white'
                                  : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
                         <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
@@ -377,42 +265,6 @@
                         <span class="flex-1 text-sm font-medium">All Games</span>
                         <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
                             {{ \App\Models\Game::count() }}
-                        </span>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{{ route('admin.game-categories.index') }}"
-                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.game-categories.*')
-                                 ? 'bg-gradient-to-r from-emerald-600/20 to-teal-600/20 text-white'
-                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                            </svg>
-                        </div>
-                        <span class="flex-1 text-sm font-medium">Game Categories</span>
-                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
-                            {{ \App\Models\GameCategory::count() }}
-                        </span>
-                    </a>
-                </li>
-
-                <li>
-                    <a href="{{ route('admin.game-tags.index') }}"
-                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.game-tags.*')
-                                 ? 'bg-gradient-to-r from-emerald-600/20 to-teal-600/20 text-white'
-                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M6 20l6.5-6.5A2.5 2.5 0 0012 10a2.5 2.5 0 00-3.5 0L2 16.5V20h4zM21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3"></path>
-                            </svg>
-                        </div>
-                        <span class="flex-1 text-sm font-medium">Game Tags</span>
-                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
-                            {{ \App\Models\GameTag::count() }}
                         </span>
                     </a>
                 </li>
@@ -446,43 +298,6 @@
                         <span class="flex-1 text-sm font-medium">All Community Cases</span>
                         <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
                             {{ \App\Models\CommunityCase::count() }}
-                        </span>
-                    </a>
-                </li>
-                {{-- Case Categories --}}
-                <li>
-                    <a href="{{ route('admin.community-case-categories.index') }}"
-                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.community-case-categories.*')
-                                 ? 'bg-gradient-to-r from-red-600/20 to-orange-600/20 text-white'
-                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
-                            </svg>
-                        </div>
-                        <span class="flex-1 text-sm font-medium">Community Categories</span>
-                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
-                            {{ \App\Models\CommunityCaseCategory::count() }}
-                        </span>
-                    </a>
-                </li>
-
-                {{-- Community Tags --}}
-                <li>
-                    <a href="{{ route('admin.community-case-tags.index') }}"
-                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
-                              {{ request()->routeIs('admin.community-case-tags.*')
-                                 ? 'bg-gradient-to-r from-rose-600/20 to-red-600/20 text-white'
-                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
-                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
-                            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M6 20l6.5-6.5A2.5 2.5 0 0012 10a2.5 2.5 0 00-3.5 0L2 16.5V20h4zM21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3"></path>
-                            </svg>
-                        </div>
-                        <span class="flex-1 text-sm font-medium">Community Tags</span>
-                        <span class="bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
-                            {{ \App\Models\CommunityCaseTag::count() }}
                         </span>
                     </a>
                 </li>

@@ -42,6 +42,7 @@
     $categoryTrans = $categoryObj?->translations
         ->firstWhere('locale', app()->getLocale())
         ?? $categoryObj?->translations->first();
+    $mediaAuthor = $media_trans->author ?? $mediaSummaryModel?->user;
 @endphp
 
     <div class="reading-progress" id="readingProgress"></div>
@@ -50,16 +51,24 @@
         <header class="mb-8 pb-6 border-b border-slate-800">
             <div class="flex items-center gap-2 mb-4 flex-wrap">
                 @if($categoryObj)
-                    @if($categoryTrans)
-                        <a href="{{ route('media-summary-categories.show', ['id' => $categoryTrans->id, 'slug' => $categoryTrans->slug]) }}"
-                           class="bg-indigo-950 hover:bg-indigo-900 text-indigo-400 border border-indigo-800 px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider transition-colors">
-                            {{ $categoryTrans->name ?? $categoryObj->label }}
-                        </a>
-                    @else
-                        <span class="bg-indigo-950 text-indigo-400 border border-indigo-800 px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider">
-                            {{ $categoryObj->label }}
-                        </span>
-                    @endif
+                    <div class="inline-flex items-center gap-2 flex-wrap">
+                        @if($categoryTrans)
+                            <a href="{{ route('media-summary-categories.show', ['id' => $categoryTrans->id, 'slug' => $categoryTrans->slug]) }}"
+                               class="bg-indigo-950 hover:bg-indigo-900 text-indigo-400 border border-indigo-800 px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider transition-colors">
+                                {{ $categoryTrans->name ?? $categoryObj->label }}
+                            </a>
+                        @else
+                            <span class="bg-indigo-950 text-indigo-400 border border-indigo-800 px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider">
+                                {{ $categoryObj->label }}
+                            </span>
+                        @endif
+
+                        <x-follow-button
+                            type="media_summary_category"
+                            :model="$categoryObj"
+                            :follow-text="__('Follow Category')"
+                            :following-text="__('Following')" />
+                    </div>
                 @endif
 
                 @if($media_trans->mediaSummary->release_year)
@@ -109,9 +118,15 @@
                     </div>
                 </div>
 
-                @if($mediaSummaryModel)
-                    <x-save-button type="media_summary" :model="$mediaSummaryModel" />
-                @endif
+                <div class="flex items-center flex-wrap gap-2">
+                    @if($mediaAuthor && (!auth()->check() || auth()->id() !== $mediaAuthor->id))
+                        <x-follow-button type="author" :model="$mediaAuthor" />
+                    @endif
+
+                    @if($mediaSummaryModel)
+                        <x-save-button type="media_summary" :model="$mediaSummaryModel" />
+                    @endif
+                </div>
             </div>
         </header>
 

@@ -295,7 +295,7 @@ Route::group([
             Route::post('/articles/{id}/approve', [ArticleController::class, 'approve'])->name('admin.articles.approve');
             Route::post('/articles/{id}/reject', [ArticleController::class, 'reject'])->name('admin.articles.reject');
 
-            Route::view('/categories-old', 'admin.article_categories.index')->name('admin.article-categories.index');
+            //Route::view('/categories-old', 'admin.article_categories.index')->name('admin.article-categories.index');
             // الفئات الموحدة (Unified Categories)
             /*
             Route::get('/categories', [CategoryController::class, 'index'])->name('admin.categories.index');
@@ -307,7 +307,7 @@ Route::group([
 
 
             */
-            Route::view('/tags-old', 'admin.article_tags.index')->name('admin.article-tags.index');
+            //Route::view('/tags-old', 'admin.article_tags.index')->name('admin.article-tags.index');
 
             Route::view('/categories', 'admin.categories.index')->name('admin.categories.index');
             Route::view('/tags', 'admin.tags.index')->name('admin.tags.index');

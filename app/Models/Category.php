@@ -28,7 +28,7 @@ class Category extends Model implements HasMedia
     ];
 
     protected $casts = [
-        'is_active' => 'boolean',
+        'is_active'  => 'boolean',
         'sort_order' => 'integer',
     ];
 
@@ -56,6 +56,17 @@ class Category extends Model implements HasMedia
 
         return $this->translations->where('locale', $locale)->first()
             ?? $this->translations->first();
+    }
+
+    public function followers(): MorphToMany
+    {
+        return $this->morphToMany(
+            User::class,
+            'followable',
+            'follows',
+            'followable_id',
+            'user_id'
+        )->withTimestamps();
     }
 
     public function scopeForSection(Builder $query, string $section): Builder

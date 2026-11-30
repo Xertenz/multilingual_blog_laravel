@@ -62,17 +62,23 @@
                     </h1>
 
                     <div class="flex flex-wrap items-center justify-between gap-3">
-                        <p class="text-sm text-slate-400">
-                            Author:
-                            @if($book->author)
-                                <a href="{{ route('authors.show', ['id' => $book->author->id, 'tab' => 'books']) }}"
-                                   class="font-bold text-slate-200 hover:text-red-500 transition">
-                                    {{ $book->author->name }}
-                                </a>
-                            @else
-                                <span class="font-bold text-slate-200">N/A</span>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <p class="text-sm text-slate-400">
+                                Author:
+                                @if($book->author)
+                                    <a href="{{ route('authors.show', ['id' => $book->author->id, 'tab' => 'books']) }}"
+                                       class="font-bold text-slate-200 hover:text-red-500 transition">
+                                        {{ $book->author->name }}
+                                    </a>
+                                @else
+                                    <span class="font-bold text-slate-200">N/A</span>
+                                @endif
+                            </p>
+
+                            @if($book->author && (!auth()->check() || auth()->id() !== $book->author->id))
+                                <x-follow-button type="author" :model="$book->author" />
                             @endif
-                        </p>
+                        </div>
 
                         @if(isset($book))
                             <x-save-button type="book" :model="$book" />
@@ -91,18 +97,26 @@
                             $catTrans = $book->category->translations->where('locale', app()->getLocale())->first()
                                 ?? $book->category->translations->first();
                         @endphp
-                        @if($catTrans)
-                            <a href="{{ route('book-categories.show', ['id' => $catTrans->id, 'slug' => $catTrans->slug]) }}"
-                               class="bg-slate-800 hover:bg-indigo-950 px-3 py-1.5 rounded-lg border border-slate-700 hover:border-indigo-700 transition-colors">
-                                <span class="text-slate-400 block text-[10px]">Category</span>
-                                <span class="font-semibold text-indigo-400">{{ $catTrans->name ?? $book->category->label }}</span>
-                            </a>
-                        @else
-                            <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                                <span class="text-slate-400 block text-[10px]">Category</span>
-                                <span class="font-semibold text-indigo-400">{{ $book->category->label }}</span>
-                            </div>
-                        @endif
+                        <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 flex items-center gap-3">
+                            @if($catTrans)
+                                <a href="{{ route('book-categories.show', ['id' => $catTrans->id, 'slug' => $catTrans->slug]) }}"
+                                   class="hover:text-indigo-300 transition-colors">
+                                    <span class="text-slate-400 block text-[10px]">Category</span>
+                                    <span class="font-semibold text-indigo-400">{{ $catTrans->name ?? $book->category->label }}</span>
+                                </a>
+                            @else
+                                <div>
+                                    <span class="text-slate-400 block text-[10px]">Category</span>
+                                    <span class="font-semibold text-indigo-400">{{ $book->category->label }}</span>
+                                </div>
+                            @endif
+
+                            <x-follow-button
+                                type="book_category"
+                                :model="$book->category"
+                                :follow-text="__('Follow Category')"
+                                :following-text="__('Following')" />
+                        </div>
                     @endif
 
                     @if($book->published_year)

@@ -8,6 +8,7 @@
     $cat = $gameModel?->category;
     $catTrans = $cat?->translations->firstWhere('locale', app()->getLocale())
         ?? $cat?->translations->first();
+    $gameAuthor = $game_trans->author ?? $gameModel?->user;
 @endphp
 
 <div class="container mx-auto px-4 py-8 max-w-4xl">
@@ -31,16 +32,24 @@
             <div class="absolute bottom-6 left-6 right-6 text-white">
                 <div class="flex items-center gap-3 mb-2 flex-wrap">
                     @if($cat)
-                        @if($catTrans)
-                            <a href="{{ route('game-categories.show', ['id' => $catTrans->id, 'slug' => $catTrans->slug]) }}"
-                               class="bg-indigo-600/90 hover:bg-indigo-600 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-lg transition-colors">
-                                {{ $catTrans->name ?? $cat->label }}
-                            </a>
-                        @else
-                            <span class="bg-indigo-600/90 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-lg">
-                                {{ $cat->label }}
-                            </span>
-                        @endif
+                        <div class="inline-flex items-center gap-2 flex-wrap">
+                            @if($catTrans)
+                                <a href="{{ route('game-categories.show', ['id' => $catTrans->id, 'slug' => $catTrans->slug]) }}"
+                                   class="bg-indigo-600/90 hover:bg-indigo-600 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-lg transition-colors">
+                                    {{ $catTrans->name ?? $cat->label }}
+                                </a>
+                            @else
+                                <span class="bg-indigo-600/90 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-lg">
+                                    {{ $cat->label }}
+                                </span>
+                            @endif
+
+                            <x-follow-button
+                                type="game_category"
+                                :model="$cat"
+                                :follow-text="__('Follow Category')"
+                                :following-text="__('Following')" />
+                        </div>
                     @endif
 
                     <span class="text-xs text-slate-300 font-medium">
@@ -79,6 +88,10 @@
             </div>
 
             <div class="flex items-center flex-wrap gap-2.5">
+                @if($gameAuthor && (!auth()->check() || auth()->id() !== $gameAuthor->id))
+                    <x-follow-button type="author" :model="$gameAuthor" />
+                @endif
+
                 @if($gameModel)
                     <x-save-button type="game" :model="$gameModel" />
                 @endif
@@ -93,7 +106,7 @@
         </div>
     </div>
 
-    @include('partials.author-card', ['uploader' => $game_trans->author ?? $gameModel?->user, 'label' => __('Written & Reviewed By')])
+    @include('partials.author-card', ['uploader' => $gameAuthor, 'label' => __('Written & Reviewed By')])
 
     <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 sm:p-10 shadow-sm mb-8">
         <div class="prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed">

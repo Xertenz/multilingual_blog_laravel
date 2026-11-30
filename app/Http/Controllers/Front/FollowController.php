@@ -3,15 +3,9 @@
 namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
-use App\Models\ArticleCategory;
-use App\Models\ArticleTag;
-use App\Models\BookCategory;
-use App\Models\BookTag;
+use App\Models\Category;
 use App\Models\Follow;
-use App\Models\GameCategory;
-use App\Models\GameTag;
-use App\Models\MediaSummaryCategory;
-use App\Models\MediaSummaryTag;
+use App\Models\Tag;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -19,23 +13,61 @@ class FollowController extends Controller
 {
     public function toggle(Request $request, string $type, int $id)
     {
-        $map = [
-            'author'                  => User::class,
-            'article_category'        => ArticleCategory::class,
-            'article_tag'             => ArticleTag::class,
-            'book_category'           => BookCategory::class,
-            'book_tag'                => BookTag::class,
-            'game_category'           => GameCategory::class,
-            'game_tag'                => GameTag::class,
-            'media_summary_category'  => MediaSummaryCategory::class,
-            'media_summary_tag'       => MediaSummaryTag::class,
+        $config = [
+            'author' => [
+                'model'   => User::class,
+                'section' => null,
+            ],
+            'article_category' => [
+                'model'   => Category::class,
+                'section' => 'article',
+            ],
+            'article_tag' => [
+                'model'   => Tag::class,
+                'section' => 'article',
+            ],
+            'book_category' => [
+                'model'   => Category::class,
+                'section' => 'book',
+            ],
+            'book_tag' => [
+                'model'   => Tag::class,
+                'section' => 'book',
+            ],
+            'game_category' => [
+                'model'   => Category::class,
+                'section' => 'game',
+            ],
+            'game_tag' => [
+                'model'   => Tag::class,
+                'section' => 'game',
+            ],
+            'media_summary_category' => [
+                'model'   => Category::class,
+                'section' => 'media_summary',
+            ],
+            'media_summary_tag' => [
+                'model'   => Tag::class,
+                'section' => 'media_summary',
+            ],
         ];
 
-        abort_unless(isset($map[$type]), 404);
+        abort_unless(isset($config[$type]), 404);
 
+        $modelClass = $config[$type]['model'];
+        $section = $config[$type]['section'];
 
-        $modelClass = $map[$type];
-        $target = $modelClass::query()->findOrFail($id);
+        $query = $modelClass::query();
+
+        if ($section !== null) {
+            $query->where('section', $section);
+        }
+
+        if ($modelClass === Category::class) {
+            $query->where('is_active', true);
+        }
+
+        $target = $query->findOrFail($id);
         $user = $request->user();
 
         if ($modelClass === User::class && $user->id === $target->id) {
@@ -71,7 +103,7 @@ class FollowController extends Controller
 
         return response()->json([
             'followed'        => $followed,
-            'followers_count' => $followersCount
+            'followers_count' => $followersCount,
         ]);
     }
 }

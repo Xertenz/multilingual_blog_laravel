@@ -19,6 +19,7 @@ use App\Models\MediaSummaryTag;
 use App\Models\User;
 use App\Support\PathGenerator\CustomPathGenerator;
 use App\Models\Comment;
+use App\Models\Tag;
 use App\Models\Timeline;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Auth;
@@ -64,6 +65,9 @@ class AppServiceProvider extends ServiceProvider
             'game'                   => Game::class,
             'media_summary'          => MediaSummary::class,
             'community_case'         => CommunityCase::class,
+
+            'category'               => Category::class,
+            'tag'                    => Tag::class,
 
             'comment'                => Comment::class,
 

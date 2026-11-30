@@ -192,7 +192,7 @@
                 if (!response.ok) throw new Error('Network response was not ok');
 
                 const data = await response.json();
-                const isFollowing = Boolean(data.is_following ?? data.following ?? data.attached);
+                const isFollowing = Boolean(data.is_following ?? data.following ?? data.is_favorite ?? data.attached);
 
                 if (!isFollowing && card) {
                     card.style.opacity = '0';
