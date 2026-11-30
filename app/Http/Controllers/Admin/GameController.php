@@ -94,6 +94,10 @@ class GameController extends Controller
                 ->toMediaCollection('cover_imgs');
         }
 
+        if ($game->status === ContentStatus::PUBLISHED) {
+            $this->dispatchReadyTranslationsForGame($game);
+        }
+
         return redirect()->route('admin.games.index')->with('success', 'Game Created Successfully.');
     }
 

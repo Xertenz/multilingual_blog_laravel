@@ -18,10 +18,12 @@ class Tag extends Model
         'section',
         'user_id',
         'label',
+        'is_active',
         'sort_order',
     ];
 
     protected $casts = [
+        'is_active' => 'boolean',
         'sort_order' => 'integer',
     ];
 
@@ -69,11 +71,7 @@ class Tag extends Model
 
     public function scopeActive(Builder $query): Builder
     {
-        if ($query->getModel()->getConnection()->getSchemaBuilder()->hasColumn($query->getModel()->getTable(), 'is_active')) {
-            return $query->where('is_active', true);
-        }
-
-        return $query;
+        return $query->where('is_active', true);
     }
 
     // علاقات اختيارية للعناصر عبر taggables

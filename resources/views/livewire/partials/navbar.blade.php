@@ -3,7 +3,6 @@
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
-use App\Models\ArticleCategory;
 use App\Models\User;
 use Illuminate\Notifications\DatabaseNotification;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;

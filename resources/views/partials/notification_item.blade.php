@@ -2,11 +2,11 @@
     $data = $notification->data;
 @endphp
 
-<li class="notifications-list-item {{$notification->unread() ? 'bg-gray-600' : 'bg-gray-800'}} border-b border-gray-700/50 hover:bg-gray-700/60 transition-colors">
+<li class="notifications-list-item {{ $notification->unread() ? 'bg-gray-600' : 'bg-gray-800' }} border-b border-gray-700/50 hover:bg-gray-700/60 transition-colors">
 
     {{-- 🛑 إذا كان إشعار حالة الاقتراح: نعرضه كـ button خارجي بدون رابط a محيط به --}}
-    @if($notification->type === 'App\Notifications\SuggestionStatusUpdated')
-        <div wire:click="openSuggestionModal('{{ $data['message'] ?? '' }}', '{{ $notification->id }}')" 
+    @if($notification->type === \App\Notifications\SuggestionStatusUpdated::class)
+        <div wire:click="openSuggestionModal('{{ $data['message'] ?? '' }}', '{{ $notification->id }}')"
              class="block p-3 cursor-pointer w-full text-left">
             <div class="flex items-start gap-2">
                 <div class="flex-1">
@@ -26,9 +26,9 @@
     {{-- 🔗 لباقي الإشعارات العادية: تبقي على رابط الـ a التوجيهي --}}
     @else
         <a href="{{ route('notifications.read', ['id' => $notification->id]) }}" class="block p-3">
-            
+
             {{-- 1️⃣ إشعار الرد على تعليق --}}
-            @if($notification->type === 'App\Notifications\NewCommentReplyNotification')
+            @if($notification->type === \App\Notifications\NewCommentReplyNotification::class)
                 <div class="flex items-start gap-2">
                     <div class="flex-1">
                         <p class="whitespace-nowrap max-w-[280px] overflow-hidden text-ellipsis text-sm text-gray-200">
@@ -42,7 +42,7 @@
                 </div>
 
             {{-- 2️⃣ إشعار التفاعل على التعليق --}}
-            @elseif($notification->type === 'App\Notifications\NewCommentReactionNotification')
+            @elseif($notification->type === \App\Notifications\NewCommentReactionNotification::class)
                 @php
                     $reactionEmojis = [
                         'like' => '👍', 'dislike' => '👎', 'shocked' => '😲',
@@ -63,16 +63,17 @@
                 </div>
 
             {{-- 3️⃣ إشعار مقالة جديدة من الفئة المفضلة --}}
-            @elseif($notification->type === 'App\Notifications\NewArticleInFavoriteCategory')
+            @elseif($notification->type === \App\Notifications\NewArticleInFavoriteCategory::class)
                 @php
                     $article = \App\Models\Article::with('translations')->find($data['article_id'] ?? null);
+                    $translation = null;
                     if ($article) {
                         $currentLocale = app()->getLocale();
-                        $translation = $article->translations->where('locale', $currentLocale)->first() 
-                                    ?? $article->translations->first();
+                        $translation = $article->translations->where('locale', $currentLocale)->first()
+                            ?? $article->translations->first();
                     }
                 @endphp
-                @if($article && isset($translation))
+                @if($article && $translation)
                     <div class="flex items-start gap-2">
                         <div class="flex-1">
                             <p class="text-xs font-semibold text-purple-400 uppercase tracking-wider mb-0.5">
@@ -88,8 +89,8 @@
                     </div>
                 @endif
 
-            {{-- 4️⃣ إشعار مقالة جديدة من كاتب تتابعه (الجديد) --}}
-            @elseif($notification->type === 'App\Notifications\NewArticleFromFollowedAuthor')
+            {{-- 4️⃣ إشعار مقالة جديدة من كاتب تتابعه --}}
+            @elseif($notification->type === \App\Notifications\NewArticleFromFollowedAuthor::class)
                 <div class="flex items-start gap-2">
                     <div class="flex-1">
                         <p class="text-xs font-semibold text-rose-400 uppercase tracking-wider mb-0.5">
@@ -104,12 +105,10 @@
                     </div>
                 </div>
 
-            {{-- 6️⃣ إشعار محتوى جديد من كاتب تتابعه (مقال، كتاب، لعبة، ميديا) --}}
-            @elseif($notification->type === 'App\Notifications\AuthorNewContentNotification')
+            {{-- 5️⃣ إشعار محتوى جديد من كاتب تتابعه --}}
+            @elseif($notification->type === \App\Notifications\AuthorNewContentNotification::class)
                 @php
                     $contentType = $data['content_type'] ?? 'article';
-                    
-                    // تخصيص الأيقونة واللون حسب نوع المحتوى
                     $badgeConfig = match($contentType) {
                         'article' => ['icon' => '📰', 'label' => __('New Article'), 'color' => 'text-rose-400'],
                         'book'    => ['icon' => '📖', 'label' => __('New Book Summary'), 'color' => 'text-amber-400'],
@@ -132,10 +131,9 @@
                         </p>
                     </div>
                 </div>
-            
 
-            {{-- 7️⃣ إشعار محتوى جديد من فئة تتابعها --}}
-            @elseif($notification->type === 'App\Notifications\CategoryNewContentNotification')
+            {{-- 6️⃣ إشعار محتوى جديد من فئة تتابعها --}}
+            @elseif($notification->type === \App\Notifications\CategoryNewContentNotification::class)
                 @php
                     $contentType = $data['content_type'] ?? 'article';
                     $badgeConfig = match($contentType) {
@@ -158,7 +156,31 @@
                     </div>
                 </div>
 
-            {{-- 5️⃣ حالة Fallback --}}
+            {{-- 7️⃣ إشعار محتوى جديد من وسم تتابعه --}}
+            @elseif($notification->type === \App\Notifications\TagNewContentNotification::class)
+                @php
+                    $contentType = $data['content_type'] ?? 'article';
+                    $badgeConfig = match($contentType) {
+                        'article' => ['icon' => '🏷️', 'label' => __('Tag Article'), 'color' => 'text-cyan-400'],
+                        'book'    => ['icon' => '🔖', 'label' => __('Tag Book'), 'color' => 'text-amber-400'],
+                        'game'    => ['icon' => '🕹️', 'label' => __('Tag Game'), 'color' => 'text-emerald-400'],
+                        'media'   => ['icon' => '🎞️', 'label' => __('Tag Media'), 'color' => 'text-indigo-400'],
+                        default   => ['icon' => '#️⃣', 'label' => __('Tag Update'), 'color' => 'text-gray-400'],
+                    };
+                @endphp
+                <div class="flex items-start gap-2">
+                    <span class="text-base shrink-0">{{ $badgeConfig['icon'] }}</span>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-semibold {{ $badgeConfig['color'] }} uppercase tracking-wider mb-0.5">
+                            {{ $badgeConfig['label'] }} [#{{ $data['tag_name'] ?? '' }}]
+                        </p>
+                        <p class="whitespace-nowrap max-w-[280px] overflow-hidden text-ellipsis text-sm font-medium text-gray-100">
+                            {{ $data['title'] ?? '' }}
+                        </p>
+                    </div>
+                </div>
+
+            {{-- 8️⃣ حالة Fallback --}}
             @else
                 <p class="text-sm text-gray-200">
                     {{ $data['message'] ?? __('You have a new notification') }}

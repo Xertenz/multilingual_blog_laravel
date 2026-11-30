@@ -20,10 +20,11 @@ class ContentNotificationDispatcher
         bool $parentHasStatus = true
     ): void {
         $published = ContentStatus::PUBLISHED->value;
-        $claimed = false;
+        $claimedAt = null;
 
         DB::transaction(function () use (
             $translation,
+            $contentType,
             $translationTable,
             $parentRelation,
             $parentTable,
@@ -31,7 +32,7 @@ class ContentNotificationDispatcher
             $translationHasStatus,
             $parentHasStatus,
             $published,
-            &$claimed
+            &$claimedAt
         ) {
             $freshTrans = DB::table($translationTable)
                 ->where('id', $translation->id)
@@ -75,6 +76,7 @@ class ContentNotificationDispatcher
 
             if ($updated > 0) {
                 $translation->notification_sent_at = $now;
+                $claimedAt = $now;
 
                 $relations = ['author'];
                 if ($parentRelation) {
@@ -82,12 +84,19 @@ class ContentNotificationDispatcher
                 }
 
                 $translation->loadMissing($relations);
-                $claimed = true;
+
+                DB::afterCommit(function () use ($translation, $contentType, $translationTable) {
+                    try {
+                        SendAuthorNewContentJob::dispatch($translation, $contentType)->onQueue('default');
+                    } catch (\Throwable $e) {
+                        DB::table($translationTable)
+                            ->where('id', $translation->id)
+                            ->update(['notification_sent_at' => null]);
+
+                        report($e);
+                    }
+                });
             }
         });
-
-        if ($claimed) {
-            SendAuthorNewContentJob::dispatch($translation, $contentType)->onQueue('default');
-        }
     }
 }

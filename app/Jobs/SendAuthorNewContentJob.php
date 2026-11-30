@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Notifications\AuthorNewContentNotification;
 use App\Notifications\CategoryNewContentNotification;
+use App\Notifications\TagNewContentNotification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Queue\Queueable;
@@ -23,7 +24,7 @@ class SendAuthorNewContentJob implements ShouldQueue
 
     public function handle(): void
     {
-        // 1. تحديد الكاتب (سواء كان $this->content نموذج ترجمة أو نموذجاً أساسياً)
+        // 1. تحديد الكاتب
         $author = $this->content->author
             ?? ($this->content->article->author ?? null)
             ?? ($this->content->book->author ?? null)
@@ -36,43 +37,46 @@ class SendAuthorNewContentJob implements ShouldQueue
 
         $authorId = $author->id;
 
-        // 2. تحديد الفئة الخاصة بنوع المحتوى عبر علاقة category()
-        $category = match ($this->contentType) {
-            'article' => $this->content->article?->category ?? $this->content->category ?? null,
-            'book'    => $this->content->book?->category ?? $this->content->category ?? null,
-            'game'    => $this->content->game?->category ?? $this->content->category ?? null,
-            'media'   => $this->content->mediaSummary?->category ?? $this->content->category ?? null,
-            default   => $this->content->category ?? null,
+        // 2. تحديد الكيان الأساسي والفئة والوسوم
+        $parentModel = match ($this->contentType) {
+            'article' => $this->content->article ?? $this->content,
+            'book'    => $this->content->book ?? $this->content,
+            'game'    => $this->content->game ?? $this->content,
+            'media'   => $this->content->mediaSummary ?? $this->content,
+            default   => $this->content,
         };
+
+        $category = $parentModel->category ?? $this->content->category ?? null;
+        $tags = ($parentModel && method_exists($parentModel, 'tags'))
+            ? $parentModel->tags
+            : (method_exists($this->content, 'tags') ? $this->content->tags : collect());
 
         // 3. لغة المحتوى المنشور
         $contentLocale = $this->content->locale ?? config('app.fallback_locale', 'en');
         $fallbackLocale = config('app.fallback_locale', 'en');
 
-        // 4. متابعو الكاتب (بنفس لغة المحتوى وبدون الكاتب نفسه)
+        $filterRecipients = function ($users) use ($authorId, $contentLocale, $fallbackLocale) {
+            return collect($users)->filter(function ($user) use ($authorId, $contentLocale, $fallbackLocale) {
+                if (!$user || $user->id === $authorId) {
+                    return false;
+                }
+                $userLocale = $user->locale ?? $fallbackLocale;
+                return $userLocale === $contentLocale;
+            });
+        };
+
+        // 4. متابعو الكاتب
         $authorFollowers = collect();
         if (method_exists($author, 'authorFollowers')) {
             $author->loadMissing('authorFollowers');
-            $authorFollowers = $author->authorFollowers->filter(function ($user) use ($authorId, $contentLocale, $fallbackLocale) {
-                if ($user->id === $authorId) {
-                    return false;
-                }
-                $userLocale = $user->locale ?? $fallbackLocale;
-                return $userLocale === $contentLocale;
-            });
+            $authorFollowers = $filterRecipients($author->authorFollowers);
         }
 
-        // 5. متابعو الفئة من جدول follows عبر علاقة followers() (بنفس لغة المحتوى وبدون الكاتب نفسه)
+        // 5. متابعو الفئة
         $categoryFollowers = collect();
         if ($category && method_exists($category, 'followers')) {
             $category->loadMissing('followers');
-            $categoryFollowers = $category->followers->filter(function ($user) use ($authorId, $contentLocale, $fallbackLocale) {
-                if ($user->id === $authorId) {
-                    return false;
-                }
-                $userLocale = $user->locale ?? $fallbackLocale;
-                return $userLocale === $contentLocale;
-            });
+            $categoryFollowers = $filterRecipients($category->followers);
         }
 
         // 6. إرسال إشعار الكاتب
@@ -80,13 +84,35 @@ class SendAuthorNewContentJob implements ShouldQueue
             $user->notify(new AuthorNewContentNotification($this->content, $this->contentType, $author));
         }
 
-        // 7. إرسال إشعار الفئة لمن لم يصله إشعار الكاتب في نفس الحدث (منع التكرار)
+        $notifiedUserIds = $authorFollowers->pluck('id')->all();
+
+        // 7. إرسال إشعار الفئة لمن لم يصله إشعار الكاتب
         if ($categoryFollowers->isNotEmpty()) {
-            $authorFollowerIds = $authorFollowers->pluck('id')->all();
-            $pureCategoryFollowers = $categoryFollowers->reject(fn($user) => in_array($user->id, $authorFollowerIds, true));
+            $pureCategoryFollowers = $categoryFollowers->reject(
+                fn($user) => in_array($user->id, $notifiedUserIds, true)
+            );
 
             foreach ($pureCategoryFollowers as $user) {
                 $user->notify(new CategoryNewContentNotification($this->content, $this->contentType, $category));
+                $notifiedUserIds[] = $user->id;
+            }
+        }
+
+        // 8. إرسال إشعار الوسم لمن لم يصله إشعار الكاتب أو الفئة
+        if ($tags && $tags->isNotEmpty()) {
+            foreach ($tags as $tag) {
+                if (!method_exists($tag, 'followers')) {
+                    continue;
+                }
+
+                $tag->loadMissing('followers');
+                $tagFollowers = $filterRecipients($tag->followers)
+                    ->reject(fn($user) => in_array($user->id, $notifiedUserIds, true));
+
+                foreach ($tagFollowers as $user) {
+                    $user->notify(new TagNewContentNotification($this->content, $this->contentType, $tag));
+                    $notifiedUserIds[] = $user->id;
+                }
             }
         }
     }
