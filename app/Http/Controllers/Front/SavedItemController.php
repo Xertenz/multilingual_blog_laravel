@@ -37,23 +37,14 @@ class SavedItemController extends Controller
             ], 404);
         }
 
-        $user = $request->user();
-
-        $alreadySaved = $model->savedBy()->where('users.id', $user->id)->exists();
-
-        if ($alreadySaved) {
-            $model->savedBy()->detach($user->id);
-            $saved = false;
-        } else {
-            $model->savedBy()->attach($user->id);
-            $saved = true;
-        }
-
+        $userId = $request->user()->id;
+        $changes = $model->savedBy()->toggle($userId);
+        $isSaved = !empty($changes['attached']);
         $savesCount = $model->savedBy()->count();
 
         return response()->json([
-            'saved'       => $saved,
-            'is_saved'    => $saved,
+            'saved'       => $isSaved,
+            'is_saved'    => $isSaved,
             'saves_count' => $savesCount,
         ]);
     }

@@ -123,7 +123,7 @@
                         <x-follow-button type="author" :model="$mediaAuthor" />
                     @endif
 
-                    @if($mediaSummaryModel)
+                    @if(isset($mediaSummaryModel) && $mediaSummaryModel)
                         <x-save-button type="media_summary" :model="$mediaSummaryModel" />
                     @endif
                 </div>

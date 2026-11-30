@@ -80,7 +80,7 @@
                             @endif
                         </div>
 
-                        @if(isset($book))
+                        @if(isset($book) && $book)
                             <x-save-button type="book" :model="$book" />
                         @endif
                     </div>

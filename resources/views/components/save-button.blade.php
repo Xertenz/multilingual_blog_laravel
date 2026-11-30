@@ -1,13 +1,21 @@
 @props([
     'type',
     'model',
+    'savedText' => null,
+    'saveText' => null,
 ])
 
 @php
+    if (!$model) {
+        return;
+    }
+
     $user = auth()->user();
 
     $initialSaved = $user
-        ? $model->savedBy()->where('users.id', $user->id)->exists()
+        ? (isset($model->is_saved_by_auth_user)
+            ? (bool) $model->is_saved_by_auth_user
+            : $model->savedBy()->where('users.id', $user->id)->exists())
         : false;
 
     $initialCount = $model->saved_by_count ?? $model->savedBy()->count();
@@ -22,12 +30,12 @@
         isAuth: @js((bool) $user),
         toggleUrl: @js($toggleUrl),
         loginUrl: @js($loginUrl),
-        savedLabel: @js(__('Saved')),
-        saveLabel: @js(__('Save')),
+        savedLabel: @js($savedText ?? __('Saved')),
+        saveLabel: @js($saveText ?? __('Save')),
         toastSavedTitle: @js(__('Saved')),
-        toastSavedText: @js(__('Article saved successfully.')),
+        toastSavedText: @js(__('Item saved successfully.')),
         toastRemovedTitle: @js(__('Removed')),
-        toastRemovedText: @js(__('Article removed from saved items.')),
+        toastRemovedText: @js(__('Item removed from saved items.')),
         toastErrorTitle: @js(__('Error')),
         toastErrorText: @js(__('Failed to update saved status.')),
     })"

@@ -71,12 +71,14 @@ class User extends AuthenticatableUser implements Authenticatable, HasMedia
         return $this->hasMany(Reaction::class);
     }
 
+    /*
     public function favoriteCategories(): BelongsToMany
     {
         return $this->belongsToMany(Category::class, 'article_category_user', 'user_id', 'category_id')
             ->where('categories.section', 'article')
             ->withTimestamps();
     }
+    */
 
     public function formattedRole(): Attribute
     {

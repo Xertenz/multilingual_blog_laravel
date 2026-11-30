@@ -59,10 +59,12 @@ class Article extends Model  implements HasMedia
     }
     */
 
+    /*
     public function favoritedBy(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'article_user')->withTimestamps();
     }
+    */
 
     public function savedBy(): MorphToMany
     {

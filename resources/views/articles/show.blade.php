@@ -81,8 +81,13 @@
             </div>
 
             <div class="flex items-center flex-wrap gap-2 pt-4">
-                @if($article_trans->article)
-                    <x-save-button type="article" :model="$article_trans->article" />
+                @if(isset($article_trans) && $article_trans->article)
+                    <x-save-button
+                        type="article"
+                        :model="$article_trans->article"
+                        :saved-text="__('Saved')"
+                        :save-text="__('Save')"
+                    />
                 @endif
 
                 @auth

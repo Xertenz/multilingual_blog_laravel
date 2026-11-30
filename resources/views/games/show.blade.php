@@ -92,7 +92,7 @@
                     <x-follow-button type="author" :model="$gameAuthor" />
                 @endif
 
-                @if($gameModel)
+                @if(isset($gameModel) && $gameModel)
                     <x-save-button type="game" :model="$gameModel" />
                 @endif
 
