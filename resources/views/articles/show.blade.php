@@ -1,4 +1,3 @@
-{{-- resources/views/articles/show.blade.php --}}
 @extends('layouts.main')
 @section('title', $article_trans->meta_title ?? $article_trans->title)
 
@@ -6,9 +5,7 @@
     @php
         $metaDesc = $article_trans->meta_description ?? Str::limit(strip_tags($article_trans->description), 160);
     @endphp
-    <!-- Meta Tags للزوار ومحركات البحث -->
     <meta name="description" content="{{ $metaDesc }}">
-    <!-- Open Graph للشبكات الاجتماعية -->
     <meta property="og:title" content="{{ $article_trans->meta_title ?? $article_trans->title }}">
     <meta property="og:description" content="{{ $metaDesc }}">
     <meta property="og:type" content="article">
@@ -16,15 +13,12 @@
     <meta property="og:locale" content="{{ $article_trans->locale ?? 'en' }}">
     <meta property="og:site_name" content="Crime Chronicles">
 
-    <!-- Twitter Cards -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $article_trans->meta_title ?? $article_trans->title }}">
     <meta name="twitter:description" content="{{ $metaDesc }}">
 
-    <!-- Canonical URL -->
     <link rel="canonical" href="{{ url()->current() }}">
 
-    <!-- Alternate Languages -->
     @if($article_trans->article->translations ?? false)
         @foreach($article_trans->article->translations as $translation)
             <link rel="alternate"
@@ -38,7 +32,6 @@
 
 @push('styles')
 <style>
-    /* تطبيق Capitalize على العناوين فقط داخل حاوي المحتوى */
     .article-body h1,
     .article-body h2,
     .article-body h3,
@@ -52,22 +45,16 @@
 
 @section('content')
 
-    <!-- شريط تقدم القراءة -->
     <div class="reading-progress" id="readingProgress"></div>
 
     <div class="container mx-auto px-4 py-8 max-w-3xl">
 
-        <!-- ==================== -->
-        <!-- رأس المقالة — داخل صندوق موحّد -->
-        <!-- ==================== -->
+        <!-- رأس المقالة -->
         <header class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-5 mb-6 shadow-md">
-
-            <!-- العنوان الرئيسي -->
             <h1 class="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight capitalize">
                 {{ $article_trans->title }}
             </h1>
 
-            <!-- شريط المعلومات الوصفية -->
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-gray-400 text-xs pb-4 border-b border-slate-800">
                 <div class="flex items-center">
                     <svg class="w-4 h-4 mr-1.5 text-red-600 rtl:ml-1.5 rtl:mr-0" fill="currentColor" viewBox="0 0 20 20">
@@ -93,7 +80,6 @@
                 </div>
             </div>
 
-            <!-- أزرار الإجراءات (حفظ + متابعة الكاتب) -->
             <div class="flex items-center flex-wrap gap-2 pt-4">
                 @if($article_trans->article)
                     <x-save-button type="article" :model="$article_trans->article" />
@@ -107,51 +93,10 @@
             </div>
         </header>
 
-        <!-- ========================== -->
-        <!-- نصوص ومحتوى المقال الرئيسي -->
-        <!-- ========================== -->
+        <!-- محتوى المقال الرئيسي -->
         <article class="article-body first-letter:uppercase article-description text-gray-200 leading-relaxed mb-8">
             {!! $article_trans->description !!}
         </article>
-
-        <!-- Timeline of Events -->
-        {{--
-        @if($article_trans->article && $article_trans->article->timelines->isNotEmpty())
-            <section class="mt-8 bg-slate-900/60 border border-slate-800 rounded-2xl p-6 space-y-5">
-                <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                    <span class="w-2 h-2 bg-red-600 rounded-sm"></span>
-                    <span>{{ __('Timeline') }}</span>
-                </h2>
-
-                <div class="relative border-s border-slate-700 ms-3 space-y-6">
-                    @foreach($article_trans->article->timelines as $event)
-                        @php
-                            $eventTrans = $event->getLocalizedTranslation($currentLocale ?? app()->getLocale());
-                            $timeDisplay = $event->displayTime($currentLocale ?? app()->getLocale());
-                        @endphp
-                        @if($eventTrans)
-                            <div class="ms-6 relative">
-                                <span class="absolute -start-[31px] top-1.5 w-3 h-3 rounded-full bg-red-600 ring-4 ring-slate-900"></span>
-                                @if($timeDisplay)
-                                    <div class="text-xs font-mono text-red-400 font-semibold mb-1">
-                                        {{ $timeDisplay }}
-                                    </div>
-                                @endif
-                                <h3 class="text-base font-bold text-white">
-                                    {{ $eventTrans->title }}
-                                </h3>
-                                @if(!empty($eventTrans->description))
-                                    <p class="text-sm text-gray-300 mt-1 leading-relaxed">
-                                        {{ $eventTrans->description }}
-                                    </p>
-                                @endif
-                            </div>
-                        @endif
-                    @endforeach
-                </div>
-            </section>
-        @endif
-        --}}
 
         <!-- Timeline of Events -->
         @if($article_trans->article && $article_trans->article->timelines->isNotEmpty())
@@ -211,15 +156,11 @@
             @endif
         @endif
 
-        <!-- =============================== -->
         <!-- أدوات التفاعل والبيانات السفلية -->
-        <!-- =============================== -->
         <div class="mt-12 bg-[#0f1526] border border-slate-800 rounded-xl p-6 space-y-6">
 
-            <!-- السطر الأول: الإعجابات ومتابعة الفئة -->
             <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800/60">
 
-                <!-- أزرار الـ Reactions (إبهام أعلى / إبهام أسفل) -->
                 <div class="flex items-center bg-slate-900/80 rounded-xl p-1 border border-slate-800">
                     @auth
                         @php
@@ -231,7 +172,6 @@
                         @php $hasLiked = false; $hasDisliked = false; @endphp
                     @endauth
 
-                    <!-- زر الإعجاب (إبهام أعلى) -->
                     <button id="article-like-{{$article_trans->article->id}}"
                             onclick="articleLike(event, {{$article_trans->article->id}})"
                             data-active="{{ $hasLiked ? 'true' : 'false' }}"
@@ -242,7 +182,6 @@
                                 : 'border-transparent text-gray-300 hover:text-emerald-400 hover:bg-slate-700/60'
                             }}">
 
-                        {{-- أيقونة الإعجاب: outline + solid --}}
                         <x-heroicon-o-hand-thumb-up id="article-like-icon-outline-{{$article_trans->article->id}}" class="w-5 h-5 {{ $hasLiked ? 'hidden' : '' }}" />
                         <x-heroicon-s-hand-thumb-up id="article-like-icon-solid-{{$article_trans->article->id}}" class="w-5 h-5 {{ $hasLiked ? '' : 'hidden' }}" />
 
@@ -253,7 +192,6 @@
 
                     <span class="text-slate-600 px-1">|</span>
 
-                    <!-- زر عدم الإعجاب (إبهام أسفل) -->
                     <button id="article-dislike-{{$article_trans->article->id}}"
                             onclick="articleDislike(event, {{$article_trans->article->id}})"
                             data-active="{{ $hasDisliked ? 'true' : 'false' }}"
@@ -264,7 +202,6 @@
                                 : 'border-transparent text-gray-300 hover:text-rose-400 hover:bg-slate-700/60'
                             }}">
 
-                        {{-- أيقونة عدم الإعجاب: outline + solid --}}
                         <x-heroicon-o-hand-thumb-down id="article-dislike-icon-outline-{{$article_trans->article->id}}" class="w-5 h-5 {{ $hasDisliked ? 'hidden' : '' }}" />
                         <x-heroicon-s-hand-thumb-down id="article-dislike-icon-solid-{{$article_trans->article->id}}" class="w-5 h-5 {{ $hasDisliked ? '' : 'hidden' }}" />
 
@@ -282,7 +219,6 @@
                         $category = $article_trans->article->category;
                         $category_translation = $category?->translations->where('locale', $current_locale)->first();
                         $categoryName = $category_translation ? $category_translation->name : ($category->label ?? '');
-                        $categoryId = $category?->id;
                     @endphp
 
                     @if($category && $category_translation)
@@ -305,7 +241,7 @@
                 </div>
             </div>
 
-            <!-- السطر الثاني: الكلمات الدلالية -->
+            <!-- الكلمات الدلالية -->
             @if($article_trans->article->tags->isNotEmpty())
                 <div class="flex items-center flex-wrap gap-2 pt-2">
                     <span class="text-slate-500 text-xs font-semibold mr-2 rtl:ml-2">Tags:</span>
@@ -331,13 +267,10 @@
             @endif
         </div>
 
-        <!-- ==================== -->
         <!-- أزرار المشاركة والتنقل -->
-        <!-- ==================== -->
         <div class="mt-6 bg-[#0f1526] border border-slate-800 rounded-xl p-4">
             <div class="flex flex-wrap items-center justify-between gap-4">
 
-                <!-- أزرار المشاركة -->
                 <div class="flex items-center flex-wrap gap-2">
                     <span class="text-gray-500 text-xs font-medium">Share:</span>
                     <button onclick="shareOnTwitter()" class="px-2.5 py-1 text-xs rounded bg-slate-900 text-gray-400 hover:bg-slate-800 hover:text-white transition border border-slate-800">Twitter</button>
@@ -345,7 +278,6 @@
                     <button onclick="copyLink()" class="px-2.5 py-1 text-xs rounded bg-slate-900 text-gray-400 hover:bg-slate-800 hover:text-white transition border border-slate-800">Copy Link</button>
                 </div>
 
-                <!-- أزرار التنقل بين المقالات -->
                 <div class="flex items-center flex-wrap gap-2.5 text-xs font-semibold">
                     @if($previousArticle ?? false)
                         <a href="{{ route('articles.show', ['id' => $previousArticle->id, 'slug' => $previousArticle->slug]) }}"
@@ -386,9 +318,7 @@
             </div>
         </div>
 
-        <!-- ==================== -->
         <!-- مقالات ذات صلة في نفس الفئة -->
-        <!-- ==================== -->
         @if(isset($relatedArticles) && $relatedArticles->isNotEmpty())
             <section class="mt-8 bg-[#0f1526] border border-slate-800 rounded-xl p-6">
                 <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-800/70">
@@ -448,9 +378,7 @@
             </section>
         @endif
 
-        <!-- ==================== -->
         <!-- قسم التعليقات -->
-        <!-- ==================== -->
         <livewire:comments-section :model="$article_trans->article" />
 
     </div>
@@ -459,7 +387,6 @@
 
 @push('scripts')
 <script>
-    // 1. شريط تقدم القراءة
     window.addEventListener('scroll', function() {
         const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
         const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
@@ -467,10 +394,9 @@
         document.getElementById('readingProgress').style.width = scrolled + '%';
     });
 
-    // 2. مشاركة المقال
     function shareOnTwitter() {
         const url = encodeURIComponent(window.location.href);
-        const text = encodeURIComponent('{{ $article_trans->title }}');
+        const text = encodeURIComponent(@json($article_trans->title));
         window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
     }
 
@@ -489,12 +415,6 @@
                 });
             }
         });
-    }
-
-    // 3. معرض الصور
-    function openLightbox(index) {
-        const images = @json($article_trans->article->getMedia('content_imgs')->map(fn($img) => $img->getUrl()));
-        alert('Opening evidence image #' + (index + 1));
     }
 
     async function articleLike(event, id) {
@@ -595,7 +515,6 @@
         }
     }
 
-    // 6. التمرير والتمييز البصري للتعليقات
     document.addEventListener("DOMContentLoaded", function() {
         if (window.location.hash) {
             let targetElement = document.querySelector(window.location.hash);

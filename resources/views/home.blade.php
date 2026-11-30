@@ -26,7 +26,6 @@
             <section class="bg-[#0f1526] border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center p-5 md:p-8">
 
-                    {{-- صورة المقالة البارزة --}}
                     <div class="lg:col-span-7 overflow-hidden rounded-xl h-64 sm:h-80 md:h-[380px] bg-slate-950 border border-slate-800/80 relative [&_img]:!h-full [&_img]:!w-full [&_img]:!object-cover [&_picture]:!h-full [&_picture]:!w-full">
                         @if($featuredArticle->hasMedia('featured_imgs'))
                             {{ $featuredArticle->getFirstMedia('featured_imgs')->img('', [
@@ -41,7 +40,6 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526]/70 via-transparent to-transparent pointer-events-none"></div>
                     </div>
 
-                    {{-- تفاصيل المقالة البارزة --}}
                     <div class="lg:col-span-5 flex flex-col justify-center space-y-4">
                         <div class="flex flex-wrap items-center gap-2.5">
                             @if($featuredArticle->category && $featuredCatTrans)
@@ -93,7 +91,6 @@
     {{-- 2️⃣ Body Grid: أحدث المقالات + الشريط الجانبي --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-        {{-- شبكة المقالات الحديثة --}}
         <main class="lg:col-span-8 space-y-6">
             <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3">
                 <h2 class="text-lg md:text-xl font-bold text-white flex items-center gap-2">
@@ -187,7 +184,6 @@
         {{-- 3️⃣ Sidebar --}}
         <aside class="lg:col-span-4 space-y-6">
 
-            {{-- الفئات النشطة --}}
             <div class="bg-[#0f1526] border border-slate-800 rounded-xl p-5 shadow-md">
                 <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
@@ -217,7 +213,6 @@
                 </div>
             </div>
 
-            {{-- روابط سريعة لأقسام المنصة --}}
             <div class="bg-[#0f1526] border border-slate-800 rounded-xl p-5 shadow-md space-y-2.5">
                 <h3 class="text-base font-bold text-white border-b border-slate-800 pb-3 mb-3 flex items-center gap-2">
                     <span class="w-2 h-2 bg-red-600 rounded-sm"></span>
@@ -243,7 +238,6 @@
                 </a>
             </div>
 
-            {{-- صندوق النشرة البريدية --}}
             <div class="bg-[#0f1526] border border-slate-800 rounded-xl p-5 shadow-md">
                 <h3 class="text-base font-bold text-white mb-1.5 flex items-center gap-2">
                     <span class="w-2 h-2 bg-red-600 rounded-sm"></span>

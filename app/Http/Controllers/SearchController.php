@@ -1,9 +1,8 @@
 <?php
 
-// app/Http/Controllers/SearchController.php
-
 namespace App\Http\Controllers;
 
+use App\Enums\ContentStatus;
 use App\Models\Article;
 use Illuminate\Http\Request;
 
@@ -11,21 +10,27 @@ class SearchController extends Controller
 {
     public function __invoke(Request $request)
     {
-        $query = trim($request->input('q'));
+        $query = trim((string) $request->input('q'));
+        $locale = app()->getLocale();
+        $published = ContentStatus::PUBLISHED->value;
 
-        // جلب المقالات المكتملة والمطبقة للبحث مع العلاقات المطلوبة
         $articles = Article::with([
-            'translations' => function ($q) {
-                $q->where('locale', app()->getLocale());
+            'translations' => function ($q) use ($locale, $published) {
+                $q->where('locale', $locale)->where('status', $published);
             },
             'media',
-            'category.translations'
+            'category' => function ($q) {
+                $q->where('section', 'article')->where('is_active', true);
+            },
+            'category.translations' => function ($q) use ($locale) {
+                $q->where('locale', $locale);
+            },
         ])
-            ->where('status', 'published')
-            ->search($query)
+            ->where('status', $published)
+            ->when($query !== '', fn($q) => $q->search($query))
             ->latest()
             ->paginate(12)
-            ->withQueryString(); // 👈 يضمن بقاء قيمة ?q= في روابط التنقل بين الصفحات (Pagination)
+            ->withQueryString();
 
         return view('search', compact('articles', 'query'));
     }

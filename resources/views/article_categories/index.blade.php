@@ -34,7 +34,6 @@
                 $catSlug = $cat_trans ? $cat_trans->slug : $cat->label;
                 $catId = $cat_trans ? $cat_trans->id : $cat->id;
 
-                // جلب صورة البانر من Spatie Media Library إن وجدت
                 $imageUrl = $cat->getFirstMediaUrl('featured_imgs', 'medium') ?: asset('images/default-category.jpg');
                 $articlesCount = $cat->published_articles_count;
             @endphp
@@ -45,7 +44,7 @@
                 <div>
                     <!-- صورة التصنيف -->
                     <div class="relative h-40 w-full overflow-hidden bg-slate-950">
-                        <img src="{{ $imageUrl }}" alt="{{ $catName }}"
+                        <img src="{{ $imageUrl }}" alt="{{ $catName }}" loading="lazy"
                              class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 ease-in-out">
                         <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
 

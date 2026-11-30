@@ -2,18 +2,24 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
-use App\Models\ArticleCategoryTranslation;
+use App\Models\CategoryTranslation;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class ArticleCategoryTranslationController extends Controller
 {
     public function show(int $id, ?string $slug = null)
     {
-        $category_trans = ArticleCategoryTranslation::with(['category.translations'])->find($id);
+        $category_trans = CategoryTranslation::with(['category.translations'])->find($id);
 
-        if (!$category_trans || !$category_trans->category) {
+        if (
+            !$category_trans
+            || !$category_trans->category
+            || $category_trans->category->section !== 'article'
+            || !$category_trans->category->is_active
+        ) {
             return to_route('home.index');
         }
 
@@ -42,9 +48,12 @@ class ArticleCategoryTranslationController extends Controller
             ], 301);
         }
 
+        $categoryId = $category_trans->category->id;
+        $publishedStatus = ContentStatus::PUBLISHED->value;
+
         $articles = Article::with([
-            'translations' => function ($query) use ($currentLocale) {
-                $query->where('locale', $currentLocale)->where('status', 'published');
+            'translations' => function ($query) use ($currentLocale, $publishedStatus) {
+                $query->where('locale', $currentLocale)->where('status', $publishedStatus);
             },
             'category.translations' => function ($query) use ($currentLocale) {
                 $query->where('locale', $currentLocale);
@@ -52,10 +61,10 @@ class ArticleCategoryTranslationController extends Controller
             'media',
             'author',
         ])
-            ->where('article_category_id', $category_trans->category->id)
-            ->where('status', 'published')
-            ->whereHas('translations', function ($query) use ($currentLocale) {
-                $query->where('locale', $currentLocale)->where('status', 'published');
+            ->where('category_id', $categoryId)
+            ->where('status', $publishedStatus)
+            ->whereHas('translations', function ($query) use ($currentLocale, $publishedStatus) {
+                $query->where('locale', $currentLocale)->where('status', $publishedStatus);
             })
             ->latest()
             ->paginate(12)

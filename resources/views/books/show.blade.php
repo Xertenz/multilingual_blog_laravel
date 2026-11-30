@@ -64,10 +64,10 @@
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <p class="text-sm text-slate-400">
                             Author:
-                            @if($translation->book->author)
-                                <a href="{{ route('authors.show', ['id' => $translation->book->author->id, 'tab' => 'books']) }}"
+                            @if($book->author)
+                                <a href="{{ route('authors.show', ['id' => $book->author->id, 'tab' => 'books']) }}"
                                    class="font-bold text-slate-200 hover:text-red-500 transition">
-                                    {{ $translation->book->author->name }}
+                                    {{ $book->author->name }}
                                 </a>
                             @else
                                 <span class="font-bold text-slate-200">N/A</span>

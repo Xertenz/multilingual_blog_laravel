@@ -2,62 +2,36 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
-use App\Models\ArticleCategory;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
+use App\Models\Category;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class ArticleCategoryController extends Controller
 {
-
-    /*
     public function index()
     {
-        $current_locale = LaravelLocalization::getCurrentLocale();
-        // $cacheKey = "all_categories_page_{$current_locale}";
+        $currentLocale = LaravelLocalization::getCurrentLocale();
 
-        // $categories = Cache::remember($cacheKey, 3600, function () use ($current_locale) {
-        $categories = ArticleCategory::with([
-            'media',
-            'translations' => function ($query) use ($current_locale) {
-                $query->where('locale', $current_locale);
-            },
-        ])
-            ->withCount(['articles as published_articles_count' => function ($query) {
-                $query->where('status', 'published');
-            }])
-            ->whereHas('translations', function ($query) use ($current_locale) {
-                $query->where('locale', $current_locale);
-            })
-            ->get();
-        // });
-
-        return view('article_categories.index', compact('categories'));
-    }
-    */
-
-
-
-    public function index()
-    {
-        $current_locale = LaravelLocalization::getCurrentLocale();
-
-        $categories = ArticleCategory::with([
-            'media',
-            'translations' => function ($query) use ($current_locale) {
-                $query->where('locale', $current_locale);
-            },
-        ])
-            ->withCount(['articles as published_articles_count' => function ($query) use ($current_locale) {
-                $query->where('status', 'published')
-                    ->whereHas('translations', function ($q) use ($current_locale) {
-                        $q->where('locale', $current_locale)->where('status', 'published');
+        $categories = Category::where('section', 'article')
+            ->where('is_active', true)
+            ->with([
+                'media',
+                'translations' => function ($query) use ($currentLocale) {
+                    $query->where('locale', $currentLocale);
+                },
+            ])
+            ->withCount(['articles as published_articles_count' => function ($query) use ($currentLocale) {
+                $query->where('status', ContentStatus::PUBLISHED->value)
+                    ->whereHas('translations', function ($q) use ($currentLocale) {
+                        $q->where('locale', $currentLocale)
+                            ->where('status', ContentStatus::PUBLISHED->value);
                     });
             }])
-            ->whereHas('translations', function ($query) use ($current_locale) {
-                $query->where('locale', $current_locale);
+            ->whereHas('translations', function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
             })
+            ->orderBy('sort_order')
             ->get();
 
         return view('article_categories.index', compact('categories'));

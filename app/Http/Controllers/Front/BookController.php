@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Front;
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\BookTranslation;
+use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class BookController extends Controller
 {
@@ -13,16 +14,27 @@ class BookController extends Controller
      */
     public function index()
     {
-        $currentLocale = app()->getLocale();
+        $currentLocale = LaravelLocalization::getCurrentLocale();
+        $published = ContentStatus::PUBLISHED->value;
 
         $translations = BookTranslation::where('locale', $currentLocale)
-            ->where('status', ContentStatus::PUBLISHED->value)
-            ->whereHas('book', function ($query) {
-                $query->where('status', ContentStatus::PUBLISHED->value);
+            ->where('status', $published)
+            ->whereHas('book', function ($query) use ($published) {
+                $query->where('status', $published);
             })
             ->with([
-                'book.category.translations',
-                'book.tags.translations',
+                'book.category' => function ($query) {
+                    $query->where('section', 'book')->where('is_active', true);
+                },
+                'book.category.translations' => function ($query) use ($currentLocale) {
+                    $query->where('locale', $currentLocale);
+                },
+                'book.tags' => function ($query) {
+                    $query->where('section', 'book');
+                },
+                'book.tags.translations' => function ($query) use ($currentLocale) {
+                    $query->where('locale', $currentLocale);
+                },
                 'book.media',
                 'media',
             ])
@@ -35,15 +47,28 @@ class BookController extends Controller
     /**
      * عرض تفاصيل كتاب منشور مع ملخصه ورابط الشراء
      */
-    public function show(int $id, $slug = null)
+    public function show(int $id, ?string $slug = null)
     {
-        $currentLocale = app()->getLocale();
+        $currentLocale = LaravelLocalization::getCurrentLocale();
+        $published = ContentStatus::PUBLISHED->value;
 
         $trans = BookTranslation::with([
-            'book.category.translations',
-            'book.tags.translations',
+            'book.category' => function ($query) {
+                $query->where('section', 'book')->where('is_active', true);
+            },
+            'book.category.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
+            'book.tags' => function ($query) {
+                $query->where('section', 'book');
+            },
+            'book.tags.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
             'book.media',
-            'book.translations',
+            'book.translations' => function ($query) use ($published) {
+                $query->where('status', $published);
+            },
         ])->findOrFail($id);
 
         $book = $trans->book;
@@ -57,15 +82,22 @@ class BookController extends Controller
                 ->with('info', __('This book is not available at the moment.'));
         }
 
-        $translation = $book->translations
-            ->where('locale', $currentLocale)
-            ->where('status', ContentStatus::PUBLISHED)
-            ->first();
+        if ($trans->locale !== $currentLocale) {
+            $localizedTrans = $book->translations
+                ->firstWhere('locale', $currentLocale);
 
-        if (!$translation) {
+            if ($localizedTrans) {
+                return redirect()->route('books.show', [
+                    'id'   => $localizedTrans->id,
+                    'slug' => $localizedTrans->slug ?? 'book',
+                ]);
+            }
+
             return redirect()->route('books.index')
                 ->with('info', __('This book is not available in your language.'));
         }
+
+        $translation = $trans;
 
         if (!empty($translation->slug) && $slug !== $translation->slug) {
             return redirect()->route('books.show', [

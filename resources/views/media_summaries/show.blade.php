@@ -77,7 +77,6 @@
                 {{ $media_trans->title }}
             </h1>
 
-            <!-- الصورة الرئيسية المميزة (featured_imgs) -->
             @if($media_trans->mediaSummary->hasMedia('featured_imgs'))
                 @php
                     $posterMedia = $media_trans->mediaSummary->getFirstMedia('featured_imgs');
@@ -116,7 +115,6 @@
             </div>
         </header>
 
-        <!-- Author card -->
         @include('partials.author-card', ['uploader' => $media_trans->author, 'label' => __('Reviewed & Analyzed By')])
 
         @if($media_trans->synopsis)
@@ -180,7 +178,6 @@
             </div>
         </div>
 
-        <!-- قسم التعليقات الموحد للوسائط -->
         <div class="mt-8">
             <livewire:comments-section :model="$media_trans->mediaSummary" />
         </div>
@@ -198,7 +195,7 @@
 
     function shareOnTwitter() {
         const url = encodeURIComponent(window.location.href);
-        const text = encodeURIComponent('{{ $media_trans->title }}');
+        const text = encodeURIComponent(@json($media_trans->title));
         window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
     }
 
@@ -209,7 +206,13 @@
 
     function copyLink() {
         navigator.clipboard.writeText(window.location.href).then(() => {
-            alert('Link copied to clipboard!');
+            if (typeof window.showToast === 'function') {
+                window.showToast({
+                    icon: 'success',
+                    title: 'Copied',
+                    text: 'Link copied to clipboard!',
+                });
+            }
         });
     }
 </script>

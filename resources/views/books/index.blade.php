@@ -40,16 +40,15 @@
                 }
                 $imageUrl = $media ? $media->getUrl('medium') : asset('images/default-book.jpg');
 
-                // اسم الفئة المترجم
+                // اسم الفئة المترجم من جدول الفئات الموحد
                 $catName = null;
                 if ($book && $book->category) {
                     $catTrans = $book->category->translations->where('locale', app()->getLocale())->first()
-                             ?? $book->ategory->translations->first();
+                        ?? $book->category->translations->first();
                     $catName = $catTrans->name ?? $book->category->label;
                 }
             @endphp
 
-            {{-- 🔗 هنا الرابط يحتوي على id الترجمة ($trans->id) بدل id الكتاب الأساسي --}}
             <a href="{{ route('books.show', ['id' => $trans->id, 'slug' => $trans->slug ?? 'book']) }}"
                class="group relative bg-[#0f1526] border border-slate-800 hover:border-red-600/60 rounded-xl overflow-hidden shadow-lg transition-all duration-300 flex flex-col justify-between">
 
@@ -91,9 +90,8 @@
 
                     <!-- محتوى البطاقة -->
                     <div class="p-4">
-                        <!-- المؤلف كسطر صغير -->
                         <div class="text-[11px] text-indigo-400 font-medium mb-1 truncate">
-                            By {{ $trans->author->name ?? 'Unknown' }}
+                            By {{ $book->author->name ?? $trans->author->name ?? 'Unknown' }}
                         </div>
 
                         <h2 class="text-base font-bold text-gray-200 group-hover:text-red-500 transition-colors line-clamp-2">
@@ -121,8 +119,8 @@
                 </div>
             </a>
         @empty
-            <div class="col-span-full py-16 text-center text-slate-500 text-sm">
-                No book summaries available at the moment. Please check back later!
+            <div class="col-span-full py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
+                <p class="text-sm text-gray-400">No book summaries available at the moment. Please check back later!</p>
             </div>
         @endforelse
     </div>

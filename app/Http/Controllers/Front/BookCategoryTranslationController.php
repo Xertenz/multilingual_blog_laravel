@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
-use App\Models\BookCategoryTranslation;
 use App\Models\BookTranslation;
+use App\Models\CategoryTranslation;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class BookCategoryTranslationController extends Controller
 {
     public function show(int $id, ?string $slug = null)
     {
-        $category_trans = BookCategoryTranslation::with([
+        $category_trans = CategoryTranslation::with([
             'category' => function ($query) {
-                $query->where('is_active', true);
+                $query->where('section', 'book')->where('is_active', true);
             },
             'category.translations',
         ])->find($id);
@@ -35,6 +36,9 @@ class BookCategoryTranslationController extends Controller
                     'slug' => $targetTrans->slug,
                 ]);
             }
+
+            return to_route('books.index')
+                ->with('info', __('This category is not available in your language.'));
         }
 
         if (!empty($category_trans->slug) && $slug !== $category_trans->slug) {
@@ -44,21 +48,36 @@ class BookCategoryTranslationController extends Controller
             ], 301);
         }
 
-        $categoryId = $category_trans->book_category_id ?? $category_trans->category->id;
+        $categoryId = $category_trans->category->id;
+        $published = ContentStatus::PUBLISHED->value;
 
         $translations = BookTranslation::where('locale', $currentLocale)
-            ->whereHas('book', function ($query) use ($categoryId) {
-                $query->where('book_category_id', $categoryId);
+            ->where('status', $published)
+            ->whereHas('book', function ($query) use ($categoryId, $published) {
+                $query->where('status', $published)
+                    ->where('category_id', $categoryId);
             })
             ->with([
-                'book.category.translations',
-                'book.tags.translations',
+                'book.category' => function ($query) {
+                    $query->where('section', 'book')->where('is_active', true);
+                },
+                'book.category.translations' => function ($query) use ($currentLocale) {
+                    $query->where('locale', $currentLocale);
+                },
+                'book.tags' => function ($query) {
+                    $query->where('section', 'book');
+                },
+                'book.tags.translations' => function ($query) use ($currentLocale) {
+                    $query->where('locale', $currentLocale);
+                },
                 'book.media',
+                'book.author',
                 'media',
                 'author',
             ])
             ->latest()
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
 
         return view('books.category', compact('category_trans', 'translations'));
     }

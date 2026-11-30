@@ -5,7 +5,6 @@
 @section('content')
 <div class="container mx-auto px-4 py-8">
 
-    {{-- رأس الصفحة: نفس نمط رأس صفحة الفئة (تصميم مدمج ونحيف) --}}
     <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-4 mb-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-1">
             <div class="flex items-center gap-2">
@@ -26,42 +25,38 @@
         </div>
     </div>
 
-    {{-- شبكة الألعاب المترجمة --}}
     @if($games->count() > 0)
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
             @foreach($games as $trans)
                 @php
                     $game = $trans->game;
 
-                    // جلب صورة الغلاف عبر Spatie MediaLibrary من اللعبة الأساسية
                     $imageUrl = ($game && $game->hasMedia('cover_imgs'))
                         ? $game->getFirstMediaUrl('cover_imgs', 'medium')
                         : asset('images/default-game.jpg');
 
-                    // اسم الفئة المترجم
-                    $catName = optional($game?->category?->translations->where('locale', app()->getLocale())->first())->name
-                            ?? optional($game?->category?->translations->first())->name
-                            ?? $game?->category?->label;
+                    $catName = optional($game?->category?->translations->firstWhere('locale', app()->getLocale()))->name
+                        ?? optional($game?->category?->translations->first())->name
+                        ?? $game?->category?->label;
                 @endphp
 
                 <a href="{{ route('games.show', ['id' => $trans->id, 'slug' => $trans->slug ?? 'game']) }}"
                    class="group relative bg-[#0f1526] border border-slate-800 hover:border-red-600/60 rounded-xl overflow-hidden shadow-lg transition-all duration-300 flex flex-col justify-between">
 
                     <div>
-                        <!-- صورة اللعبة -->
                         <div class="relative h-40 w-full overflow-hidden bg-slate-950">
-                            <img src="{{ $imageUrl }}" alt="{{ $trans->title ?? $game?->label }}"
+                            <img src="{{ $imageUrl }}"
+                                 alt="{{ $trans->title ?? $game?->label }}"
+                                 loading="lazy"
                                  class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 ease-in-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
 
-                            <!-- شارة الفئة أعلى اليسار -->
                             @if($catName)
                                 <span class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
                                     {{ $catName }}
                                 </span>
                             @endif
 
-                            <!-- سنة الإصدار أعلى اليمين -->
                             @if($game?->published_year)
                                 <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
                                     {{ $game->published_year }}
@@ -69,7 +64,6 @@
                             @endif
                         </div>
 
-                        <!-- محتوى البطاقة -->
                         <div class="p-4">
                             <div class="text-[11px] text-indigo-400 font-medium mb-1 truncate">
                                 {{ $game?->developer ?? 'Unknown Studio' }}
@@ -84,7 +78,6 @@
                         </div>
                     </div>
 
-                    <!-- شريط السعر وزر القراءة في الأسفل -->
                     <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
                         <span class="font-mono truncate max-w-[120px]">
                             @if($trans->price > 0)
@@ -105,7 +98,6 @@
             @endforeach
         </div>
 
-        <!-- Pagination -->
         <div class="mt-8">
             {{ $games->links() }}
         </div>

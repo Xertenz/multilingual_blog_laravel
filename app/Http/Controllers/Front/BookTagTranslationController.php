@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
-use App\Models\BookTagTranslation;
 use App\Models\BookTranslation;
+use App\Models\TagTranslation;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class BookTagTranslationController extends Controller
 {
     public function show(int $id, ?string $slug = null)
     {
-        $tag_trans = BookTagTranslation::with([
+        $tag_trans = TagTranslation::with([
             'tag' => function ($query) {
-                $query->where('is_active', true);
+                $query->where('section', 'book');
             },
             'tag.translations',
         ])->find($id);
@@ -24,7 +25,6 @@ class BookTagTranslationController extends Controller
 
         $currentLocale = LaravelLocalization::getCurrentLocale();
 
-        // التحويل إلى ترجمة الوسم نفسها باللغة الحالية إن وُجدت
         if ($tag_trans->locale !== $currentLocale) {
             $targetTrans = $tag_trans->tag->translations
                 ? $tag_trans->tag->translations->firstWhere('locale', $currentLocale)
@@ -36,9 +36,11 @@ class BookTagTranslationController extends Controller
                     'slug' => $targetTrans->slug,
                 ]);
             }
+
+            return to_route('books.index')
+                ->with('info', __('This tag is not available in your language.'));
         }
 
-        // تصحيح الـ slug في الرابط لدعم SEO
         if (!empty($tag_trans->slug) && $slug !== $tag_trans->slug) {
             return redirect()->route('book-tags.show', [
                 'id'   => $tag_trans->id,
@@ -46,23 +48,39 @@ class BookTagTranslationController extends Controller
             ], 301);
         }
 
-        $tagId = $tag_trans->book_tag_id ?? $tag_trans->tag->id;
+        $tagId = $tag_trans->tag_id ?? $tag_trans->tag->id;
+        $published = ContentStatus::PUBLISHED->value;
 
         $translations = BookTranslation::where('locale', $currentLocale)
-            ->whereHas('book', function ($query) use ($tagId) {
-                $query->whereHas('tags', function ($q) use ($tagId) {
-                    $q->where('book_tags.id', $tagId);
-                });
+            ->where('status', $published)
+            ->whereHas('book', function ($query) use ($tagId, $published) {
+                $query->where('status', $published)
+                    ->whereHas('tags', function ($q) use ($tagId) {
+                        $q->where('tags.id', $tagId)
+                            ->where('tags.section', 'book');
+                    });
             })
             ->with([
-                'book.category.translations',
-                'book.tags.translations',
+                'book.category' => function ($query) {
+                    $query->where('section', 'book')->where('is_active', true);
+                },
+                'book.category.translations' => function ($query) use ($currentLocale) {
+                    $query->where('locale', $currentLocale);
+                },
+                'book.tags' => function ($query) {
+                    $query->where('section', 'book');
+                },
+                'book.tags.translations' => function ($query) use ($currentLocale) {
+                    $query->where('locale', $currentLocale);
+                },
                 'book.media',
+                'book.author',
                 'media',
                 'author',
             ])
             ->latest()
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
 
         return view('books.tag', compact('tag_trans', 'translations'));
     }

@@ -2,6 +2,10 @@
 @section('title', __('Game Categories') . ' - ' . config('app.name'))
 
 @section('content')
+@php
+    $currentLocale = app()->getLocale();
+@endphp
+
 <div class="container mx-auto px-4 py-8">
 
     <!-- ترويسة الصفحة -->
@@ -23,7 +27,7 @@
                 {{ $categories->count() }} {{ __('Categories') }}
             </span>
             <a href="{{ route('games.index') }}"
-                class="inline-flex items-center px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-gray-300 text-[11px] font-medium rounded-md border border-slate-800 transition-colors">
+               class="inline-flex items-center px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-gray-300 text-[11px] font-medium rounded-md border border-slate-800 transition-colors">
                 {{ __('All Games') }}
             </a>
         </div>
@@ -32,70 +36,74 @@
     <!-- شبكة فئات الألعاب -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         @forelse($categories as $category)
-        @php
-        $trans = $category->translations->first();
-        $name = $trans->name ?? $category->label;
-        $desc = $trans->description ?? $trans->meta_description ?? '';
-        $media = $category->getFirstMedia('featured_imgs') ?? $category->getFirstMedia();
-        $imageUrl = $media ? $media->getUrl('medium') : asset('images/default-category.jpg');
-        @endphp
+            @php
+                $trans = $category->translations->firstWhere('locale', $currentLocale)
+                    ?? $category->translations->first();
+                $name = $trans->name ?? $category->label;
+                $desc = $trans->description ?? $trans->meta_description ?? '';
+                $media = $category->getFirstMedia('featured_imgs') ?? $category->getFirstMedia();
+                $imageUrl = $media
+                    ? ($media->hasGeneratedConversion('medium') ? $media->getUrl('medium') : $media->getUrl())
+                    : asset('images/default-category.jpg');
+                $gamesCount = $category->published_games_count ?? $category->games_count ?? 0;
+            @endphp
 
-        <div class="group bg-[#0f1526] border border-slate-800 hover:border-red-600/60 rounded-xl overflow-hidden shadow-lg transition-all duration-300 flex flex-col justify-between">
-            <div>
-                <div class="relative h-36 w-full overflow-hidden bg-slate-950">
-                    @if($trans)
-                    <a href="{{ route('game-categories.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}" class="block w-full h-full">
-                        <img src="{{ $imageUrl }}"
-                            alt="{{ $name }}"
-                            loading="lazy"
-                            class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500">
-                    </a>
-                    @else
-                    <img src="{{ $imageUrl }}"
-                        alt="{{ $name }}"
-                        loading="lazy"
-                        class="w-full h-full object-cover opacity-80">
-                    @endif
-                    <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent pointer-events-none"></div>
-
-                    <span class="absolute top-3 right-3 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
-                        {{ $category->games_count }} {{ __('Games') }}
-                    </span>
-                </div>
-
-                <div class="p-4">
-                    <h2 class="text-base font-bold text-gray-200 group-hover:text-red-500 transition-colors line-clamp-1">
+            <div class="group bg-[#0f1526] border border-slate-800 hover:border-red-600/60 rounded-xl overflow-hidden shadow-lg transition-all duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="relative h-36 w-full overflow-hidden bg-slate-950">
                         @if($trans)
-                        <a href="{{ route('game-categories.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}">
-                            {{ $name }}
-                        </a>
+                            <a href="{{ route('game-categories.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}" class="block w-full h-full">
+                                <img src="{{ $imageUrl }}"
+                                     alt="{{ $name }}"
+                                     loading="lazy"
+                                     class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500">
+                            </a>
                         @else
-                        <span>{{ $name }}</span>
+                            <img src="{{ $imageUrl }}"
+                                 alt="{{ $name }}"
+                                 loading="lazy"
+                                 class="w-full h-full object-cover opacity-80">
                         @endif
-                    </h2>
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent pointer-events-none"></div>
 
-                    <p class="text-xs text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
-                        {{ $desc ?: __('Explore games in this category.') }}
-                    </p>
+                        <span class="absolute top-3 right-3 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                            {{ $gamesCount }} {{ __('Games') }}
+                        </span>
+                    </div>
+
+                    <div class="p-4">
+                        <h2 class="text-base font-bold text-gray-200 group-hover:text-red-500 transition-colors line-clamp-1">
+                            @if($trans)
+                                <a href="{{ route('game-categories.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}">
+                                    {{ $name }}
+                                </a>
+                            @else
+                                <span>{{ $name }}</span>
+                            @endif
+                        </h2>
+
+                        <p class="text-xs text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
+                            {{ $desc ?: __('Explore games in this category.') }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="p-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
+                    <x-follow-button type="game_category" :model="$category" />
+
+                    @if($trans)
+                        <a href="{{ route('game-categories.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}"
+                           class="text-xs font-semibold text-red-500 hover:text-red-400 flex items-center gap-1 shrink-0 transition">
+                            <span>{{ __('Browse') }}</span>
+                            <span class="rtl:rotate-180">&rarr;</span>
+                        </a>
+                    @endif
                 </div>
             </div>
-
-            <div class="p-4 pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2">
-                <x-follow-button type="game_category" :model="$category" />
-
-                @if($trans)
-                <a href="{{ route('game-categories.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}"
-                    class="text-xs font-semibold text-red-500 hover:text-red-400 flex items-center gap-1 shrink-0 transition">
-                    <span>{{ __('Browse') }}</span>
-                    <span class="rtl:rotate-180">&rarr;</span>
-                </a>
-                @endif
-            </div>
-        </div>
         @empty
-        <div class="col-span-full py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
-            <p class="text-sm text-gray-400">{{ __('No game categories found.') }}</p>
-        </div>
+            <div class="col-span-full py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
+                <p class="text-sm text-gray-400">{{ __('No game categories found.') }}</p>
+            </div>
         @endforelse
     </div>
 

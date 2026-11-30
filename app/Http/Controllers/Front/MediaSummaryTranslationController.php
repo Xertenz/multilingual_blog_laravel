@@ -12,33 +12,39 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class MediaSummaryTranslationController extends Controller
 {
-    /**
-     * عرض كل ملخصات الوسائط المنشورة (الواجهة الأمامية)
-     */
     public function index(Request $request)
     {
         $currentLocale = LaravelLocalization::getCurrentLocale();
+        $published = ContentStatus::PUBLISHED->value;
 
         $summaries = MediaSummaryTranslation::with([
             'mediaSummary.media',
-            'mediaSummary.category.translations',
-            'mediaSummary.tags.translations',
+            'mediaSummary.category' => function ($query) {
+                $query->where('section', 'media_summary')->where('is_active', true);
+            },
+            'mediaSummary.category.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
+            'mediaSummary.tags' => function ($query) {
+                $query->where('section', 'media_summary');
+            },
+            'mediaSummary.tags.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
             'mediaSummary.locations.translations',
         ])
             ->where('locale', $currentLocale)
-            ->where('status', ContentStatus::PUBLISHED->value)
-            ->whereHas('mediaSummary', function ($q) {
-                $q->where('status', ContentStatus::PUBLISHED->value);
+            ->where('status', $published)
+            ->whereHas('mediaSummary', function ($q) use ($published) {
+                $q->where('status', $published);
             })
             ->latest()
-            ->paginate(12);
+            ->paginate(12)
+            ->withQueryString();
 
         return view('media_summaries.index', compact('summaries'));
     }
 
-    /**
-     * عرض ملخص وسائط واحد (الواجهة الأمامية)
-     */
     public function show(int $id, ?string $slug = null)
     {
         $currentLocale = LaravelLocalization::getCurrentLocale();
@@ -46,8 +52,18 @@ class MediaSummaryTranslationController extends Controller
         $trans = MediaSummaryTranslation::with([
             'mediaSummary.media',
             'mediaSummary.translations',
-            'mediaSummary.category.translations',
-            'mediaSummary.tags.translations',
+            'mediaSummary.category' => function ($query) {
+                $query->where('section', 'media_summary')->where('is_active', true);
+            },
+            'mediaSummary.category.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
+            'mediaSummary.tags' => function ($query) {
+                $query->where('section', 'media_summary');
+            },
+            'mediaSummary.tags.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
             'mediaSummary.locations.translations',
         ])->find($id);
 
@@ -100,6 +116,7 @@ class MediaSummaryTranslationController extends Controller
                     'slug' => $target->slug,
                 ]);
             }
+
             return to_route('home.index')->with('info', __('This media summary is not available in your language.'));
         }
 

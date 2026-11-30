@@ -4,7 +4,6 @@
 @section('content')
 <div class="container mx-auto px-4 py-8">
 
-    <!-- Page Header -->
     <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-4 mb-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-1">
             <div class="flex items-center gap-2">
@@ -32,7 +31,6 @@
         </div>
     </div>
 
-    <!-- Books Grid -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         @forelse($translations as $trans)
             @php
@@ -47,7 +45,7 @@
                 $imageUrl = $media ? $media->getUrl('medium') : asset('images/default-book.jpg');
 
                 $catName = $category_trans->name
-                    ?? optional($book?->category?->translations->where('locale', app()->getLocale())->first())->name
+                    ?? optional($book?->category?->translations->firstWhere('locale', app()->getLocale()))->name
                     ?? $book?->category?->label;
             @endphp
 
@@ -88,7 +86,7 @@
 
                     <div class="p-4">
                         <div class="text-[11px] text-indigo-400 font-medium mb-1 truncate">
-                            By {{ $trans->author->name ?? 'Unknown' }}
+                            By {{ $book?->author->name ?? $trans->author->name ?? 'Unknown' }}
                         </div>
 
                         <h2 class="text-base font-bold text-gray-200 group-hover:text-red-500 transition-colors line-clamp-2">
@@ -115,8 +113,8 @@
                 </div>
             </a>
         @empty
-            <div class="col-span-full py-16 text-center text-slate-500 text-sm">
-                No book summaries available under this category yet.
+            <div class="col-span-full py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
+                <p class="text-sm text-gray-400">No book summaries available under this category yet.</p>
             </div>
         @endforelse
     </div>

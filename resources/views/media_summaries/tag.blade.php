@@ -5,7 +5,6 @@
 @section('content')
 <div class="container mx-auto px-4 py-8">
 
-    <!-- Header -->
     <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-4 mb-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-1">
             <div class="flex items-center gap-2">
@@ -33,7 +32,6 @@
         </div>
     </div>
 
-    <!-- Media Cards Grid -->
     @if($summaries->count() > 0)
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         @foreach($summaries as $item)

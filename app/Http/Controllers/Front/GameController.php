@@ -5,37 +5,48 @@ namespace App\Http\Controllers\Front;
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\GameTranslation;
+use DOMDocument;
+use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class GameController extends Controller
 {
     public function index()
     {
-        $currentLocale = app()->getLocale();
+        $currentLocale = LaravelLocalization::getCurrentLocale();
+        $published = ContentStatus::PUBLISHED->value;
 
-        $games = GameTranslation::with([
-            'game.category.translations',
-            'game.tags.translations',
+        $relations = [
+            'game.category' => function ($query) {
+                $query->where('section', 'game')->where('is_active', true);
+            },
+            'game.category.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
+            'game.tags' => function ($query) {
+                $query->where('section', 'game');
+            },
+            'game.tags.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
             'game.media',
             'game.translations',
-        ])
+        ];
+
+        $games = GameTranslation::with($relations)
             ->where('locale', $currentLocale)
-            ->where('status', ContentStatus::PUBLISHED->value)
-            ->whereHas('game', function ($query) {
-                $query->where('status', ContentStatus::PUBLISHED->value);
+            ->where('status', $published)
+            ->whereHas('game', function ($query) use ($published) {
+                $query->where('status', $published);
             })
             ->latest()
             ->paginate(12);
 
         if ($games->isEmpty()) {
-            $games = GameTranslation::with([
-                'game.category.translations',
-                'game.tags.translations',
-                'game.media',
-                'game.translations',
-            ])
-                ->where('status', ContentStatus::PUBLISHED->value)
-                ->whereHas('game', function ($query) {
-                    $query->where('status', ContentStatus::PUBLISHED->value);
+            $games = GameTranslation::with($relations)
+                ->where('status', $published)
+                ->whereHas('game', function ($query) use ($published) {
+                    $query->where('status', $published);
                 })
                 ->latest()
                 ->paginate(12);
@@ -46,11 +57,21 @@ class GameController extends Controller
 
     public function show(int $id, ?string $slug = null)
     {
-        $currentLocale = app()->getLocale();
+        $currentLocale = LaravelLocalization::getCurrentLocale();
 
         $game_trans = GameTranslation::with([
-            'game.category.translations',
-            'game.tags.translations',
+            'game.category' => function ($query) {
+                $query->where('section', 'game')->where('is_active', true);
+            },
+            'game.category.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
+            'game.tags' => function ($query) {
+                $query->where('section', 'game');
+            },
+            'game.tags.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
             'game.media',
             'game.translations',
         ])->find($id);
@@ -59,7 +80,6 @@ class GameController extends Controller
             abort(404);
         }
 
-        // منع عرض الترجمة أو اللعبة إذا لم يكن كلاهما published
         if (
             $game_trans->status !== ContentStatus::PUBLISHED
             || $game_trans->game->status !== ContentStatus::PUBLISHED
@@ -67,7 +87,6 @@ class GameController extends Controller
             abort(404);
         }
 
-        // التحويل إلى ترجمة نفس اللعبة باللغة الحالية إن وُجدت وكانت published
         if ($game_trans->locale !== $currentLocale) {
             $localizedTrans = $game_trans->game->translations
                 ->where('locale', $currentLocale)
@@ -93,17 +112,28 @@ class GameController extends Controller
         $game_trans->game->increment('views');
 
         if (!empty($game_trans->content)) {
-            $doc = new \DOMDocument();
+            $doc = new DOMDocument();
             @$doc->loadHTML(
                 mb_convert_encoding($game_trans->content, 'HTML-ENTITIES', 'UTF-8'),
                 LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
             );
 
             $imgs = $doc->getElementsByTagName('img');
+            $imgIds = [];
+
             foreach ($imgs as $img) {
-                $content_img_id = $img->getAttribute('data-image-id');
-                if ($content_img_id) {
-                    $media = \Spatie\MediaLibrary\MediaCollections\Models\Media::find($content_img_id);
+                $contentImgId = $img->getAttribute('data-image-id');
+                if ($contentImgId) {
+                    $imgIds[] = (int) $contentImgId;
+                }
+            }
+
+            if (!empty($imgIds)) {
+                $mediaMap = Media::whereIn('id', array_unique($imgIds))->get()->keyBy('id');
+
+                foreach ($imgs as $img) {
+                    $contentImgId = (int) $img->getAttribute('data-image-id');
+                    $media = $mediaMap->get($contentImgId);
                     if ($media) {
                         $img->setAttribute('srcset', $media->getSrcset());
                         $img->setAttribute('sizes', '(max-width: 768px) 100vw, 1200px');

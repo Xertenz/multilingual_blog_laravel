@@ -5,7 +5,6 @@
 @section('content')
 <div class="container mx-auto px-4 py-8">
 
-    <!-- Header — موحّد مع بقية الصفحات -->
     <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-4 mb-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="space-y-1">
             <div class="flex items-center gap-2">
@@ -26,7 +25,6 @@
         </div>
     </div>
 
-    <!-- Media Cards Grid -->
     @if($summaries->count() > 0)
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         @foreach($summaries as $item)
@@ -41,16 +39,15 @@
             @endphp
 
             <a href="{{ route('media-summaries.show', ['id' => $item->id, 'slug' => $item->slug]) }}"
-            class="group relative bg-[#0f1526] border border-slate-800 hover:border-red-600/60 rounded-xl overflow-hidden shadow-lg transition-all duration-300 flex flex-col justify-between">
+               class="group relative bg-[#0f1526] border border-slate-800 hover:border-red-600/60 rounded-xl overflow-hidden shadow-lg transition-all duration-300 flex flex-col justify-between">
 
                 <div>
-                    <!-- صورة الملصق -->
                     <div class="relative h-72 w-full overflow-hidden bg-slate-950">
                         @if($imageUrl)
                             <img src="{{ $imageUrl }}"
-                                alt="{{ $item->title }}"
-                                loading="lazy"
-                                class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 ease-in-out">
+                                 alt="{{ $item->title }}"
+                                 loading="lazy"
+                                 class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 ease-in-out">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-slate-600 text-xs font-medium">
                                 No Poster Available
@@ -59,14 +56,12 @@
 
                         <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
 
-                        <!-- شارة النوع أعلى اليسار -->
                         @if($mediaObj?->type)
                             <span class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-red-400 text-[10px] font-mono px-2.5 py-1 rounded-lg uppercase">
                                 {{ $mediaObj->type }}
                             </span>
                         @endif
 
-                        <!-- شارة IMDb أعلى اليمين -->
                         @if($mediaObj?->imdb_rating)
                             <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-amber-400 text-[10px] font-mono px-2.5 py-1 rounded-lg">
                                 ★ {{ $mediaObj->imdb_rating }}
@@ -74,7 +69,6 @@
                         @endif
                     </div>
 
-                    <!-- محتوى البطاقة -->
                     <div class="p-4">
                         <h2 class="text-base font-bold text-gray-200 group-hover:text-red-500 transition-colors line-clamp-2">
                             {{ $item->title }}
@@ -87,7 +81,6 @@
                     </div>
                 </div>
 
-                <!-- الشريط السفلي -->
                 <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
                     <span class="font-mono truncate max-w-[120px]">
                         {{ $mediaObj?->release_year ?? '—' }}
@@ -106,7 +99,6 @@
         @endforeach
         </div>
 
-        <!-- Pagination -->
         <div class="mt-10">
             {{ $summaries->links() }}
         </div>

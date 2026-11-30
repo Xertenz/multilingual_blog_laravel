@@ -2,6 +2,10 @@
 @section('title', __('Book Categories') . ' - ' . config('app.name'))
 
 @section('content')
+@php
+    $currentLocale = app()->getLocale();
+@endphp
+
 <div class="container mx-auto px-4 py-8">
 
     <!-- ترويسة الصفحة -->
@@ -33,11 +37,13 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         @forelse($categories as $category)
             @php
-                $trans = $category->translations->first();
+                $trans = $category->translations->firstWhere('locale', $currentLocale)
+                    ?? $category->translations->first();
                 $name = $trans->name ?? $category->label;
                 $desc = $trans->description ?? $trans->meta_description ?? '';
                 $media = $category->getFirstMedia('featured_imgs');
                 $imageUrl = $media ? $media->getUrl('small') : asset('images/default-category.jpg');
+                $booksCount = $category->published_books_count ?? $category->books_count ?? 0;
             @endphp
 
             <div class="group bg-[#0f1526] border border-slate-800 hover:border-red-600/60 rounded-xl overflow-hidden shadow-lg transition-all duration-300 flex flex-col justify-between">
@@ -59,7 +65,7 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent pointer-events-none"></div>
 
                         <span class="absolute top-3 right-3 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
-                            {{ $category->books_count }} {{ __('Books') }}
+                            {{ $booksCount }} {{ __('Books') }}
                         </span>
                     </div>
 

@@ -88,6 +88,8 @@ class ArticleController extends Controller
             ], 301);
         }
 
+        $categoryId = $trans->article->category_id;
+
         $relatedArticles = ArticleTranslation::with([
             'article.media',
             'article.category.translations',
@@ -96,9 +98,9 @@ class ArticleController extends Controller
             ->where('locale', $currentLocale)
             ->where('status', ContentStatus::PUBLISHED->value)
             ->where('article_id', '!=', $trans->article_id)
-            ->whereHas('article', function ($query) use ($trans) {
+            ->whereHas('article', function ($query) use ($categoryId) {
                 $query->where('status', ContentStatus::PUBLISHED->value)
-                    ->where('article_category_id', $trans->article->article_category_id);
+                    ->where('category_id', $categoryId);
             })
             ->latest()
             ->take(4)

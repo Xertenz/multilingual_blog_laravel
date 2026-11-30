@@ -7,6 +7,7 @@ use App\Models\ArticleCategory;
 use App\Models\User;
 use Illuminate\Notifications\DatabaseNotification;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
+use App\Models\Category;
 
 new class extends Component {
     public $cat_transes = [];
@@ -55,17 +56,16 @@ new class extends Component {
         $current_locale = LaravelLocalization::getCurrentLocale();
         $cacheKey = "navbar_categories_{$current_locale}";
 
-        //$categories = Cache::remember($cacheKey, 3600, function () use ($current_locale) {
-            //return ArticleCategory::with(['translations' => function ($query) use ($current_locale) {
-            $categories = ArticleCategory::with(['translations' => function ($query) use ($current_locale) {
+        $categories = Category::where('section', 'article')
+            ->where('is_active', true)
+            ->with(['translations' => function ($query) use ($current_locale) {
                 $query->where('locale', $current_locale);
             }])
-                ->whereHas('translations', function ($query) use ($current_locale) {
-                    $query->where('locale', $current_locale);
-                })
-                ->orderBy('label', 'asc')
-                ->get();
-        //});
+            ->whereHas('translations', function ($query) use ($current_locale) {
+                $query->where('locale', $current_locale);
+            })
+            ->orderBy('sort_order')
+            ->get();
 
         $this->cat_transes = $categories->map(fn($category) => $category->translations->first())->filter();
     }

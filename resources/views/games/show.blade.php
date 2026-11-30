@@ -2,39 +2,33 @@
 
 @section('title', optional($game_trans)->meta_title ?? (optional($game_trans)->title . ' - Shadow Files'))
 
-{{-- @section('meta_description', optional($game_trans)->meta_description) --}}
-
 @section('content')
 @php
     $gameModel = $game ?? ($game_trans->game ?? null);
-    $cat = $game_trans->game?->category;
+    $cat = $gameModel?->category;
     $catTrans = $cat?->translations->firstWhere('locale', app()->getLocale())
         ?? $cat?->translations->first();
 @endphp
 
 <div class="container mx-auto px-4 py-8 max-w-4xl">
 
-    <!-- Breadcrumb / Back Link -->
     <div class="mb-6">
         <a href="{{ route('games.index') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
             &larr; {{ __('Back to Games') }}
         </a>
     </div>
 
-    <!-- Article / Game Header Section -->
     <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm mb-8">
 
-        <!-- Game Cover Banner -->
         <div class="relative h-72 sm:h-96 w-full bg-slate-900 overflow-hidden">
-            @if($game_trans->game?->hasMedia('cover_imgs'))
-                <img src="{{ $game_trans->game->getFirstMediaUrl('cover_imgs', 'large') }}"
+            @if($gameModel?->hasMedia('cover_imgs'))
+                <img src="{{ $gameModel->getFirstMediaUrl('cover_imgs', 'large') }}"
                      alt="{{ $game_trans->title }}"
                      class="w-full h-full object-cover opacity-90" />
             @endif
             <div class="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent"></div>
 
             <div class="absolute bottom-6 left-6 right-6 text-white">
-                <!-- Category & Year -->
                 <div class="flex items-center gap-3 mb-2 flex-wrap">
                     @if($cat)
                         @if($catTrans)
@@ -50,19 +44,17 @@
                     @endif
 
                     <span class="text-xs text-slate-300 font-medium">
-                        {{ $game_trans->game?->developer ?? 'Unknown Studio' }}
-                        @if($game_trans->game?->published_year) • {{ $game_trans->game->published_year }} @endif
+                        {{ $gameModel?->developer ?? 'Unknown Studio' }}
+                        @if($gameModel?->published_year) • {{ $gameModel->published_year }} @endif
                     </span>
                 </div>
 
-                <!-- Game Title -->
                 <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight">
                     {{ $game_trans->title }}
                 </h1>
             </div>
         </div>
 
-        <!-- Action Bar: Price, Views, Save Button & Affiliate Link -->
         <div class="px-6 py-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-4">
                 <div>
@@ -86,7 +78,6 @@
                 </div>
             </div>
 
-            <!-- Save & Store / Affiliate Actions -->
             <div class="flex items-center flex-wrap gap-2.5">
                 @if($gameModel)
                     <x-save-button type="game" :model="$gameModel" />
@@ -102,23 +93,20 @@
         </div>
     </div>
 
-    <!-- author card include here -->
-    @include('partials.author-card', ['uploader' => $game_trans->author ?? $game_trans->game?->user, 'label' => __('Written & Reviewed By')])
+    @include('partials.author-card', ['uploader' => $game_trans->author ?? $gameModel?->user, 'label' => __('Written & Reviewed By')])
 
-    <!-- Main Content Review Body -->
     <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 sm:p-10 shadow-sm mb-8">
         <div class="prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed">
             {!! $game_trans->content !!}
         </div>
     </div>
 
-    <!-- Tags Section -->
-    @if($game_trans->game?->tags->count() > 0)
+    @if($gameModel?->tags->count() > 0)
         <div class="flex items-center gap-2 flex-wrap mb-8">
             <span class="text-xs font-bold text-slate-400 uppercase mr-2">{{ __('Tags:') }}</span>
-            @foreach($game_trans->game->tags as $tag)
+            @foreach($gameModel->tags as $tag)
                 @php
-                    $tagTrans = $tag->translations->where('locale', app()->getLocale())->first()
+                    $tagTrans = $tag->translations->firstWhere('locale', app()->getLocale())
                         ?? $tag->translations->first();
                 @endphp
                 @if($tagTrans)
@@ -135,9 +123,8 @@
         </div>
     @endif
 
-    <!-- 💬 قسم التعليقات والنقاشات الموحد للعبة -->
-    @if($game_trans->game)
-        <livewire:comments-section :model="$game_trans->game" />
+    @if($gameModel)
+        <livewire:comments-section :model="$gameModel" />
     @endif
 
 </div>
