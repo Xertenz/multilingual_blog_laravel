@@ -10,6 +10,7 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 class CommunityCaseTagController extends Controller
 {
     //
+    /*
     public function show(int $tag_trans_id, ?string $slug = null)
     {
         $tag_trans = CommunityCaseTagTranslation::with('tag.translations')->find($tag_trans_id);
@@ -45,4 +46,5 @@ class CommunityCaseTagController extends Controller
 
         return view('community_case_tag', compact('tag_trans', 'communityCases'));
     }
+    */
 }

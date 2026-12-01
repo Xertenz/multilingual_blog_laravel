@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Auth;
 
 class CategoryFavoriteController extends Controller
 {
+    /*
     public function toggle(ArticleCategory $category)
     {
         if (Auth::check()) {
@@ -28,4 +29,5 @@ class CategoryFavoriteController extends Controller
 
         return response()->json(['error' => __('You must be logged in.')], 401);
     }
+    */
 }

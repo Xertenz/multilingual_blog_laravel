@@ -2,23 +2,23 @@
 
 use Livewire\Component;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use App\Models\User;
 use Illuminate\Notifications\DatabaseNotification;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use App\Models\Category;
 
 new class extends Component {
-    public $cat_transes = [];
     public $notifications = [];
     public $hasMoreNotifications = false;
     public $notificationsPage = 1;
     public $unreadNotificationsCount = 0;
 
-    // 📌 أضف هذه المتغيرات للتحكم بالـ Modal الخاص بالإشعار
+    // التحكم بالـ Modal الخاص بالإشعار
     public $showSuggestionModal = false;
     public $modalMessage = '';
     public $activeNotificationId = null;
+
+    public array $navSections = [];
 
     public function openSuggestionModal($message, $notificationId)
     {
@@ -39,8 +39,7 @@ new class extends Component {
         $this->showSuggestionModal = false;
         $this->modalMessage = '';
         $this->activeNotificationId = null;
-        
-        // تحديث عداد الإشعارات والقائمة
+
         $this->loadNotificationsData();
     }
 
@@ -52,59 +51,75 @@ new class extends Component {
 
     public function loadCategories()
     {
-        $current_locale = LaravelLocalization::getCurrentLocale();
-        $cacheKey = "navbar_categories_{$current_locale}";
+        $currentLocale = LaravelLocalization::getCurrentLocale();
+        $sectionsConfig = [
+            'article' => [
+                'label' => __('Articles'),
+                'show_route' => 'article-categories.show',
+                'index_route' => 'article-categories.index',
+            ],
+            'book' => [
+                'label' => __('Books'),
+                'show_route' => 'book-categories.show',
+                'index_route' => 'book-categories.index',
+            ],
+            'game' => [
+                'label' => __('Games'),
+                'show_route' => 'game-categories.show',
+                'index_route' => 'game-categories.index',
+            ],
+            'media_summary' => [
+                'label' => __('Media Summaries'),
+                'show_route' => 'media-summary-categories.show',
+                'index_route' => 'media-summary-categories.index',
+            ],
+        ];
 
-        $categories = Category::where('section', 'article')
+        $categories = Category::whereIn('section', array_keys($sectionsConfig))
             ->where('is_active', true)
-            ->with(['translations' => function ($query) use ($current_locale) {
-                $query->where('locale', $current_locale);
-            }])
-            ->whereHas('translations', function ($query) use ($current_locale) {
-                $query->where('locale', $current_locale);
+            ->whereHas('translations', function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
             })
+            ->with(['translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            }])
             ->orderBy('sort_order')
-            ->get();
+            ->get()
+            ->groupBy('section');
 
-        $this->cat_transes = $categories->map(fn($category) => $category->translations->first())->filter();
-    }
+        $grouped = [];
 
-    /*
-    public function loadNotificationsData()
-    {
-        if (!Auth::check()) {
-            return;
+        foreach ($sectionsConfig as $sectionKey => $meta) {
+            $items = ($categories->get($sectionKey) ?? collect())
+                ->map(function ($category) use ($meta) {
+                    $trans = $category->translations->first();
+                    if (!$trans) {
+                        return null;
+                    }
+
+                    return [
+                        'id' => $trans->id,
+                        'slug' => $trans->slug,
+                        'name' => $trans->name ?? $category->label,
+                        'url' => route($meta['show_route'], [
+                            'id' => $trans->id,
+                            'slug' => $trans->slug,
+                        ]),
+                    ];
+                })
+                ->filter()
+                ->values()
+                ->all();
+
+            $grouped[$sectionKey] = [
+                'label' => $meta['label'],
+                'index_url' => route($meta['index_route']),
+                'items' => $items,
+            ];
         }
 
-        $user = Auth::user();
-
-        $this->unreadNotificationsCount = $user->notifications()
-            ->where('created_at', '>', $user->notifications_last_read_at ?? '2000-01-01')
-            ->count();
-
-        $paginator = DatabaseNotification::where('notifiable_type', User::class)
-            ->where('notifiable_id', $user->id)
-            ->latest()
-            ->paginate(5, ['*'], 'notif_page', $this->notificationsPage);
-
-        $this->notifications = $paginator->items();
-        $this->hasMoreNotifications = $paginator->hasMorePages();
+        $this->navSections = $grouped;
     }
-
-    public function loadMoreNotifications()
-    {
-        $this->notificationsPage++;
-        
-        $user_id = Auth::id();
-        $paginator = DatabaseNotification::where('notifiable_type', User::class)
-            ->where('notifiable_id', $user_id)
-            ->latest()
-            ->paginate(5, ['*'], 'notif_page', $this->notificationsPage);
-
-        $this->notifications = array_merge($this->notifications, $paginator->items());
-        $this->hasMoreNotifications = $paginator->hasMorePages();
-    }
-    */
 
     public function loadNotificationsData()
     {
@@ -166,7 +181,7 @@ new class extends Component {
         <nav class="bg-[#0a0f1f]/90 backdrop-blur-md border-b border-gray-800 transition-all duration-300">
             <div class="container mx-auto px-2 min-[375px]:px-4">
                 <div class="flex justify-between items-center h-16 gap-1 min-[375px]:gap-2 sm:gap-3">
-                    
+
                     <!-- القسم الأيسر: الشعار والقائمة الأساسية -->
                     <div class="left flex items-center gap-1.5 min-[375px]:gap-2 lg:gap-4 flex-shrink-0">
                         <!-- زر القائمة المنسدلة للجوال والأجهزة اللوحية -->
@@ -186,52 +201,71 @@ new class extends Component {
 
                         <!-- القائمة الرئيسية للشاشات الكبيرة فقط (lg فما فوق) -->
                         <div class="hidden lg:flex items-center space-x-1 rtl:space-x-reverse">
-                            
-                            <!-- 1. قائمة التصنيفات (Categories) -->
+
+                            <!-- 1. قائمة التصنيفات المنظمة حسب القسم (Categories) -->
                             <div class="relative" x-data="{ open: false }" @mouseleave="open = false">
-                                <button @mouseenter="open = true" @click="open = !open" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
+                                <button @mouseenter="open = true" @click="open = !open" type="button" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
                                     <span>{{ __('nav.categories') }}</span>
                                     <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                     </svg>
                                 </button>
 
-                                <div x-show="open" 
+                                <div x-show="open"
                                      x-transition:enter="transition ease-out duration-200"
                                      x-transition:enter-start="opacity-0 scale-95"
                                      x-transition:enter-end="opacity-100 scale-100"
                                      x-transition:leave="transition ease-in duration-150"
                                      x-transition:leave-start="opacity-100 scale-100"
                                      x-transition:leave-end="opacity-0 scale-95"
-                                     class="absolute left-0 rtl:right-0 rtl:left-auto top-full pt-2 w-56 bg-[#0f1526] border border-slate-800 rounded-xl shadow-2xl shadow-black/90 z-50" x-cloak>
-                                    <div class="p-2 space-y-1 max-h-64 overflow-y-auto">
-                                        @forelse($cat_transes as $cat_trans)
-                                            <a href="{{ route('article-categories.show', ['id' => $cat_trans->id, 'slug' => $cat_trans->slug]) }}" class="block px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white rounded-lg transition truncate">
-                                                {{ $cat_trans->name }}
-                                            </a>
+                                     class="absolute left-0 rtl:right-0 rtl:left-auto top-full pt-2 w-72 bg-[#0f1526] border border-slate-800 rounded-xl shadow-2xl shadow-black/90 z-50" x-cloak>
+                                    <div class="p-2.5 space-y-3 max-h-96 overflow-y-auto">
+                                        @forelse($navSections as $sectionKey => $section)
+                                            <div class="{{ !$loop->first ? 'pt-2 border-t border-slate-800/70' : '' }}">
+                                                <div class="flex items-center justify-between px-2.5 py-1 mb-1">
+                                                    <span class="text-[11px] font-bold uppercase tracking-wider text-red-400">
+                                                        {{ $section['label'] }}
+                                                    </span>
+                                                    <a href="{{ $section['index_url'] }}"
+                                                       class="text-[10px] font-semibold text-slate-400 hover:text-white transition">
+                                                        {{ __('All') }} &rarr;
+                                                    </a>
+                                                </div>
+
+                                                @if(!empty($section['items']))
+                                                    <div class="space-y-0.5">
+                                                        @foreach($section['items'] as $cat)
+                                                            <a href="{{ $cat['url'] }}"
+                                                               class="block px-3 py-1.5 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white rounded-lg transition truncate">
+                                                                {{ $cat['name'] }}
+                                                            </a>
+                                                        @endforeach
+                                                    </div>
+                                                @else
+                                                    <span class="block px-3 py-1 text-[11px] text-gray-500">
+                                                        {{ __('No categories found') }}
+                                                    </span>
+                                                @endif
+                                            </div>
                                         @empty
-                                            <span class="block px-3 py-2 text-xs text-gray-500 text-center">{{ __('No categories found') }}</span>
+                                            <span class="block px-3 py-2 text-xs text-gray-500 text-center">
+                                                {{ __('No categories found') }}
+                                            </span>
                                         @endforelse
-                                    </div>
-                                    <div class="p-2 border-t border-slate-800 bg-slate-950/40">
-                                        <a href="{{ route('article-categories.index') }}" class="flex items-center justify-center gap-1.5 w-full py-2 px-3 bg-slate-900 hover:bg-red-950/40 text-red-400 hover:text-red-300 border border-slate-800 hover:border-red-900/50 rounded-lg text-xs font-semibold transition">
-                                            <span>{{ __('View All Categories') }}</span>
-                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
-                                        </a>
                                     </div>
                                 </div>
                             </div>
 
                             <!-- 2. قائمة استكشاف الأقسام الأخرى (Explore Dropdown) -->
                             <div class="relative" x-data="{ open: false }" @mouseleave="open = false">
-                                <button @mouseenter="open = true" @click="open = !open" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
+                                <button @mouseenter="open = true" @click="open = !open" type="button" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
                                     <span>Explore</span>
                                     <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                     </svg>
                                 </button>
 
-                                <div x-show="open" 
+                                <div x-show="open"
                                      x-transition:enter="transition ease-out duration-200"
                                      x-transition:enter-start="opacity-0 scale-95"
                                      x-transition:enter-end="opacity-100 scale-100"
@@ -270,15 +304,14 @@ new class extends Component {
 
                     </div>
 
-
                     <!-- حقل البحث للشاشات المتوسطة والكبيرة -->
                     <div class="hidden sm:block flex-1 max-w-[160px] md:max-w-[200px] lg:max-w-xs mx-2">
                         <form action="{{ route('search') }}" method="GET" class="relative">
-                            <input 
-                                type="text" 
-                                name="q" 
+                            <input
+                                type="text"
+                                name="q"
                                 value="{{ request('q') }}"
-                                placeholder="{{ __('Search...') }}" 
+                                placeholder="{{ __('Search...') }}"
                                 class="w-full bg-slate-900/90 border border-slate-800 text-gray-200 placeholder-gray-500 text-xs rounded-md ltr:pl-8 ltr:pr-3 rtl:pr-8 rtl:pl-3 py-1.5 focus:outline-none focus:border-red-600/60 focus:ring-1 focus:ring-red-600/50 transition duration-200"
                                 required
                             />
@@ -290,7 +323,6 @@ new class extends Component {
                         </form>
                     </div>
 
-                    
                     <!-- القسم الأيمن: أدوات المستخدم، أزرار الدخول، واللغة -->
                     <div class="right flex items-center gap-1 min-[375px]:gap-1.5 sm:gap-2 md:gap-3 flex-shrink-0">
 
@@ -300,17 +332,17 @@ new class extends Component {
 
                             <!-- صندوق الإشعارات الذكي المستقل -->
                             <div class="notifications relative" x-data="{ open: false }" @click.outside="open = false">
-                                <div @click="open = !open; if(open) { $wire.markNotificationsAsRead(); }" 
+                                <div @click="open = !open; if(open) { $wire.markNotificationsAsRead(); }"
                                      class="notifications-icon bg-slate-900/80 border border-slate-800 hover:border-red-600/50 p-1.5 min-[375px]:p-2 rounded-lg transition duration-200 cursor-pointer relative">
                                     <x-fas-bell class="w-3 h-3 min-[375px]:w-3.5 min-[375px]:h-3.5 text-gray-400 hover:text-white transition pointer-events-none" />
-                                    
+
                                     @if($unreadNotificationsCount > 0)
                                         <span class="absolute -top-1 -right-1 bg-red-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center shadow-md pointer-events-none">
                                             {{ $unreadNotificationsCount > 9 ? '9+' : $unreadNotificationsCount }}
                                         </span>
                                     @endif
                                 </div>
-                                
+
                                 <div x-show="open"
                                     x-transition:enter="transition ease-out duration-200"
                                     x-transition:enter-start="opacity-0 scale-95"
@@ -319,7 +351,7 @@ new class extends Component {
                                     x-transition:leave-start="opacity-100 scale-100"
                                     x-transition:leave-end="opacity-0 scale-95"
                                     class="notifications-list-wrapper absolute right-0 rtl:left-0 rtl:right-auto top-[calc(100%+12px)] w-[calc(100vw-1rem)] max-w-xs sm:w-80 bg-[#0f1526] border border-slate-800 rounded-xl shadow-2xl shadow-black/90 select-none overflow-hidden z-50" x-cloak>
-                                    
+
                                     <div class="px-4 py-2.5 bg-slate-900/80 border-b border-slate-800 flex justify-between items-center">
                                         <span class="text-xs font-bold text-gray-300 uppercase tracking-wider">Case Updates</span>
                                         <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
@@ -333,9 +365,9 @@ new class extends Component {
                                                 <li class="px-4 py-6 text-center text-xs text-gray-500">لا توجد إشعارات جديدة</li>
                                             @endforelse
                                         </ul>
-                                        
+
                                         @if($hasMoreNotifications)
-                                            <button wire:click="loadMoreNotifications" 
+                                            <button wire:click="loadMoreNotifications"
                                                     class="notifications-load-more bg-slate-900 hover:bg-red-900/25 text-gray-400 hover:text-red-400 text-xs uppercase w-full py-2.5 font-bold tracking-wider border-t border-slate-800 transition block">
                                                 Load More
                                             </button>
@@ -346,7 +378,7 @@ new class extends Component {
 
                             <!-- قائمة حساب المستخدم المنسدلة المستقلة -->
                             <div class="user-menu-dropdown relative" x-data="{ open: false }" @click.outside="open = false">
-                                <button @click="open = !open" class="flex items-center gap-1 min-[375px]:gap-1.5 bg-slate-900/80 border border-slate-800 hover:border-red-600/50 py-1 min-[375px]:py-1.5 px-1.5 min-[375px]:px-2 rounded-lg transition duration-200 cursor-pointer">
+                                <button @click="open = !open" type="button" class="flex items-center gap-1 min-[375px]:gap-1.5 bg-slate-900/80 border border-slate-800 hover:border-red-600/50 py-1 min-[375px]:py-1.5 px-1.5 min-[375px]:px-2 rounded-lg transition duration-200 cursor-pointer">
                                     <div class="w-4 h-4 min-[375px]:w-5 min-[375px]:h-5 rounded-full bg-red-950/80 border border-red-800/60 flex items-center justify-center text-red-400 font-bold text-[9px] min-[375px]:text-[10px] pointer-events-none">
                                         {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
                                     </div>
@@ -368,7 +400,7 @@ new class extends Component {
                                         <p class="text-xs font-bold text-gray-200 truncate">{{ Auth::user()->name }}</p>
                                         <p class="text-[10px] text-gray-400 truncate">{{ Auth::user()->email }}</p>
                                     </div>
-                                    
+
                                     <div class="py-1">
                                         <a href="/profile" class="flex items-center gap-2 px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white transition">
                                             <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
@@ -429,17 +461,17 @@ new class extends Component {
             </div>
 
             <!-- قائمة الجوال والأجهزة اللوحية المنسدلة -->
-            <div x-show="mobileMenuOpen" 
-                 x-transition 
+            <div x-show="mobileMenuOpen"
+                 x-transition
                  class="lg:hidden border-t border-slate-800 bg-[#0a0f1f]/95 backdrop-blur-md px-4 py-3 space-y-3" x-cloak>
-                
+
                 <!-- حقل البحث يظهر هنا للشاشات الصغيرة جداً -->
                 <form action="{{ route('search') }}" method="GET" class="relative sm:hidden">
-                    <input 
-                        type="text" 
-                        name="q" 
+                    <input
+                        type="text"
+                        name="q"
                         value="{{ request('q') }}"
-                        placeholder="{{ __('Search...') }}" 
+                        placeholder="{{ __('Search...') }}"
                         class="w-full bg-slate-900 border border-slate-800 text-gray-200 placeholder-gray-500 text-xs rounded-lg ltr:pl-9 ltr:pr-3 rtl:pr-9 rtl:pl-3 py-2 focus:outline-none focus:border-red-600/60 transition"
                         required
                     />
@@ -506,12 +538,12 @@ new class extends Component {
         @if($showSuggestionModal)
             <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-sm" x-cloak>
                 <div class="bg-[#0f1526] border border-slate-800 rounded-2xl w-full max-w-md p-6 shadow-2xl relative" @click.outside="$wire.set('showSuggestionModal', false)">
-                    
+
                     <div class="flex justify-between items-center pb-3 border-b border-slate-800 mb-4">
                         <h3 class="text-sm font-bold text-gray-200 flex items-center gap-2">
                             <span>📢</span> Case Suggestion Update
                         </h3>
-                        <button wire:click="$set('showSuggestionModal', false)" class="text-gray-500 hover:text-white text-base">&times;</button>
+                        <button wire:click="$set('showSuggestionModal', false)" type="button" class="text-gray-500 hover:text-white text-base">&times;</button>
                     </div>
 
                     <div class="py-3 text-xs text-gray-300 leading-relaxed bg-slate-900/50 p-3 rounded-xl border border-slate-800/80">
@@ -519,7 +551,7 @@ new class extends Component {
                     </div>
 
                     <div class="flex justify-end pt-3 border-t border-slate-800 mt-2">
-                        <button wire:click="closeAndMarkAsRead" class="px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition shadow-lg shadow-red-900/20">
+                        <button wire:click="closeAndMarkAsRead" type="button" class="px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition shadow-lg shadow-red-900/20">
                             Got it & Close
                         </button>
                     </div>
@@ -536,26 +568,26 @@ new class extends Component {
 <style>
     .crime-scene-tape {
         background-image: linear-gradient(
-            -45deg, 
-            #eab308 25%, #000 25%, 
-            #000 50%, #eab308 50%, 
+            -45deg,
+            #eab308 25%, #000 25%,
+            #000 50%, #eab308 50%,
             #eab308 75%, #000 75%, #000
         );
         background-size: 20px 20px;
     }
     [x-cloak] { display: none !important; }
 
-    .notifications-scroll-container::-webkit-scrollbar { 
-        width: 4px; 
+    .notifications-scroll-container::-webkit-scrollbar {
+        width: 4px;
     }
-    .notifications-scroll-container::-webkit-scrollbar-track { 
-        background: #0f1526; 
+    .notifications-scroll-container::-webkit-scrollbar-track {
+        background: #0f1526;
     }
-    .notifications-scroll-container::-webkit-scrollbar-thumb { 
-        background: #1e293b; 
-        border-radius: 4px; 
+    .notifications-scroll-container::-webkit-scrollbar-thumb {
+        background: #1e293b;
+        border-radius: 4px;
     }
-    .notifications-scroll-container::-webkit-scrollbar-thumb:hover { 
-        background: #dc2626; 
+    .notifications-scroll-container::-webkit-scrollbar-thumb:hover {
+        background: #dc2626;
     }
 </style>
