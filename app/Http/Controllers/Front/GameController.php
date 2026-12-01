@@ -42,6 +42,7 @@ class GameController extends Controller
             ->latest()
             ->paginate(12);
 
+        /*
         if ($games->isEmpty()) {
             $games = GameTranslation::with($relations)
                 ->where('status', $published)
@@ -51,6 +52,7 @@ class GameController extends Controller
                 ->latest()
                 ->paginate(12);
         }
+        */
 
         return view('games.index', compact('games'));
     }
@@ -77,14 +79,14 @@ class GameController extends Controller
         ])->find($id);
 
         if (!$game_trans || !$game_trans->game) {
-            abort(404);
+            return to_route('home.index')->with('error', __('Game review not found.'));
         }
 
         if (
-            $game_trans->status !== ContentStatus::PUBLISHED
-            || $game_trans->game->status !== ContentStatus::PUBLISHED
+            $game_trans->game->status !== ContentStatus::PUBLISHED
+            || $game_trans->status !== ContentStatus::PUBLISHED
         ) {
-            abort(404);
+            return to_route('home.index')->with('info', __('This game review is not published yet.'));
         }
 
         if ($game_trans->locale !== $currentLocale) {
@@ -99,6 +101,8 @@ class GameController extends Controller
                     'slug' => $localizedTrans->slug ?? 'game',
                 ]);
             }
+
+            return to_route('home.index')->with('info', __('This game review is not available in your language.'));
         }
 
         if (!empty($game_trans->slug) && $slug !== $game_trans->slug) {

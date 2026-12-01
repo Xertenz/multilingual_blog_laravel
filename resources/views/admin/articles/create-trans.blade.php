@@ -274,6 +274,7 @@
 @endsection
 
 @push('scripts')
+    {{--
     <script src="{{ asset('js/tinymce/tinymce.min.js') }}"></script>
     <script>
         @php
@@ -285,9 +286,18 @@
                 $i++;
             }
         @endphp
-        const article_content_imgs_info = @json($article_content_imgs_info);
+        const article_content_imgs_info = @json($article_content_imgs_info); 
     </script>
     @vite(['resources/js/components/article-trans-add-edit.js'])
+    --}}
+
+    <x-tinymce-gallery-editor
+        selector="#description"
+        :images="$article_content_imgs"
+        modal-title="Article Photo Gallery"
+        default-alt="Article image"
+        wrapper-class="article-image-wrapper"
+    />
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {

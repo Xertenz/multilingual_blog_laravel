@@ -83,10 +83,10 @@ class MediaSummaryTranslationController extends Controller
         $trans->mediaSummary->increment('views');
 
         foreach (['synopsis', 'review_analysis'] as $field) {
-            if (!empty($trans->{$field})) {
+            if (!empty($trans->review_analysis)) {
                 $doc = new DOMDocument();
                 @$doc->loadHTML(
-                    mb_convert_encoding($trans->{$field}, 'HTML-ENTITIES', 'UTF-8'),
+                    mb_convert_encoding($trans->review_analysis, 'HTML-ENTITIES', 'UTF-8'),
                     LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
                 );
                 $imgs = $doc->getElementsByTagName('img');
@@ -98,7 +98,7 @@ class MediaSummaryTranslationController extends Controller
                         $img->setAttribute('sizes', '(max-width: 768px) 100vw, 1200px');
                     }
                 }
-                $trans->{$field} = $doc->saveHTML();
+                $trans->review_analysis = $doc->saveHTML();
             }
         }
 

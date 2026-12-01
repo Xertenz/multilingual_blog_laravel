@@ -138,6 +138,7 @@
 @endsection
 
 @push('scripts')
+    {{--
     <script src="{{ asset('js/tinymce/tinymce.min.js') }}"></script>
     <script>
         @php
@@ -152,4 +153,13 @@
         const game_content_imgs_info = @json($game_content_imgs_info);
     </script>
     @vite(['resources/js/components/game-trans-add-edit.js'])
+    --}}
+
+    <x-tinymce-gallery-editor
+        selector="#description"
+        :images="$game_content_imgs"
+        modal-title="Game Photo Gallery"
+        default-alt="Game image"
+        wrapper-class="game-image-wrapper"
+    />
 @endpush

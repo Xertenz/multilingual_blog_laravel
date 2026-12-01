@@ -139,6 +139,7 @@
 @endsection
 
 @push('scripts')
+    {{--
     <script src="{{ asset('js/tinymce/tinymce.min.js') }}"></script>
     <script>
         @php
@@ -153,6 +154,15 @@
         const article_content_imgs_info = @json($article_content_imgs_info);
     </script>
     @vite(['resources/js/components/article-trans-add-edit.js'])
+    --}}
+
+    <x-tinymce-gallery-editor
+        selector="#review_analysis"
+        :images="$article_content_imgs"
+        modal-title="Media Summary Photo Gallery"
+        default-alt="Media summary image"
+        wrapper-class="media-summary-image-wrapper"
+    />
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {

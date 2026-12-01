@@ -1,10 +1,17 @@
 @extends('layouts.main')
 @section('title', $media_trans->meta_title ?? $media_trans->title)
 
+@php
+    $fallbackMetaDesc = Str::limit(
+        trim(strip_tags($media_trans->synopsis ?: $media_trans->review_analysis)),
+        160
+    );
+@endphp
+
 @section('meta_tags')
-    <meta name="description" content="{{ $media_trans->meta_description ?? Str::limit(strip_tags($media_trans->synopsis), 160) }}">
+    <meta name="description" content="{{ $media_trans->meta_description ?? $fallbackMetaDesc }}">
     <meta property="og:title" content="{{ $media_trans->meta_title ?? $media_trans->title }}">
-    <meta property="og:description" content="{{ $media_trans->meta_description ?? Str::limit(strip_tags($media_trans->synopsis), 160) }}">
+    <meta property="og:description" content="{{ $media_trans->meta_description ?? $fallbackMetaDesc }}">
     <meta property="og:type" content="video.movie">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:locale" content="{{ $media_trans->locale ?? 'en' }}">
@@ -12,7 +19,7 @@
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $media_trans->meta_title ?? $media_trans->title }}">
-    <meta name="twitter:description" content="{{ $media_trans->meta_description ?? Str::limit(strip_tags($media_trans->synopsis), 160) }}">
+    <meta name="twitter:description" content="{{ $media_trans->meta_description ?? $fallbackMetaDesc }}">
 
     <link rel="canonical" href="{{ url()->current() }}">
 
@@ -139,7 +146,7 @@
                     Synopsis
                 </h2>
                 <div class="article-body text-slate-200 leading-relaxed space-y-4">
-                    {!! $media_trans->synopsis !!}
+                    {!! nl2br(e($media_trans->synopsis)) !!}
                 </div>
             </section>
         @endif
