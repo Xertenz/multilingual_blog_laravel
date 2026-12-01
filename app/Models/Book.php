@@ -4,18 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use Spatie\Image\Enums\Fit;
+use App\Models\Concerns\HasStandardMediaConversions;
 
 class Book extends Model implements HasMedia
 {
-    use InteractsWithMedia;
+    use InteractsWithMedia, HasStandardMediaConversions;
 
     protected $guarded = [];
 
@@ -84,6 +83,7 @@ class Book extends Model implements HasMedia
 
     public function registerMediaConversions(?Media $media = null): void
     {
+        /*
         // 1. الحجم المصغر (Thumb)
         $this->addMediaConversion('thumb')
             ->fit(Fit::Contain, 150, 225) // استخدام Contain يحافظ على الأبعاد الأصلية بدون تشويش
@@ -104,6 +104,12 @@ class Book extends Model implements HasMedia
             ->quality(95)                  // جودة عالية جداً تمنع أي ضغط مرئي أو تشويش
             ->format('webp')
             ->nonQueued();
+        */
+        $this->registerStandardMediaConversions(
+            media: $media,
+            coverCollections: ['cover_imgs'],
+            contentCollections: []
+        );
     }
 
     public function comments(): MorphMany

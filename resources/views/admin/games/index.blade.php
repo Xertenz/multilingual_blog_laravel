@@ -191,9 +191,23 @@
     <script>
         window.addEventListener('DOMContentLoaded', function() {
             @if(session('success'))
-                showToast('success', @json(session('success')));
+                window.showToast({
+                    icon: 'success',
+                    title: @json(__('Success')),
+                    text: @json(session('success')),
+                });
             @elseif(session('error'))
-                showToast('error', @json(session('error')));
+                window.showToast({
+                    icon: 'error',
+                    title: @json(__('Error')),
+                    text: @json(session('error')),
+                });
+            @elseif(session('info'))
+                window.showToast({
+                    icon: 'info',
+                    title: @json(__('Info')),
+                    text: @json(session('info')),
+                });
             @endif
         });
     </script>

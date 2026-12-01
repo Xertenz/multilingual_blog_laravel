@@ -32,6 +32,7 @@
                         <th class="py-3 px-4">Internal Title</th>
                         <th class="py-3 px-4">Creator</th>
                         <th class="py-3 px-4">Status</th>
+                        <th class="py-3 px-4">Locations</th>
                         <th class="py-3 px-4">Views</th>
                         <th class="py-3 px-4">Translations</th>
                         <th class="py-3 px-4">Gallery</th>
@@ -61,13 +62,16 @@
 
                         {{-- Featured Image --}}
                         <td class="py-3.5 px-4">
-                            <div class="w-14 h-10 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                                @if($article->getFirstMediaUrl('featured_imgs'))
+                            @php
+                                $featuredMedia = $article->getFirstMedia('featured_imgs');
+                            @endphp
+                            <div class="w-11 h-12 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                                @if($featuredMedia)
                                     <img
-                                        src="{{ $article->getFirstMediaUrl('featured_imgs') }}"
-                                        srcset="{{ $article->getFirstMedia('featured_imgs') !== null ? $article->getFirstMedia('featured_imgs')->getSrcset() : '' }}"
+                                        src="{{ $featuredMedia->hasGeneratedConversion('thumb') ? $featuredMedia->getUrl('thumb') : $featuredMedia->getUrl() }}"
                                         class="w-full h-full object-cover"
                                         alt="Featured image"
+                                        loading="lazy"
                                     />
                                 @else
                                     <div class="w-full h-full flex items-center justify-center text-slate-400 text-[10px]">No Image</div>
@@ -94,6 +98,19 @@
                                 <span class="w-1.5 h-1.5 rounded-full {{ $article->status?->value === 'published' ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
                                 {{ ucfirst($article->status instanceof \BackedEnum ? $article->status->value : (string) ($article->status ?? '')) }}
                             </span>
+                        </td>
+
+                        {{-- Locations Count --}}
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            <a href="{{ route('admin.locations.index', ['article_id' => $article->id]) }}"
+                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors
+                                {{ $article->locations_count > 0
+                                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                                    : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100' }}"
+                            title="{{ __('Manage locations for this article') }}">
+                                <span>📍</span>
+                                <span class="font-mono">{{ $article->locations_count }}</span>
+                            </a>
                         </td>
 
                         {{-- Views --}}

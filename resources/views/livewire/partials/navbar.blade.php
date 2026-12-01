@@ -508,7 +508,7 @@ new class extends Component {
 
                 <!-- روابط التنقل الشاملة في قائمة الجوال -->
                 <div class="space-y-1">
-                    <a href="{{ route('article-categories.index') }}" class="flex items-center gap-2 text-red-400 hover:text-red-300 bg-red-950/20 hover:bg-red-950/40 px-3 py-2 rounded-lg text-xs font-bold border border-red-900/30 transition">
+                    <a href="{{ route('categories.index') }}" class="flex items-center gap-2 text-red-400 hover:text-red-300 bg-red-950/20 hover:bg-red-950/40 px-3 py-2 rounded-lg text-xs font-bold border border-red-900/30 transition">
                         <span>📁</span> {{ __('View All Categories') }}
                     </a>
                     <a href="{{ route('games.index') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">

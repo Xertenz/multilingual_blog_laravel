@@ -18,6 +18,7 @@ use App\Http\Controllers\Front\SeriesController as FrontSeriesController;
 use App\Http\Controllers\Front\FollowController as FrontFollowController;
 use App\Http\Controllers\Front\SavedItemController as FrontSavedItemController;
 use App\Http\Controllers\Front\ArticleController as FrontArticleController;
+use App\Http\Controllers\Front\AllCategoryController as FrontAllCategoryController;
 
 // Articles (Front)
 use App\Http\Controllers\Front\ArticleCategoryController as FrontCategoryController;
@@ -90,6 +91,8 @@ Route::group([
     Route::get('/search', SearchController::class)->name('search');
     Route::get('/map', [MapController::class, 'index'])->name('map');
     Route::get('/suggestions', Suggestions::class)->name('suggestions.index');
+    Route::get('/categories', [FrontAllCategoryController::class, 'index'])
+        ->name('categories.index');
     Route::get('/series/{id}/{slug?}', [FrontSeriesController::class, 'show'])
         ->where('id', '[0-9]+')
         ->name('series.show');

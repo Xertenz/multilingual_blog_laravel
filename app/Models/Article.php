@@ -5,7 +5,6 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -13,11 +12,11 @@ use Illuminate\Support\Facades\App;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use Spatie\Image\Enums\Fit;
+use App\Models\Concerns\HasStandardMediaConversions;
 
 class Article extends Model  implements HasMedia
 {
-    use InteractsWithMedia, HasFactory;
+    use InteractsWithMedia, HasFactory, HasStandardMediaConversions;
     //protected $fillable = ['article_category_id', 'user_id', 'label', 'views', 'status'];
     protected $guarded = [];
     //public $timestamps = false;
@@ -109,6 +108,7 @@ class Article extends Model  implements HasMedia
     // 🖼️ تسجيل تحويلات صور المقالات للجودة والنقاء المتوافق مع باقي الموديولات
     public function registerMediaConversions(?Media $media = null): void
     {
+        /*
         // 1. thumbnail صغير
         $this->addMediaConversion('thumb')
             ->performOnCollections('featured_imgs')
@@ -137,6 +137,13 @@ class Article extends Model  implements HasMedia
         $this->addMediaConversion('content_375w')->performOnCollections('content_imgs')->width(375)->quality(90)->format('webp')->nonQueued();
         $this->addMediaConversion('content_768w')->performOnCollections('content_imgs')->width(768)->quality(90)->format('webp')->nonQueued();
         $this->addMediaConversion('content_1200w')->performOnCollections('content_imgs')->width(1200)->quality(90)->format('webp')->nonQueued();
+        */
+
+        $this->registerStandardMediaConversions(
+            media: $media,
+            coverCollections: ['featured_imgs'],
+            contentCollections: ['content_imgs']
+        );
     }
 
 

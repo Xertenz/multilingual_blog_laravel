@@ -4,18 +4,17 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
-use Spatie\Image\Enums\Fit;
+use App\Models\Concerns\HasStandardMediaConversions;
 
 class Game extends Model implements HasMedia
 {
-    use InteractsWithMedia;
+    use InteractsWithMedia, HasStandardMediaConversions;
 
     protected $guarded = [];
 
@@ -71,29 +70,9 @@ class Game extends Model implements HasMedia
             ?? $this->translations->first();
     }
 
-    /*
     public function registerMediaConversions(?Media $media = null): void
     {
-        // 1. أحجام لصور الغلاف (Cover Images)
-        $this->addMediaConversion('thumb')
-            ->width(100)
-            ->height(150)
-            ->sharpen(10);
-
-        $this->addMediaConversion('medium')
-            ->width(300)
-            ->height(450)
-            ->sharpen(10);
-
-        $this->addMediaConversion('large')
-            ->width(600)
-            ->height(900)
-            ->sharpen(10);
-    }
-    */
-
-    public function registerMediaConversions(?Media $media = null): void
-    {
+        /*
         // 1. الحجم المصغر (Thumb)
         $this->addMediaConversion('thumb')
             //->fit(Fit::Contain, 100, 150) // استخدام Contain يحافظ على الأبعاد الأصلية بدون تشويش
@@ -117,6 +96,13 @@ class Game extends Model implements HasMedia
             ->quality(95)                  // جودة عالية جداً تمنع أي ضغط مرئي أو تشويش
             ->format('webp')
             ->nonQueued();
+        */
+
+        $this->registerStandardMediaConversions(
+            media: $media,
+            coverCollections: ['cover_imgs'],
+            contentCollections: ['content_imgs']
+        );
     }
 
     // ربط التعليقات بنظام الـ Polymorphic Comments الموحد في المنصة

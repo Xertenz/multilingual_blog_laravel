@@ -24,6 +24,15 @@
             filter: invert(1) hue-rotate(200deg) saturate(3);
         }
 
+        .leaflet-popup .map-popup-img {
+            filter: invert(1) hue-rotate(160deg) saturate(0.35) !important;
+            width: 100%;
+            height: 112px;
+            object-fit: cover;
+            border-radius: 0.5rem;
+            display: block;
+        }
+
         .leaflet-control-attribution.leaflet-control {
             display: none;
         }
@@ -82,25 +91,47 @@
 
             var bounds = [];
 
+function escapeHtml(value) {
+    if (!value) return '';
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
             mapLocations.forEach(function(item) {
                 var lat = item.latitude;
                 var lng = item.longitude;
 
                 bounds.push([lat, lng]);
 
-                var popupHtml = `
-                    <div class="p-2 max-w-xs space-y-2 text-right dir-rtl">
-                        <span class="text-[10px] font-bold text-indigo-600 uppercase bg-indigo-50 px-2 py-0.5 rounded">Case/Investigation</span>
-                        <h3 class="font-bold text-sm text-slate-800 leading-snug mt-1">${item.article_title}</h3>
-                        ${item.location_title !== item.article_title ? `<p class="text-xs font-semibold text-slate-600">📍 ${item.location_title}</p>` : ''}
-                        ${item.description ? `<p class="text-xs text-slate-500 line-clamp-2">${item.description}</p>` : ''}
-                        <div class="pt-2 border-t border-slate-100 flex justify-end">
-                            <a href="${item.url}" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800">
-                                Read full investigation &larr;
-                            </a>
-                        </div>
-                    </div>
-                `;
+var thumbHtml = item.thumb_url
+    ? `<div class="w-full h-28 rounded-lg overflow-hidden bg-slate-900 border border-slate-200/80 mb-2">
+           <img
+               src="${escapeHtml(item.thumb_url)}"
+               alt="${escapeHtml(item.article_title)}"
+               class="map-popup-img"
+               onerror="this.parentElement.style.display='none'"
+           />
+       </div>`
+    : '';
+
+var popupHtml = `
+        <div class="p-2 max-w-xs space-y-1.5 text-right dir-rtl">
+            ${thumbHtml}
+            <span class="text-[10px] font-bold text-indigo-600 uppercase bg-indigo-50 px-2 py-0.5 rounded inline-block">Case/Investigation</span>
+            <h3 class="font-bold text-sm text-slate-800 leading-snug mt-1">${escapeHtml(item.article_title)}</h3>
+            ${item.location_title !== item.article_title ? `<p class="text-xs font-semibold text-slate-600">📍 ${escapeHtml(item.location_title)}</p>` : ''}
+            ${item.description ? `<p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(item.description)}</p>` : ''}
+            <div class="pt-2 border-t border-slate-100 flex justify-end">
+                <a href="${escapeHtml(item.url)}" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800">
+                    Read full investigation &larr;
+                </a>
+            </div>
+        </div>
+    `;
 
                 L.marker([lat, lng])
                     .addTo(map)

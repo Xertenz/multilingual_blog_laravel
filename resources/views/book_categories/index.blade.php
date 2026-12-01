@@ -42,7 +42,18 @@
                 $name = $trans->name ?? $category->label;
                 $desc = $trans->description ?? $trans->meta_description ?? '';
                 $media = $category->getFirstMedia('featured_imgs');
-                $imageUrl = $media ? $media->getUrl('small') : asset('images/default-category.jpg');
+
+                $imageUrl = asset('images/default-category.jpg');
+                if ($media) {
+                    if ($media->hasGeneratedConversion('thumb')) {
+                        $imageUrl = $media->getUrl('thumb');
+                    } elseif ($media->hasGeneratedConversion('medium')) {
+                        $imageUrl = $media->getUrl('medium');
+                    } else {
+                        $imageUrl = $media->getUrl();
+                    }
+                }
+
                 $booksCount = $category->published_books_count ?? $category->books_count ?? 0;
             @endphp
 

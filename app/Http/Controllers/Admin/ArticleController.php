@@ -29,9 +29,12 @@ class ArticleController extends Controller
             'tags.translations',
             'tags.currentTranslation'
         ])
-            ->withCount(['media as content_imgs_count' => function ($q) {
-                $q->where('collection_name', 'content_imgs');
-            }])
+            ->withCount([
+                'media as content_imgs_count' => function ($q) {
+                    $q->where('collection_name', 'content_imgs');
+                },
+                'locations',
+            ])
             ->latest()
             ->paginate(10);
         $supportedLocales = \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getSupportedLocales();

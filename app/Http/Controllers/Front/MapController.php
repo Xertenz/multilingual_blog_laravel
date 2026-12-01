@@ -2,47 +2,65 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
-use Illuminate\Http\Request;
+use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class MapController extends Controller
 {
     public function index()
     {
-        $currentLocale = app()->getLocale();
+        $currentLocale = LaravelLocalization::getCurrentLocale() ?: app()->getLocale();
 
-        // جلب المقالات المنشورة فقط والتي تحتوي على مواقع جغرافية، مع جلب الترجمة المناسبة للغة الحالية
+        $translationFilter = function ($q) use ($currentLocale) {
+            $q->where('locale', $currentLocale)
+                ->where('status', ContentStatus::PUBLISHED->value);
+        };
+
         $articles = Article::with([
-            'translations' => function ($q) use ($currentLocale) {
-                $q->where('locale', $currentLocale);
-            },
+            'media',
+            'translations' => $translationFilter,
             'locations.translations' => function ($q) use ($currentLocale) {
                 $q->where('locale', $currentLocale);
-            }
+            },
         ])
+            ->where('status', ContentStatus::PUBLISHED->value)
             ->whereHas('locations')
-            ->where('status', 'published') // افترضنا وجود حالة النشر published
+            ->whereHas('translations', $translationFilter)
             ->get();
 
-        // إعادة تشكيل البيانات لسهولة استهلاكها في JavaScript
         $mapData = [];
 
         foreach ($articles as $article) {
             $articleTranslation = $article->translations->first();
-            $articleTitle = $articleTranslation->title ?? $article->label;
+            if (!$articleTranslation) {
+                continue;
+            }
+
+            $featuredMedia = $article->getFirstMedia('featured_imgs');
+            $thumbUrl = null;
+            if ($featuredMedia) {
+                $thumbUrl = $featuredMedia->hasGeneratedConversion('thumb')
+                    ? $featuredMedia->getUrl('thumb')
+                    : $featuredMedia->getUrl();
+            }
 
             foreach ($article->locations as $location) {
                 $locationTranslation = $location->translations->first();
 
                 $mapData[] = [
                     'id' => $article->id,
-                    'article_title' => $articleTitle,
-                    'location_title' => $locationTranslation->title ?? $articleTitle,
+                    'article_title' => $articleTranslation->title,
+                    'location_title' => $locationTranslation->title ?? $articleTranslation->title,
                     'description' => $locationTranslation->description ?? '',
+                    'thumb_url' => $thumbUrl,
                     'latitude' => (float) $location->latitude,
                     'longitude' => (float) $location->longitude,
-                    'url' => route('articles.show', $article->id), // افترضنا اسم مسار عرض المقال
+                    'url' => route('articles.show', [
+                        'id' => $articleTranslation->id,
+                        'slug' => $articleTranslation->slug,
+                    ]),
                 ];
             }
         }
