@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\Enum;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class ArticleController extends Controller
@@ -70,7 +71,8 @@ class ArticleController extends Controller
 
             'featured_img' => "required|image|mimes:jpeg,png,jpg,gif,svg,webp|max:5120",
             'label' => 'required|string|unique:articles,label',
-            'status' => 'required|in:draft,pending,published',
+            //'status' => 'required|in:draft,pending,published',
+            'status' => ['required', new Enum(ContentStatus::class)],
         ]);
 
         $article = Article::create([
@@ -166,7 +168,7 @@ class ArticleController extends Controller
                 'string',
                 Rule::unique('articles', 'label')->ignore($article_id),
             ],
-            'status' => 'required|in:draft,pending,published',
+            'status' => ['required', new Enum(ContentStatus::class)],
             'tags' => 'nullable|array',
             'tags.*' => 'integer|exists:tags,id',
         ]);
