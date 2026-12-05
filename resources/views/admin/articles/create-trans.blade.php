@@ -243,6 +243,8 @@
                         @enderror
                     </div>
 
+                    <x-article-location-shortcode-picker :article="$article" />
+
                     <div>
                         <label for="description" class="input-label">
                             Content <span class="required">*</span>

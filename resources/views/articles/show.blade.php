@@ -19,6 +19,8 @@
 
     <link rel="canonical" href="{{ url()->current() }}">
 
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
     @if($article_trans->article->translations ?? false)
         @foreach($article_trans->article->translations as $translation)
             <link rel="alternate"
@@ -100,7 +102,11 @@
 
         <!-- محتوى المقال الرئيسي -->
         <article class="article-body first-letter:uppercase article-description text-gray-200 leading-relaxed mb-8">
-            {!! $article_trans->description !!}
+            @if($article_trans->article)
+                {!! \App\Support\ArticleContentRenderer::render($article_trans->description, $article_trans->article, $currentLocale ?? app()->getLocale()) !!}
+            @else
+                {!! $article_trans->description !!}
+            @endif
         </article>
 
         <!-- Timeline of Events -->
@@ -391,6 +397,7 @@
 @endsection
 
 @push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
     window.addEventListener('scroll', function() {
         const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
@@ -535,6 +542,47 @@
                 }
             }, 400);
         }
+
+
+
+
+
+        if (typeof L === 'undefined') {
+            console.warn('Leaflet is not loaded on this page.');
+            return;
+        }
+
+        document.querySelectorAll('[data-inline-location-map]').forEach(function (el) {
+            if (el.dataset.initialized === '1') return;
+            el.dataset.initialized = '1';
+
+            var mapId = el.dataset.mapId;
+            var lat = parseFloat(el.dataset.lat);
+            var lng = parseFloat(el.dataset.lng);
+            var title = el.dataset.title || '';
+
+            if (!mapId || isNaN(lat) || isNaN(lng)) return;
+
+            var inlineMap = L.map(mapId, {
+                scrollWheelZoom: true,
+                dragging: true,
+                touchZoom: true,
+                doubleClickZoom: true,
+                boxZoom: true,
+                zoomControl: true
+            }).setView([lat, lng], 13);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '© OpenStreetMap'
+            }).addTo(inlineMap);
+
+            var marker = L.marker([lat, lng]).addTo(inlineMap);
+            if (title) {
+                marker.bindPopup('<strong>' + title + '</strong>');
+            }
+        });
+
     });
 </script>
 @endpush

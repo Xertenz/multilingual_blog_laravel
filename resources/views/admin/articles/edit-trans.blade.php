@@ -311,6 +311,8 @@
                             <div class="error-message">{{$message}}</div>
                         @enderror
                     </div>
+
+                    <x-article-location-shortcode-picker :article="$article_trans->article" />
                     
                     <div>
                         <label for="description" class="input-label">
