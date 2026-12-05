@@ -192,11 +192,10 @@ new class extends Component {
                         </button>
 
                         <!-- Logo -->
-                        <a href="/" class="flex items-center group flex-shrink-0">
-                            <span class="text-xs min-[375px]:text-sm sm:text-base md:text-lg font-black tracking-wider transition duration-300 whitespace-nowrap">
-                                <span class="text-red-600 drop-shadow-[0_0_10px_rgba(220,38,38,0.3)] group-hover:text-red-500">CRIME</span>
-                                <span class="text-gray-300 font-light group-hover:text-white transition duration-300 text-[10px] min-[375px]:text-xs sm:text-sm md:text-base ml-1 hidden min-[420px]:inline">CHRONICLES</span>
-                            </span>
+                        <a href="{{ url('/') }}" class="flex items-center group flex-shrink-0">
+                            <img src="{{ asset('images/default-logo.png') }}"
+                                alt="{{ __('Shadow Files') }}"
+                                class="h-9 w-auto rounded-lg object-contain border border-slate-800 group-hover:border-red-600/60 transition">
                         </a>
 
                         <!-- القائمة الرئيسية للشاشات الكبيرة فقط (lg فما فوق) -->
@@ -219,7 +218,7 @@ new class extends Component {
                                      x-transition:leave-start="opacity-100 scale-100"
                                      x-transition:leave-end="opacity-0 scale-95"
                                      class="absolute left-0 rtl:right-0 rtl:left-auto top-full pt-2 w-72 bg-[#0f1526] border border-slate-800 rounded-xl shadow-2xl shadow-black/90 z-50" x-cloak>
-                                    <div class="p-2.5 space-y-3 max-h-96 overflow-y-auto">
+                                    <div class="categories-scroll-container p-2.5 space-y-3 max-h-96 overflow-y-auto">
                                         @forelse($navSections as $sectionKey => $section)
                                             <div class="{{ !$loop->first ? 'pt-2 border-t border-slate-800/70' : '' }}">
                                                 <div class="flex items-center justify-between px-2.5 py-1 mb-1">
@@ -566,6 +565,26 @@ new class extends Component {
 </div>
 
 <style>
+    .categories-scroll-container {
+        scrollbar-width: thin;
+        scrollbar-color: #1e293b #0f1526;
+    }
+    .categories-scroll-container::-webkit-scrollbar {
+        width: 5px;
+    }
+    .categories-scroll-container::-webkit-scrollbar-track {
+        background: #0f1526;
+        border-radius: 9999px;
+        margin: 4px 0;
+    }
+    .categories-scroll-container::-webkit-scrollbar-thumb {
+        background: #1e293b;
+        border-radius: 9999px;
+    }
+    .categories-scroll-container::-webkit-scrollbar-thumb:hover {
+        background: #dc2626;
+    }
+
     .crime-scene-tape {
         background-image: linear-gradient(
             -45deg,

@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Category;
 use App\Models\CommunityCase;
 use App\Models\CommunityCaseCategory;
 use App\Models\User;
@@ -20,7 +21,8 @@ class CommunityCaseSeeder extends Seeder
         ]);
 
         // جلب أول فئة متاحة لربط القضية بها
-        $category = CommunityCaseCategory::first();
+        //$category = CommunityCaseCategory::first();
+        $category = Category::where('section', 'community_case')->first();
 
         if ($category) {
             CommunityCase::create([

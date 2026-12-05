@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('label')->unique();
             $table->integer('release_year')->nullable(); // سنة الإصدار
             $table->decimal('imdb_rating', 3, 1)->nullable(); // تقييم IMDb
-            $table->string('status')->default('draft')->index(); // draft, pending, published
+            $table->string('status', 20)->default('draft')->index(); // draft, pending, published
             $table->unsignedBigInteger('views')->default(0);
 
             $table->timestamps();
@@ -36,7 +36,7 @@ return new class extends Migration
             $table->text('review_analysis')->nullable(); // التحليل الجنائي بهذه اللغة
             $table->string('meta_title');
             $table->text('meta_description');
-            $table->string('status')->default('draft'); // draft, pending, published
+            $table->string('status', 20)->default('draft')->index(); // draft, pending, published
             $table->unsignedBigInteger('views')->default(0);
             $table->timestamp('notification_sent_at')->nullable();
             $table->timestamps();

@@ -20,7 +20,7 @@ return new class extends Migration
             $table->string("slug"); //->unique();
             $table->unique(['locale', 'slug']);
             $table->unsignedInteger('views')->default(0);
-            $table->enum('status', ['draft', 'pending', 'published'])->index();
+            $table->string('status', 20)->default('draft')->index();
             $table->string('title');
             $table->longText('description');
             $table->string('meta_title');

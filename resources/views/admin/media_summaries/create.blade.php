@@ -74,15 +74,34 @@
                     </div>
                 </div>
 
+                <!-- Tags Checkboxes -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tags</label>
-                    <select name="tags[]" multiple class="w-full rounded-lg border border-slate-300 text-sm p-2 h-24">
-                        @foreach($tags as $tag)
-                            @php $tagName = $tag->translations->firstWhere('locale', app()->getLocale())?->name ?? $tag->translations->first()?->name ?? $tag->label; @endphp
-                            <option value="{{ $tag->id }}" {{ is_array(old('tags')) && in_array($tag->id, old('tags')) ? 'selected' : '' }}>{{ $tagName }}</option>
-                        @endforeach
-                    </select>
-                    <p class="text-[11px] text-slate-400 mt-1">Hold Ctrl / Cmd to select multiple tags.</p>
+                    <div class="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-lg border border-slate-200 max-h-44 overflow-y-auto">
+                        @forelse($tags as $tag)
+                            @php
+                                $tagName = $tag->translations->firstWhere('locale', app()->getLocale())?->name
+                                    ?? $tag->translations->first()?->name
+                                    ?? $tag->label;
+                            @endphp
+                            <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer bg-white px-2.5 py-1.5 rounded-md border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition select-none">
+                                <input type="checkbox"
+                                    name="tags[]"
+                                    value="{{ $tag->id }}"
+                                    {{ is_array(old('tags')) && in_array($tag->id, old('tags')) ? 'checked' : '' }}
+                                    class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                <span>{{ $tagName }}</span>
+                            </label>
+                        @empty
+                            <span class="text-xs text-slate-400">No tags available.</span>
+                        @endforelse
+                    </div>
+                    @error('tags')
+                        <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span>
+                    @enderror
+                    @error('tags.*')
+                        <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span>
+                    @enderror
                 </div>
 
                 <div class="bg-white rounded-xl p-4 border border-slate-200">

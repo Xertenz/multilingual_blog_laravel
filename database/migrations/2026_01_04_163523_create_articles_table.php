@@ -20,7 +20,7 @@ return new class extends Migration
             $table->foreignId('user_id')->nullable()->constrained('users')->cascadeOnUpdate()->nullOnDelete();
             $table->string('label')->unique();
             $table->unsignedInteger('views')->default(0);
-            $table->enum('status', ['draft', 'pending', 'published'])->index();
+            $table->string('status', 20)->default('draft')->index();
             $table->timestamps();
         });
     }

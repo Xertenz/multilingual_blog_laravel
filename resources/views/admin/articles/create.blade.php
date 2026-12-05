@@ -105,26 +105,35 @@
 
                 <!-- Article Tags (Unified) -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
-                    <label for="tags" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">
                         Article Tags <span class="text-slate-400 font-normal">(Optional)</span>
                     </label>
-                    <select name="tags[]" id="tags" multiple
-                            class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm p-2 outline-none transition h-24 @error('tags') border-red-500 bg-red-50/50 @enderror">
-                        @foreach ($tags as $tag)
+                    <div class="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-lg border border-slate-200 max-h-44 overflow-y-auto">
+                        @forelse ($tags as $tag)
                             @php
                                 $tagTitle = $tag->currentTranslation?->name
                                     ?? $tag->translations->first()?->name
                                     ?? $tag->label;
                             @endphp
-                            <option value="{{ $tag->id }}" {{ is_array(old('tags')) && in_array($tag->id, old('tags')) ? 'selected' : '' }}>
-                                {{ $tagTitle }} ({{ $tag->label }})
-                            </option>
-                        @endforeach
-                    </select>
+                            <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer bg-white px-2.5 py-1.5 rounded-md border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition select-none">
+                                <input type="checkbox"
+                                    name="tags[]"
+                                    value="{{ $tag->id }}"
+                                    {{ in_array($tag->id, old('tags', [])) ? 'checked' : '' }}
+                                    class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500">
+                                <span>{{ $tagTitle }}</span>
+                                <span class="text-[10px] text-slate-400">({{ $tag->label }})</span>
+                            </label>
+                        @empty
+                            <span class="text-xs text-slate-400">No tags available.</span>
+                        @endforelse
+                    </div>
                     @error('tags')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-[11px] text-slate-400 mt-1">Hold Ctrl / Cmd to select multiple tags.</p>
+                    @error('tags.*')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
 
                 <!-- Form Actions -->

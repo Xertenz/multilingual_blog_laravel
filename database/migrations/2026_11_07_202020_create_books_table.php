@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('label')->unique();
             $table->integer('published_year')->nullable(); // سنة النشر
             $table->integer('pages_count')->nullable(); // عدد الصفحات
-            $table->enum('status', ['draft', 'pending', 'published'])->index();
+            $table->string('status', 20)->default('draft')->index();
             $table->unsignedBigInteger('views')->default(0);
             $table->timestamps();
         });
@@ -35,7 +35,7 @@ return new class extends Migration
             $table->string('book_author'); // اسم المؤلف حسب اللغة
             $table->string('slug'); // الرابط الصديق
             $table->text('summary')->nullable(); // ملخص الكتاب
-            $table->enum('status', ['draft', 'pending', 'published'])->index();
+            $table->string('status', 20)->default('draft')->index();
             $table->unsignedBigInteger('views')->default(0);
 
             // البيانات المالية والتسويقية حسب اللغة

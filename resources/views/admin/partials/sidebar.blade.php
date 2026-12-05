@@ -49,7 +49,7 @@
                 <a href="{{ route('dashboard') }}"
                    class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
                           {{ request()->routeIs('dashboard')
-                             ? 'bg-gradient-to-r from-blue-600/25 to-indigo-600/25 text-white border border-blue-500/30 shadow-sm'
+                             ? 'bg-gradient-to-r from-blue-600/25 to-indigo-600/25 text-white shadow-sm'
                              : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
                     <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center mr-3">
                         <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
