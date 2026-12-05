@@ -1,7 +1,7 @@
 <div class="container mx-auto px-4 py-8 max-w-6xl text-white">
 
     {{-- شريط تبويبات الحساب الشخصي --}}
-    @include('profile.partials.profile-menu')
+    {{-- @include('profile.partials.profile-menu') --}}
 
     <!-- رأس الصفحة -->
     <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-4 mb-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -276,7 +276,7 @@
                             {{ __('Cancel') }}
                         </button>
                         <button type="submit"
-                                class="px-6 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition shadow-lg shadow-blue-600/20">
+                                class="px-6 py-2 bg-red-600 text-white rounded-xl text-sm font-semibold hover:bg-red-700 transition shadow-lg shadow-red-600/20">
                             {{ __('Update Case') }}
                         </button>
                     </div>

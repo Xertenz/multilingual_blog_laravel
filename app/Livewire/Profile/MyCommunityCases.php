@@ -255,6 +255,6 @@ class MyCommunityCases extends Component
             'cases'      => $cases,
             'counts'     => $counts,
             'categories' => $categories,
-        ]);
+        ])->layout('layouts.app');
     }
 }

@@ -2,7 +2,7 @@
     <div class="py-8 bg-[#0a0f1f] min-h-screen text-slate-200">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
-            @include('profile.partials.profile-menu')
+            {{-- @include('profile.partials.profile-menu') --}}
 
             <div class="bg-slate-900/90 backdrop-blur-md shadow-xl rounded-2xl border border-slate-800 overflow-hidden">
                 <div class="p-6 sm:p-8 border-b border-slate-800">

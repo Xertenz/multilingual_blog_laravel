@@ -64,5 +64,9 @@
     [data-inline-location-map] img {
         border: 0;
     }
+    [data-inline-location-map] a {
+    color: none !important;
+    text-decoration: none !important;
+}
 </style>
 @endpush
