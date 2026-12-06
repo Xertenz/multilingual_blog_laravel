@@ -34,6 +34,7 @@ class ArticleController extends Controller
             'article.tags',
             'article.media',
             'article.timelines.translations',
+            'article.locations.translations',
         ])->find($article_trans_id);
 
         if (
@@ -53,10 +54,23 @@ class ArticleController extends Controller
             LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
         );
 
+        $contentImgIds = [];
         $imgs = $doc->getElementsByTagName('img');
         foreach ($imgs as $img) {
+            $id = (int) $img->getAttribute('data-image-id');
+            if ($id > 0) {
+                $contentImgIds[] = $id;
+            }
+        }
+
+        $mediaMap = !empty($contentImgIds)
+            ? Media::whereIn('id', array_unique($contentImgIds))->get()->keyBy('id')
+            : collect();
+
+        foreach ($imgs as $img) {
             $content_img_id = $img->getAttribute('data-image-id');
-            $media = Media::find($content_img_id);
+            //$media = Media::find($content_img_id);
+            $media = $mediaMap->get($content_img_id);
             if ($media) {
                 $img->setAttribute('srcset', $media->getSrcset());
                 $img->setAttribute('sizes', '(max-width: 768px) 100vw, 1200px');
@@ -106,7 +120,8 @@ class ArticleController extends Controller
             ->take(4)
             ->get();
 
-        $previousArticle = ArticleTranslation::where('locale', $currentLocale)
+        $previousArticle = ArticleTranslation::with('article')
+            ->where('locale', $currentLocale)
             ->where('status', ContentStatus::PUBLISHED->value)
             ->where('id', '<', $trans->id)
             ->whereHas('article', function ($query) {
@@ -115,7 +130,8 @@ class ArticleController extends Controller
             ->orderBy('id', 'desc')
             ->first();
 
-        $nextArticle = ArticleTranslation::where('locale', $currentLocale)
+        $nextArticle = ArticleTranslation::with('article')
+            ->where('locale', $currentLocale)
             ->where('status', ContentStatus::PUBLISHED->value)
             ->where('id', '>', $trans->id)
             ->whereHas('article', function ($query) {

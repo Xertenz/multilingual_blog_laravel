@@ -14,7 +14,7 @@ return [
     */
 
     //'name' => env('APP_NAME', 'Laravel'),
-    'name' => env('APP_NAME', 'Crime Chronicles'),
+    'name' => env('APP_NAME', 'Shadow Files'),
 
     /*
     |--------------------------------------------------------------------------

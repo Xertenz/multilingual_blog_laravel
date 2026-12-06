@@ -46,6 +46,26 @@ class AllCategoryController extends Controller
             ? [$selectedSection]
             : array_keys($sectionsMeta);
 
+        $sectionRelationMap = [
+            'article'       => 'articles as published_articles_count',
+            'book'          => 'books as published_books_count',
+            'game'          => 'games as published_games_count',
+            'media_summary' => 'mediaSummaries as published_media_summaries_count',
+        ];
+
+        $countRelations = [];
+        foreach ($targetSections as $sectionKey) {
+            if (isset($sectionRelationMap[$sectionKey])) {
+                $countRelations[$sectionRelationMap[$sectionKey]] = function ($query) use ($currentLocale) {
+                    $query->where('status', ContentStatus::PUBLISHED->value)
+                        ->whereHas('translations', function ($q) use ($currentLocale) {
+                            $q->where('locale', $currentLocale)
+                                ->where('status', ContentStatus::PUBLISHED->value);
+                        });
+                };
+            }
+        }
+
         $categoriesBySection = Category::whereIn('section', $targetSections)
             ->where('is_active', true)
             ->whereHas('translations', function ($query) use ($currentLocale) {
@@ -57,36 +77,7 @@ class AllCategoryController extends Controller
                     $query->where('locale', $currentLocale);
                 },
             ])
-            ->withCount([
-                'articles as published_articles_count' => function ($query) use ($currentLocale) {
-                    $query->where('status', ContentStatus::PUBLISHED->value)
-                        ->whereHas('translations', function ($q) use ($currentLocale) {
-                            $q->where('locale', $currentLocale)
-                                ->where('status', ContentStatus::PUBLISHED->value);
-                        });
-                },
-                'books as published_books_count' => function ($query) use ($currentLocale) {
-                    $query->where('status', ContentStatus::PUBLISHED->value)
-                        ->whereHas('translations', function ($q) use ($currentLocale) {
-                            $q->where('locale', $currentLocale)
-                                ->where('status', ContentStatus::PUBLISHED->value);
-                        });
-                },
-                'games as published_games_count' => function ($query) use ($currentLocale) {
-                    $query->where('status', ContentStatus::PUBLISHED->value)
-                        ->whereHas('translations', function ($q) use ($currentLocale) {
-                            $q->where('locale', $currentLocale)
-                                ->where('status', ContentStatus::PUBLISHED->value);
-                        });
-                },
-                'mediaSummaries as published_media_summaries_count' => function ($query) use ($currentLocale) {
-                    $query->where('status', ContentStatus::PUBLISHED->value)
-                        ->whereHas('translations', function ($q) use ($currentLocale) {
-                            $q->where('locale', $currentLocale)
-                                ->where('status', ContentStatus::PUBLISHED->value);
-                        });
-                },
-            ])
+            ->withCount($countRelations)
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get()

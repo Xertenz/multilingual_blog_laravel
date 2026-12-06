@@ -8,7 +8,7 @@
 @section('content')
 <div class="container mx-auto px-4 py-8">
 
-<!-- رأس الصفحة — موحّد مع بقية الصفحات -->
+    <!-- رأس الصفحة — موحّد مع بقية الصفحات -->
     <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-4 mb-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div class="space-y-1.5">
             <div class="flex items-center gap-2">
@@ -41,13 +41,6 @@
         </div>
     </div>
 
-
-
-
-
-
-
-
     <!-- شبكة المقالات التابعة للفئة -->
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         @forelse($articles as $article)
@@ -61,6 +54,9 @@
                     $media = $article->getFirstMedia('featured_imgs') ?? $article->getFirstMedia('content_imgs');
                     $imageUrl = $media ? $media->getUrl('medium') : asset('images/default-article.jpg');
                     $excerpt = $trans->meta_description ?? $trans->description ?? '';
+                    $cardCaseStatus = $article->case_status instanceof \App\Enums\CaseStatus
+                        ? $article->case_status
+                        : \App\Enums\CaseStatus::tryFrom((string) ($article->case_status ?? ''));
                 @endphp
 
                 <a href="{{ route('articles.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}"
@@ -75,8 +71,18 @@
                                  class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 ease-in-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
 
+                            <!-- شارة حالة القضية أعلى اليسار -->
+                            @if($cardCaseStatus)
+                                <div class="absolute top-3 left-3 z-10">
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold border backdrop-blur-md {{ $cardCaseStatus->badgeClasses() }}">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                        <span>{{ $cardCaseStatus->label() }}</span>
+                                    </span>
+                                </div>
+                            @endif
+
                             <!-- شارة التاريخ أعلى اليمين -->
-                            <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                            <span class="absolute top-3 right-3 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
                                 {{ $trans->created_at->format('M j, Y') }}
                             </span>
                         </div>

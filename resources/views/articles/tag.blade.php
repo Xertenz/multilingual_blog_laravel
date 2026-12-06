@@ -56,6 +56,9 @@
                     $catTrans = $article->category?->translations->firstWhere('locale', app()->getLocale())
                         ?? $article->category?->translations->first();
                     $excerpt = $trans->meta_description ?? $trans->description ?? '';
+                    $cardCaseStatus = $article->case_status instanceof \App\Enums\CaseStatus
+                        ? $article->case_status
+                        : \App\Enums\CaseStatus::tryFrom((string) ($article->case_status ?? ''));
                 @endphp
 
                 <a href="{{ route('articles.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}"
@@ -70,15 +73,24 @@
                                  class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 ease-in-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
 
-                            <!-- شارة الفئة أعلى اليسار -->
-                            @if($catTrans)
-                                <span class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
-                                    {{ $catTrans->name }}
-                                </span>
-                            @endif
+                            <!-- شارات الفئة وحالة القضية أعلى اليسار -->
+                            <div class="absolute top-3 left-3 z-10 flex flex-wrap items-center gap-1.5 max-w-[65%]">
+                                @if($catTrans)
+                                    <span class="bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2 py-0.5 rounded-md truncate">
+                                        {{ $catTrans->name }}
+                                    </span>
+                                @endif
+
+                                @if($cardCaseStatus)
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border backdrop-blur-md {{ $cardCaseStatus->badgeClasses() }}">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                        <span>{{ $cardCaseStatus->label() }}</span>
+                                    </span>
+                                @endif
+                            </div>
 
                             <!-- شارة التاريخ أعلى اليمين -->
-                            <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                            <span class="absolute top-3 right-3 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
                                 {{ $trans->created_at->format('M j, Y') }}
                             </span>
                         </div>

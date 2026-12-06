@@ -11,7 +11,7 @@
     <meta property="og:type" content="article">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:locale" content="{{ $article_trans->locale ?? 'en' }}">
-    <meta property="og:site_name" content="Crime Chronicles">
+    <meta property="og:site_name" content="{{ config('app.name', 'Shadow Files') }}">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $article_trans->meta_title ?? $article_trans->title }}">
@@ -51,8 +51,22 @@
 
     <div class="container mx-auto px-4 py-8 max-w-3xl">
 
+        @php
+            $caseStatus = $article_trans->article?->case_status instanceof \App\Enums\CaseStatus
+                ? $article_trans->article->case_status
+                : \App\Enums\CaseStatus::tryFrom((string) ($article_trans->article?->case_status ?? ''));
+        @endphp
         <!-- رأس المقالة -->
         <header class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-5 mb-6 shadow-md">
+            @if($caseStatus)
+                <div class="mb-3 flex items-center justify-between gap-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border tracking-wide {{ $caseStatus->badgeClasses() }}">
+                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                        <span>{{ $caseStatus->label() }}</span>
+                    </span>
+                </div>
+            @endif
+
             <h1 class="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight capitalize">
                 {{ $article_trans->title }}
             </h1>
