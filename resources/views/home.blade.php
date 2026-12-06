@@ -9,6 +9,13 @@
 @section('content')
 @php
     $currentLocale = app()->getLocale();
+    $resolveCaseStatus = function ($model) {
+        $raw = $model?->case_status;
+        if ($raw instanceof \App\Enums\CaseStatus) {
+            return $raw;
+        }
+        return \App\Enums\CaseStatus::tryFrom((string) ($raw ?? ''));
+    };
 @endphp
 
 <div class="container mx-auto px-4 py-8 space-y-12">
@@ -20,6 +27,7 @@
                 ?? $featuredArticle->translations->first();
             $featuredCatTrans = $featuredArticle->category?->translations->firstWhere('locale', $currentLocale)
                 ?? $featuredArticle->category?->translations->first();
+            $featuredCaseStatus = $resolveCaseStatus($featuredArticle);
         @endphp
 
         @if($featuredTrans)
@@ -41,7 +49,7 @@
                     </div>
 
                     <div class="lg:col-span-5 flex flex-col justify-center space-y-4">
-                        <div class="flex flex-wrap items-center gap-2.5">
+                        <div class="flex flex-wrap items-center gap-2">
                             @if($featuredArticle->category && $featuredCatTrans)
                                 <a href="{{ route('article-categories.show', ['id' => $featuredCatTrans->id, 'slug' => $featuredCatTrans->slug]) }}"
                                    class="px-3 py-1 text-xs font-semibold text-red-400 bg-red-600/10 border border-red-600/30 rounded-lg hover:bg-red-600/20 transition-colors">
@@ -51,6 +59,14 @@
                                 <span class="px-3 py-1 text-xs font-semibold text-red-400 bg-red-600/10 border border-red-600/30 rounded-lg">
                                     🔥 {{ __('home.featured') }}
                                 </span>
+                            @endif
+
+                            @if($featuredCaseStatus)
+                                <a href="{{ route('cases.status', ['status' => $featuredCaseStatus->value]) }}"
+                                   class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold border transition hover:brightness-110 {{ $featuredCaseStatus->badgeClasses() }}">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                    <span>{{ $featuredCaseStatus->label() }}</span>
+                                </a>
                             @endif
 
                             <span class="text-xs text-gray-400 font-mono">
@@ -112,6 +128,7 @@
                         $catTrans = $article->category?->translations->firstWhere('locale', $currentLocale)
                             ?? $article->category?->translations->first();
                         $excerpt = $trans?->meta_description ?? $trans?->description ?? '';
+                        $cardCaseStatus = $resolveCaseStatus($article);
                     @endphp
 
                     @if($trans)
@@ -135,14 +152,24 @@
 
                                     @if($article->category && $catTrans)
                                         <a href="{{ route('article-categories.show', ['id' => $catTrans->id, 'slug' => $catTrans->slug]) }}"
-                                           class="absolute top-3 left-3 rtl:left-auto rtl:right-3 px-2.5 py-1 text-[10px] font-mono text-gray-200 bg-slate-950/85 hover:bg-red-600 hover:text-white backdrop-blur-md rounded-lg border border-slate-800 transition-colors z-10">
+                                           class="absolute top-3 left-3 rtl:left-auto rtl:right-3 px-2.5 py-1 text-[10px] font-mono text-gray-200 bg-slate-950/85 hover:bg-red-600 hover:text-white backdrop-blur-md rounded-lg border border-slate-800 transition-colors z-10 max-w-[55%] truncate">
                                             {{ $catTrans->name ?? $article->category->label }}
                                         </a>
                                     @endif
 
-                                    <span class="absolute top-3 right-3 rtl:right-auto rtl:left-3 px-2.5 py-1 text-[10px] font-mono text-gray-300 bg-slate-950/85 backdrop-blur-md rounded-lg border border-slate-800">
-                                        {{ $trans->created_at->format('M j, Y') }}
-                                    </span>
+                                    <div class="absolute top-3 right-3 rtl:right-auto rtl:left-3 z-10 flex items-center gap-1.5">
+                                        @if($cardCaseStatus)
+                                            <a href="{{ route('cases.status', ['status' => $cardCaseStatus->value]) }}"
+                                               class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold border backdrop-blur-md transition hover:brightness-110 {{ $cardCaseStatus->badgeClasses() }}">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                                <span>{{ $cardCaseStatus->label() }}</span>
+                                            </a>
+                                        @endif
+
+                                        <span class="px-2.5 py-1 text-[10px] font-mono text-gray-300 bg-slate-950/85 backdrop-blur-md rounded-lg border border-slate-800">
+                                            {{ $trans->created_at->format('M j, Y') }}
+                                        </span>
+                                    </div>
                                 </div>
 
                                 <div class="p-4">

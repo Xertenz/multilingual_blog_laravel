@@ -42,6 +42,43 @@
     .article-body h6 {
         text-transform: capitalize;
     }
+
+
+    /* طابع داكن للخرائط المضمنة داخل المقال */
+    [data-inline-location-map] {
+        background-color: #090d16;
+        border: 1px solid #1e293b;
+        border-radius: 0.75rem;
+        overflow: hidden;
+    }
+
+    [data-inline-location-map] .leaflet-control-attribution {
+        background: rgba(15, 21, 38, 0.85) !important;
+        color: #94a3b8 !important;
+        font-size: 10px;
+    }
+
+    [data-inline-location-map] .leaflet-control-attribution a {
+        color: #f87171 !important;
+    }
+
+    [data-inline-location-map] .leaflet-control-zoom a {
+        background-color: #0f1526 !important;
+        color: #e2e8f0 !important;
+        border-color: #1e293b !important;
+    }
+
+    [data-inline-location-map] .leaflet-control-zoom a:hover {
+        background-color: #1e293b !important;
+        color: #ffffff !important;
+    }
+
+    [data-inline-location-map] .leaflet-popup-content-wrapper,
+    [data-inline-location-map] .leaflet-popup-tip {
+        background-color: #0f1526 !important;
+        color: #f1f5f9 !important;
+        border: 1px solid #1e293b;
+    }
 </style>
 @endpush
 
@@ -275,24 +312,27 @@
 
             <!-- الكلمات الدلالية -->
             @if($article_trans->article->tags->isNotEmpty())
+                @php
+                    $tagsLocale = $currentLocale ?? app()->getLocale();
+                @endphp
                 <div class="flex items-center flex-wrap gap-2 pt-2">
-                    <span class="text-slate-500 text-xs font-semibold mr-2 rtl:ml-2">Tags:</span>
+                    <span class="text-slate-500 text-xs font-semibold mr-2 rtl:ml-2">{{ __('Tags') }}:</span>
 
                     @foreach($article_trans->article->tags as $tag)
                         @php
-                            $current_locale = app()->getLocale();
-                            $tag_translation = $tag->translations->where('locale', $current_locale)->first();
+                            $tag_translation = $tag->translations->firstWhere('locale', $tagsLocale);
                             $tagName = $tag_translation ? $tag_translation->name : $tag->label;
                         @endphp
 
                         @if ($tag_translation)
-                        <a href="{{ route('article-tags.show', ['id' => $tag_translation->id, 'slug' => $tag_translation->slug]) }}" class="flex items-center gap-1 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white px-2.5 py-1 rounded-md text-xs font-medium transition duration-200 border border-slate-800">
-                            <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581a1.125 1.125 0 001.591 0l7.182-7.182a1.125 1.125 0 000-1.59l-9.581-9.581A2.25 2.25 0 009.568 3z"></path>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"></path>
-                            </svg>
-                            <span>{{ $tagName }}</span>
-                        </a>
+                            <a href="{{ route('article-tags.show', ['id' => $tag_translation->id, 'slug' => $tag_translation->slug]) }}"
+                            class="flex items-center gap-1 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white px-2.5 py-1 rounded-md text-xs font-medium transition duration-200 border border-slate-800">
+                                <svg class="w-3 h-3 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581a1.125 1.125 0 001.591 0l7.182-7.182a1.125 1.125 0 000-1.59l-9.581-9.581A2.25 2.25 0 009.568 3z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"></path>
+                                </svg>
+                                <span>{{ $tagName }}</span>
+                            </a>
                         @endif
                     @endforeach
                 </div>
@@ -565,9 +605,6 @@
         }
 
 
-
-
-
         if (typeof L === 'undefined') {
             console.warn('Leaflet is not loaded on this page.');
             return;
@@ -581,6 +618,10 @@
             var lat = parseFloat(el.dataset.lat);
             var lng = parseFloat(el.dataset.lng);
             var title = el.dataset.title || '';
+            var zoom = parseInt(el.dataset.zoom, 10);
+            if (isNaN(zoom)) {
+                zoom = 5; // مستوى أوسع لإظهار المنطقة المحيطة بوضوح
+            }
 
             if (!mapId || isNaN(lat) || isNaN(lng)) return;
 
@@ -591,7 +632,7 @@
                 doubleClickZoom: true,
                 boxZoom: true,
                 zoomControl: true
-            }).setView([lat, lng], 13);
+            }).setView([lat, lng], zoom);
 
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
@@ -602,6 +643,10 @@
             if (title) {
                 marker.bindPopup('<strong>' + title + '</strong>');
             }
+
+            setTimeout(function () {
+                inlineMap.invalidateSize();
+            }, 150);
         });
 
     });

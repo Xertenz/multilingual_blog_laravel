@@ -19,7 +19,7 @@ class HomeController extends Controller
         $published = ContentStatus::PUBLISHED->value;
 
         $data = Cache::remember("home_page_{$locale}", 600, function () use ($locale, $published) {
-            $baseArticleQuery = Article::query()
+            $recentArticles = Article::query()
                 ->where('status', $published)
                 ->whereHas('translations', function ($q) use ($locale, $published) {
                     $q->where('locale', $locale)->where('status', $published);
@@ -36,17 +36,13 @@ class HomeController extends Controller
                     },
                     'author',
                     'media',
-                ]);
-
-            $featuredArticle = (clone $baseArticleQuery)
+                ])
                 ->latest()
-                ->first();
-
-            $articles = (clone $baseArticleQuery)
-                ->when($featuredArticle, fn($q) => $q->where('id', '!=', $featuredArticle->id))
-                ->latest()
-                ->take(8)
+                ->take(9)
                 ->get();
+
+            $featuredArticle = $recentArticles->first();
+            $articles = $recentArticles->slice(1)->values();
 
             $categories = Category::query()
                 ->where('section', 'article')
