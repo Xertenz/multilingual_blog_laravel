@@ -111,6 +111,8 @@ Route::group([
         ->name('articles.show');
     Route::post('/articles/content_img_info', [ArticleController::class, 'get_content_img_info'])
         ->name('visitor.articles.content_img.info');
+    Route::get('/cases/{status}', [\App\Http\Controllers\Front\CaseStatusController::class, 'index'])
+        ->name('cases.status');
 
     // الكتب (Books)
     Route::get('/books', [FrontBookController::class, 'index'])->name('books.index');

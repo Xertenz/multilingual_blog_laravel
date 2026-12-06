@@ -59,11 +59,18 @@
         <!-- رأس المقالة -->
         <header class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-5 mb-6 shadow-md">
             @if($caseStatus)
-                <div class="mb-3 flex items-center justify-between gap-2">
-                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border tracking-wide {{ $caseStatus->badgeClasses() }}">
+                <div class="mb-3.5 flex items-center justify-between gap-3 flex-wrap">
+                    <a href="{{ route('cases.status', ['status' => $caseStatus->value]) }}"
+                    title="{{ __('Browse all :status cases', ['status' => $caseStatus->label()]) }}"
+                    class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border tracking-wide hover:brightness-110 transition {{ $caseStatus->badgeClasses() }}">
                         <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
                         <span>{{ $caseStatus->label() }}</span>
-                    </span>
+                    </a>
+
+                    <a href="{{ route('cases.status', ['status' => $caseStatus->value]) }}"
+                    class="text-[11px] font-medium text-slate-400 hover:text-red-400 transition">
+                        {{ __('View all :status cases', ['status' => $caseStatus->label()]) }} &rarr;
+                    </a>
                 </div>
             @endif
 

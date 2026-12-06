@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', '# ' . ($tag_trans->meta_title ?? $tag_trans->name ?? $tag_trans->tag?->label) . ' - ' . config('app.name'))
+@section('title', ($tag_trans->meta_title ?? $tag_trans->name ?? $tag_trans->tag?->label) . ' - ' . config('app.name'))
 
 @section('meta_tags')
     <meta name="description" content="{{ $tag_trans->meta_description ?? $tag_trans->description ?? '' }}">
@@ -21,7 +21,7 @@
                 <div class="flex items-center gap-2">
                     <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
                     <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
-                        # {{ $tag_trans->name ?? $tag_trans->tag?->label }}
+                        {{ $tag_trans->name ?? $tag_trans->tag?->label }}
                     </h1>
                 </div>
 
@@ -40,11 +40,6 @@
                 <span class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-lg border border-slate-800">
                     {{ $articles->total() }} {{ __('Articles') }}
                 </span>
-
-                <a href="{{ route('article-categories.index') }}"
-                   class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-gray-300 text-[11px] font-medium rounded-lg border border-slate-800 transition-colors">
-                    {{ __('All Categories') }}
-                </a>
             </div>
         </div>
 

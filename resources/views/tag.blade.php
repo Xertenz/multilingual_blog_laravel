@@ -18,7 +18,7 @@
     {{-- 2️⃣ رأس الصفحة: اسم التاك والوصف المترجمين --}}
     <div class="bg-[#1e293b]/60 border border-slate-800 rounded-2xl p-6 md:p-8 mb-8 text-center shadow-lg">
         <h1 class="text-3xl md:text-4xl font-extrabold text-white mb-3">
-            # {{ $tag_trans->name }}
+            {{ $tag_trans->name }}
         </h1>
         
         {{-- وصف التاك المترجم (إذا كان متوفراً) --}}
