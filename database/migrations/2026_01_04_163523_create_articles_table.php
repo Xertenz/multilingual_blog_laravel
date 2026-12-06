@@ -21,6 +21,7 @@ return new class extends Migration
             $table->string('label')->unique();
             $table->unsignedInteger('views')->default(0);
             $table->string('status', 20)->default('draft')->index();
+            $table->string('case_status', 20)->default('unsolved')->index();
             $table->timestamps();
         });
     }

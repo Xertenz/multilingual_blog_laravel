@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\CaseStatus;
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
@@ -73,6 +74,7 @@ class ArticleController extends Controller
             'label' => 'required|string|unique:articles,label',
             //'status' => 'required|in:draft,pending,published',
             'status' => ['required', new Enum(ContentStatus::class)],
+            'case_status' => ['required', new Enum(CaseStatus::class)],
         ]);
 
         $article = Article::create([
@@ -80,7 +82,8 @@ class ArticleController extends Controller
             'user_id' => Auth::id(),
             'label' => trim($request->label),
             'views' => 0,
-            'status' => $status
+            'status' => $status,
+            'case_status' => $request->input('case_status', CaseStatus::UNSOLVED->value),
         ]);
 
 
@@ -168,9 +171,10 @@ class ArticleController extends Controller
                 'string',
                 Rule::unique('articles', 'label')->ignore($article_id),
             ],
-            'status' => ['required', new Enum(ContentStatus::class)],
             'tags' => 'nullable|array',
             'tags.*' => 'integer|exists:tags,id',
+            'status' => ['required', new Enum(ContentStatus::class)],
+            'case_status' => ['required', new Enum(CaseStatus::class)],
         ]);
 
         try {
@@ -179,6 +183,7 @@ class ArticleController extends Controller
                 'category_id' => (int) $request->category_id,
                 'label'       => trim($request->label),
                 'status'      => $status,
+                'case_status' => $request->input('case_status', $article->case_status?->value ?? CaseStatus::UNSOLVED->value),
             ]);
 
             $article->refresh();

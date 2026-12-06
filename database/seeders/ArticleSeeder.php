@@ -20,6 +20,7 @@ class ArticleSeeder extends Seeder
             'label' => 'a',
             'views' => 0,
             'status' => 'published',
+            'case_status' => 'unsolved',
             'created_at' => Carbon::now(),
             'updated_at' => Carbon::now()
         ]);

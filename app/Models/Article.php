@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\CaseStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,6 +24,7 @@ class Article extends Model  implements HasMedia
     //
     protected $casts = [
         'status' => \App\Enums\ContentStatus::class,
+        'case_status' => CaseStatus::class,
     ];
     public function translations(): HasMany
     {

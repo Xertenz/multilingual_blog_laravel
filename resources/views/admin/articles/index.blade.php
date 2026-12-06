@@ -32,6 +32,7 @@
                         <th class="py-3 px-4">Internal Title</th>
                         <th class="py-3 px-4">Creator</th>
                         <th class="py-3 px-4">Status</th>
+                        <th class="py-3 px-4">Case Status</th>
                         <th class="py-3 px-4">Locations</th>
                         <th class="py-3 px-4">Views</th>
                         <th class="py-3 px-4">Translations</th>
@@ -98,6 +99,25 @@
                                 <span class="w-1.5 h-1.5 rounded-full {{ $article->status?->value === 'published' ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
                                 {{ ucfirst($article->status instanceof \BackedEnum ? $article->status->value : (string) ($article->status ?? '')) }}
                             </span>
+                        </td>
+
+                        {{-- Case Status Badge --}}
+                        <td class="py-3.5 px-4 whitespace-nowrap">
+                            @php
+                                $caseStatus = $article->case_status instanceof \App\Enums\CaseStatus
+                                    ? $article->case_status
+                                    : \App\Enums\CaseStatus::tryFrom((string) $article->case_status);
+                            @endphp
+
+                            @if($caseStatus)
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border {{ $caseStatus->badgeClasses() }}">
+                                    {{ $caseStatus->label() }}
+                                </span>
+                            @else
+                                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                                    {{ $article->case_status ?? '—' }}
+                                </span>
+                            @endif
                         </td>
 
                         {{-- Locations Count --}}

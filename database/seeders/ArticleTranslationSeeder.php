@@ -44,6 +44,7 @@ class ArticleTranslationSeeder extends Seeder
                 'category_id' => $categoryIds->isNotEmpty() ? $categoryIds->random() : null,
                 'user_id'             => 1,
                 'status'              => 'published',
+                'case_status'         => 'solved',
             ])
             ->create()
             ->each(function (Article $article) {

@@ -87,6 +87,24 @@
                     @endcan
                 </div>
 
+                <!-- Case Status -->
+                <div class="bg-white rounded-xl p-4 border border-slate-200">
+                    <label for="case_status" class="block text-xs font-semibold text-slate-600 mb-1.5">
+                        Case Status <span class="text-red-500">*</span>
+                    </label>
+                    <select name="case_status" id="case_status"
+                            class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition bg-white cursor-pointer @error('case_status') border-red-500 bg-red-50/50 @enderror">
+                        @foreach (\App\Enums\CaseStatus::cases() as $caseStatus)
+                            <option value="{{ $caseStatus->value }}" {{ old('case_status', \App\Enums\CaseStatus::UNSOLVED->value) === $caseStatus->value ? 'selected' : '' }}>
+                                {{ $caseStatus->label() }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('case_status')
+                        <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
+                    @enderror
+                </div>
+
                 <!-- Featured Image Upload (Required) -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">
