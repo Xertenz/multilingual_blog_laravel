@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Enums\CaseStatus;
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\TagTranslation;
+use Illuminate\Http\Request;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class ArticleTagTranslationController extends Controller
 {
-    public function show(int $tag_trans_id, ?string $slug = null)
+    public function show(Request $request, int $tag_trans_id, ?string $slug = null)
     {
         $tag_trans = TagTranslation::with([
             'tag' => function ($query) {
@@ -49,6 +51,7 @@ class ArticleTagTranslationController extends Controller
 
         $tagId = $tag_trans->tag_id ?? $tag_trans->tag->id;
         $published = ContentStatus::PUBLISHED->value;
+        $selectedCaseStatus = CaseStatus::tryFrom((string) $request->query('case_status'));
 
         $articles = Article::with([
             'translations' => function ($query) use ($currentLocale, $published) {
@@ -64,6 +67,9 @@ class ArticleTagTranslationController extends Controller
             'author',
         ])
             ->where('status', $published)
+            ->when($selectedCaseStatus, function ($query) use ($selectedCaseStatus) {
+                $query->where('case_status', $selectedCaseStatus->value);
+            })
             ->whereHas('translations', function ($query) use ($currentLocale, $published) {
                 $query->where('locale', $currentLocale)->where('status', $published);
             })
@@ -75,6 +81,6 @@ class ArticleTagTranslationController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('articles.tag', compact('tag_trans', 'articles'));
+        return view('articles.tag', compact('tag_trans', 'articles', 'selectedCaseStatus'));
     }
 }

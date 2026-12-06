@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Enums\CaseStatus;
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\CategoryTranslation;
+use Illuminate\Http\Request;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class ArticleCategoryTranslationController extends Controller
 {
-    public function show(int $id, ?string $slug = null)
+    public function show(Request $request, int $id, ?string $slug = null)
     {
         $category_trans = CategoryTranslation::with(['category.translations'])->find($id);
 
@@ -25,7 +27,6 @@ class ArticleCategoryTranslationController extends Controller
 
         $currentLocale = LaravelLocalization::getCurrentLocale();
 
-        // التحويل إلى ترجمة الفئة نفسها باللغة الحالية إن وُجدت
         if ($category_trans->locale !== $currentLocale) {
             $targetTrans = $category_trans->category->translations
                 ->firstWhere('locale', $currentLocale);
@@ -40,7 +41,6 @@ class ArticleCategoryTranslationController extends Controller
             return to_route('home.index')->with('info', __('This category is not available in your language.'));
         }
 
-        // تصحيح الـ slug في الرابط لدعم SEO
         if (empty($slug) || $category_trans->slug !== $slug) {
             return redirect()->route('article-categories.show', [
                 'id'   => $category_trans->id,
@@ -50,6 +50,7 @@ class ArticleCategoryTranslationController extends Controller
 
         $categoryId = $category_trans->category->id;
         $publishedStatus = ContentStatus::PUBLISHED->value;
+        $selectedCaseStatus = CaseStatus::tryFrom((string) $request->query('case_status'));
 
         $articles = Article::with([
             'translations' => function ($query) use ($currentLocale, $publishedStatus) {
@@ -63,6 +64,9 @@ class ArticleCategoryTranslationController extends Controller
         ])
             ->where('category_id', $categoryId)
             ->where('status', $publishedStatus)
+            ->when($selectedCaseStatus, function ($query) use ($selectedCaseStatus) {
+                $query->where('case_status', $selectedCaseStatus->value);
+            })
             ->whereHas('translations', function ($query) use ($currentLocale, $publishedStatus) {
                 $query->where('locale', $currentLocale)->where('status', $publishedStatus);
             })
@@ -70,6 +74,6 @@ class ArticleCategoryTranslationController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('articles.category', compact('category_trans', 'articles'));
+        return view('articles.category', compact('category_trans', 'articles', 'selectedCaseStatus'));
     }
 }

@@ -6,38 +6,75 @@
 @endsection
 
 @section('content')
+@php
+    $activeCaseStatus = $selectedCaseStatus
+        ?? \App\Enums\CaseStatus::tryFrom((string) request('case_status'));
+    $baseQuery = request()->except(['case_status', 'page']);
+@endphp
+
 <div class="container mx-auto px-4 py-8">
 
-    <!-- رأس الصفحة — موحّد مع بقية الصفحات -->
-    <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-4 mb-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div class="space-y-1.5">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
-                <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
-                    # {{ $tag_trans->name ?? $tag_trans->tag?->label }}
-                </h1>
+    <!-- رأس الصفحة + شريط تصفية حالة القضية -->
+    <div class="bg-[#0f1526] border border-slate-800 rounded-xl shadow-md mb-6 overflow-hidden">
+        <div class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
+                    <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
+                        # {{ $tag_trans->name ?? $tag_trans->tag?->label }}
+                    </h1>
+                </div>
+
+                @if(!empty($tag_trans->description))
+                    <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
+                        {{ $tag_trans->description }}
+                    </p>
+                @endif
             </div>
 
-            @if(!empty($tag_trans->description))
-                <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
-                    {{ $tag_trans->description }}
-                </p>
-            @endif
+            <div class="flex flex-wrap items-center gap-2 shrink-0 self-start md:self-center">
+                @if($tag_trans->tag)
+                    <x-follow-button type="article_tag" :model="$tag_trans->tag" />
+                @endif
+
+                <span class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-lg border border-slate-800">
+                    {{ $articles->total() }} {{ __('Articles') }}
+                </span>
+
+                <a href="{{ route('article-categories.index') }}"
+                   class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-gray-300 text-[11px] font-medium rounded-lg border border-slate-800 transition-colors">
+                    {{ __('All Categories') }}
+                </a>
+            </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 shrink-0 self-start md:self-center">
-            @if($tag_trans->tag)
-                <x-follow-button type="article_tag" :model="$tag_trans->tag" />
-            @endif
+        <!-- شريط التصفية -->
+        <div class="bg-[#0a0f1f]/75 border-t border-slate-800/90 px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2 text-xs text-slate-400">
+                <span class="font-semibold text-slate-300">{{ __('Filter by Case Status') }}</span>
+                @if($activeCaseStatus)
+                    <span class="text-slate-600">•</span>
+                    <span class="font-mono text-[11px] text-red-400">{{ $articles->total() }} {{ __('matching') }}</span>
+                @endif
+            </div>
 
-            <span class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-lg border border-slate-800">
-                {{ $articles->total() }} {{ __('Articles') }}
-            </span>
+            <div class="flex flex-wrap items-center gap-1.5">
+                <a href="{{ request()->fullUrlWithQuery(array_merge($baseQuery, ['case_status' => null])) }}"
+                   class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all {{ is_null($activeCaseStatus) ? 'bg-red-600 text-white border-red-500 shadow-sm' : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white' }}">
+                    {{ __('All') }}
+                </a>
 
-            <a href="{{ route('article-categories.index') }}"
-               class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-gray-300 text-[11px] font-medium rounded-lg border border-slate-800 transition-colors">
-                {{ __('All Categories') }}
-            </a>
+                @foreach(\App\Enums\CaseStatus::cases() as $statusOption)
+                    @php
+                        $isCurrent = $activeCaseStatus === $statusOption;
+                    @endphp
+                    <a href="{{ request()->fullUrlWithQuery(array_merge($baseQuery, ['case_status' => $statusOption->value])) }}"
+                       class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all {{ $isCurrent ? 'ring-1 ring-white/20 shadow-sm ' . $statusOption->badgeClasses() : 'bg-slate-900/90 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200' }}">
+                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                        <span>{{ $statusOption->label() }}</span>
+                    </a>
+                @endforeach
+            </div>
         </div>
     </div>
 
@@ -122,8 +159,16 @@
                 </a>
             @endif
         @empty
-            <div class="col-span-full py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
-                <p class="text-sm text-gray-400">{{ __('No published articles found under this tag.') }}</p>
+            <div class="col-span-full py-12 px-4 text-center bg-[#0f1526] border border-slate-800 rounded-xl space-y-3">
+                <p class="text-sm text-gray-400">
+                    {{ $activeCaseStatus ? __('No published articles match this case status.') : __('No published articles found under this tag.') }}
+                </p>
+                @if($activeCaseStatus)
+                    <a href="{{ request()->fullUrlWithQuery(array_merge($baseQuery, ['case_status' => null])) }}"
+                       class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-red-400 border border-slate-800 transition-colors">
+                        {{ __('Reset Filter') }}
+                    </a>
+                @endif
             </div>
         @endforelse
     </div>
