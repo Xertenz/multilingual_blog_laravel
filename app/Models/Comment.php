@@ -61,18 +61,25 @@ class Comment extends Model
     // الدالة يجب ان تبدأ بـ get وتنتهي بـ Attribute
     public function getFormattedBodyAttribute()
     {
-        $body = e($this->body); // حماية ضد الثغرات
+        $escapedBody = e($this->body);
 
-        return preg_replace_callback('/@([a-zA-Z0-9_]+)/', function ($matches) {
+        $mentionedByName = $this->relationLoaded('mentionedUsers')
+            ? $this->mentionedUsers->keyBy('name')
+            : collect();
+
+        return preg_replace_callback('/@([a-zA-Z0-9_]{2,30})/', function ($matches) use ($mentionedByName) {
             $username = $matches[1];
-            $user = User::where('name', $username)->first();
+            $user = $mentionedByName->get($username) ?? User::where('name', $username)->first();
 
             if ($user) {
-                return '<a href="' . route('profile.show', $user->id) . '" class="text-blue-500 font-semibold">@' . $username . '</a>';
+                $profileUrl = e(route('profile.show', $user->id));
+                $safeName = e($username);
+
+                return '<a href="' . $profileUrl . '" class="text-blue-500 font-semibold">@' . $safeName . '</a>';
             }
 
-            return '@' . $username;
-        }, $body);
+            return '@' . e($username);
+        }, $escapedBody);
     }
 
 

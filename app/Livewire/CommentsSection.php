@@ -9,9 +9,9 @@ use App\Notifications\NewCommentReplyNotification;
 use App\Notifications\UserMentionedNotification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
-//use Livewire\Attributes\Locked;
 
 class CommentsSection extends Component
 {
@@ -25,27 +25,79 @@ class CommentsSection extends Component
 
     public string $newCommentType = 'comment';
     public string $replyCommentType = 'comment';
-
     public string $editCommentType = 'comment';
+
+    private const ALLOWED_TYPES = ['comment', 'question', 'hint', 'evidence'];
 
     public function mount(Model $model)
     {
         $this->model = $model;
     }
 
+    private function guardUserAction(string $actionKey, int $maxAttempts = 15): bool
+    {
+        if (!Auth::check()) {
+            return false;
+        }
+
+        $user = Auth::user();
+
+        if (method_exists($user, 'isBanned') && $user->isBanned()) {
+            $reason = $user->activePenalty?->reason ?? __('Account restricted');
+            session()->flash('error', "Your account is temporarily banned: {$reason}");
+            return false;
+        }
+
+        $key = "comments:{$actionKey}:user:" . $user->id;
+        if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
+            $seconds = RateLimiter::availableIn($key);
+            $this->addError('rateLimit', "Too many requests. Please wait {$seconds} seconds.");
+            return false;
+        }
+
+        RateLimiter::hit($key, 60);
+        return true;
+    }
+
+    private function sanitizeBody(string $body): string
+    {
+        $clean = trim(strip_tags($body));
+        return preg_replace("/\r\n|\r/", "\n", $clean) ?? $clean;
+    }
+
+    private function extractMentionedUserIds(string $body): array
+    {
+        preg_match_all('/@([a-zA-Z0-9_]{2,30})/', $body, $matches);
+        $usernames = array_unique($matches[1] ?? []);
+
+        if (empty($usernames)) {
+            return [];
+        }
+
+        return User::whereIn('name', $usernames)
+            ->limit(10)
+            ->pluck('id')
+            ->toArray();
+    }
+
     public function addComment()
     {
-        if (Auth::check() && method_exists(Auth::user(), 'isBanned') && Auth::user()->isBanned()) {
-            $penalty = Auth::user()->activePenalty;
-            session()->flash('error', "Your account is temporarily banned: {$penalty->reason}");
+        if (!$this->guardUserAction('add_comment', 10)) {
             return;
         }
 
         $this->validate([
-            'newCommentBody' => 'required|string|max:1000',
-            'newCommentType' => 'required|in:comment,question,hint,evidence'
+            'newCommentBody' => 'required|string|min:2|max:1000',
+            'newCommentType' => ['required', 'string', \Illuminate\Validation\Rule::in(self::ALLOWED_TYPES)],
         ]);
-        $this->saveComment($this->newCommentBody, null, $this->newCommentType);
+
+        $cleanBody = $this->sanitizeBody($this->newCommentBody);
+        if ($cleanBody === '') {
+            $this->addError('newCommentBody', 'Comment cannot be empty.');
+            return;
+        }
+
+        $this->saveComment($cleanBody, null, $this->newCommentType);
         $this->newCommentBody = '';
         $this->newCommentType = 'comment';
     }
@@ -65,11 +117,28 @@ class CommentsSection extends Component
 
     public function addReply(int $parentId)
     {
+        if (!$this->guardUserAction('add_reply', 15)) {
+            return;
+        }
+
         $this->validate([
-            'replyBody' => 'required|string|max:1000',
-            'replyCommentType' => 'required|in:comment,question,hint,evidence'
+            'replyBody' => 'required|string|min:2|max:1000',
+            'replyCommentType' => ['required', 'string', \Illuminate\Validation\Rule::in(self::ALLOWED_TYPES)],
         ]);
-        $this->saveComment($this->replyBody, $parentId, $this->replyCommentType);
+
+        // التحقق من أن التعليق الأب يتبع نفس الكيان الحالي
+        $parentComment = Comment::where('id', $parentId)
+            ->where('commentable_type', $this->model->getMorphClass())
+            ->where('commentable_id', $this->model->getKey())
+            ->firstOrFail();
+
+        $cleanBody = $this->sanitizeBody($this->replyBody);
+        if ($cleanBody === '') {
+            $this->addError('replyBody', 'Reply cannot be empty.');
+            return;
+        }
+
+        $this->saveComment($cleanBody, $parentComment->id, $this->replyCommentType);
         $this->hideReplyForm();
         $this->replyCommentType = 'comment';
     }
@@ -79,11 +148,15 @@ class CommentsSection extends Component
         $this->hideReplyForm();
         $comment = Comment::findOrFail($commentId);
 
-        if (Auth::id() !== $comment->user_id) return;
+        if ((int) Auth::id() !== (int) $comment->user_id) {
+            return;
+        }
 
         $this->editingCommentId = $commentId;
         $this->editBody = $comment->body;
-        $this->editCommentType = $comment->type;
+        $this->editCommentType = in_array($comment->type, self::ALLOWED_TYPES, true)
+            ? $comment->type
+            : 'comment';
     }
 
     public function hideEditForm()
@@ -94,20 +167,31 @@ class CommentsSection extends Component
 
     public function updateComment(int $commentId)
     {
+        if (!$this->guardUserAction('update_comment', 15)) {
+            return;
+        }
+
         $this->validate([
-            'editBody' => 'required|string|max:1000',
-            'editCommentType' => 'required|in:comment,question,hint,evidence'
+            'editBody' => 'required|string|min:2|max:1000',
+            'editCommentType' => ['required', 'string', \Illuminate\Validation\Rule::in(self::ALLOWED_TYPES)],
         ]);
+
         $comment = Comment::findOrFail($commentId);
 
-        if (Auth::id() !== $comment->user_id) return;
+        if ((int) Auth::id() !== (int) $comment->user_id) {
+            abort(403);
+        }
 
-        preg_match_all('/@([a-zA-Z0-9_]+)/', $this->editBody, $matches);
-        $usernames = $matches[1];
-        $mentionedUserIds = User::whereIn('name', $usernames)->pluck('id')->toArray();
+        $cleanBody = $this->sanitizeBody($this->editBody);
+        if ($cleanBody === '') {
+            $this->addError('editBody', 'Comment cannot be empty.');
+            return;
+        }
+
+        $mentionedUserIds = $this->extractMentionedUserIds($cleanBody);
 
         $comment->update([
-            'body' => trim(strip_tags($this->editBody)),
+            'body' => $cleanBody,
             'type' => $this->editCommentType,
         ]);
 
@@ -116,9 +200,11 @@ class CommentsSection extends Component
         }
 
         foreach ($mentionedUserIds as $userId) {
-            $user = User::find($userId);
-            if ($user && $user->id !== Auth::id()) {
-                $user->notify(new UserMentionedNotification($comment));
+            if ((int) $userId !== (int) Auth::id()) {
+                $user = User::find($userId);
+                if ($user) {
+                    $user->notify(new UserMentionedNotification($comment));
+                }
             }
         }
 
@@ -127,20 +213,37 @@ class CommentsSection extends Component
 
     public function deleteComment(int $commentId)
     {
-        $comment = Comment::findOrFail($commentId);
-        if (Auth::id() === $comment->user_id) {
-            // حذف الأصوات المرتبطة بالتعليق قبل حذفه
-            $comment->votes()->delete();
-            $comment->delete();
+        if (!Auth::check()) {
+            return;
         }
+
+        $comment = Comment::findOrFail($commentId);
+
+        if ((int) Auth::id() !== (int) $comment->user_id) {
+            abort(403);
+        }
+
+        $comment->votes()->delete();
+        $comment->reactions()->delete();
+        $comment->delete();
     }
 
     public function toggleReaction(int $commentId, string $type)
     {
-        if (!Auth::check()) return redirect()->route('login');
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
+        if (!$this->guardUserAction('comment_reaction', 30)) {
+            return;
+        }
+
+        if (!in_array($type, ['like', 'dislike'], true)) {
+            return;
+        }
 
         $comment = Comment::findOrFail($commentId);
-        $userId = Auth::id();
+        $userId = (int) Auth::id();
         $existing = $comment->reactions()->where('user_id', $userId)->first();
         $reaction = null;
         $status = '';
@@ -159,24 +262,21 @@ class CommentsSection extends Component
             $status = 'added';
         }
 
-        if ($status !== 'removed' && $reaction && $comment->user_id !== $userId) {
-            $comment->author->notify(new NewCommentReactionNotification($reaction));
+        if ($status !== 'removed' && $reaction && (int) $comment->user_id !== $userId) {
+            $comment->author?->notify(new NewCommentReactionNotification($reaction));
         }
     }
 
-    private function saveComment(string $body, ?int $parentId, string $type = "comment")
+    private function saveComment(string $body, ?int $parentId, string $type = 'comment')
     {
-        preg_match_all('/@([a-zA-Z0-9_]+)/', $body, $matches);
-        $usernames = $matches[1];
-        $mentionedUserIds = User::whereIn('name', $usernames)->pluck('id')->toArray();
+        $mentionedUserIds = $this->extractMentionedUserIds($body);
 
-        // استخدام العلاقة البوليمورفية بشكل آلي ونظيف
         $comment = $this->model->comments()->create([
             'user_id' => Auth::id(),
             'parent_id' => $parentId,
             'type' => $type,
-            'body' => trim(strip_tags($body)),
-            'locale' => LaravelLocalization::getCurrentLocale()
+            'body' => $body,
+            'locale' => LaravelLocalization::getCurrentLocale(),
         ]);
 
         if (method_exists($comment, 'mentionedUsers')) {
@@ -185,17 +285,19 @@ class CommentsSection extends Component
 
         if ($comment->parent_id !== null) {
             $originalComment = Comment::find($comment->parent_id);
-            $receiver = $originalComment->author ?? null;
+            $receiver = $originalComment?->author;
 
-            if ($receiver && $receiver->id !== Auth::id() && !in_array($receiver->id, $mentionedUserIds)) {
+            if ($receiver && (int) $receiver->id !== (int) Auth::id() && !in_array($receiver->id, $mentionedUserIds, true)) {
                 $receiver->notify(new NewCommentReplyNotification($comment, $originalComment->locale));
             }
         }
 
         foreach ($mentionedUserIds as $userId) {
-            $user = User::find($userId);
-            if ($user && $user->id !== Auth::id()) {
-                $user->notify(new UserMentionedNotification($comment));
+            if ((int) $userId !== (int) Auth::id()) {
+                $user = User::find($userId);
+                if ($user) {
+                    $user->notify(new UserMentionedNotification($comment));
+                }
             }
         }
     }
@@ -206,12 +308,16 @@ class CommentsSection extends Component
             return redirect()->route('login');
         }
 
+        if (!$this->guardUserAction('comment_vote', 30)) {
+            return;
+        }
+
         if (!in_array($requestedVote, [1, -1], true)) {
             return;
         }
 
         $comment = Comment::findOrFail($commentId);
-        $userId = Auth::id();
+        $userId = (int) Auth::id();
 
         $existingVote = $comment->votes()
             ->where('user_id', $userId)
@@ -219,17 +325,14 @@ class CommentsSection extends Component
 
         if ($existingVote) {
             if ((int) $existingVote->vote === $requestedVote) {
-                // إذا ضغط على نفس الزر مرتين، يتم إلغاء التصويت (Toggle off)
                 $existingVote->delete();
             } else {
-                // إذا غير رأيه (من Upvote إلى Downvote أو العكس)
                 $existingVote->update(['vote' => $requestedVote]);
             }
         } else {
-            // إضافة تصويت جديد عبر العلاقة البوليمورفية
             $comment->votes()->create([
                 'user_id' => $userId,
-                'vote'    => $requestedVote,
+                'vote' => $requestedVote,
             ]);
         }
     }
@@ -240,12 +343,12 @@ class CommentsSection extends Component
             ->with([
                 'author',
                 'reactions',
-                'votes', // <--- إضافة علاقة الأصوات هنا
+                'votes',
                 'replies' => fn($q) => $q->with(['author', 'reactions', 'votes'])->oldest(),
                 'replies.author',
                 'replies.reactions',
-                'replies.votes', // <--- جلب أصوات الردود أيضاً
-                'replies.replies' => fn($q) => $q->with(['author', 'reactions', 'votes'])->oldest()
+                'replies.votes',
+                'replies.replies' => fn($q) => $q->with(['author', 'reactions', 'votes'])->oldest(),
             ])
             ->whereNull('parent_id')
             ->latest()

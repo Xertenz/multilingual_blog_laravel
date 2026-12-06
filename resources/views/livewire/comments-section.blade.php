@@ -46,6 +46,16 @@
                     </label>
                 </div>
 
+                @error('newCommentBody')
+                    <p class="text-xs text-rose-400">{{ $message }}</p>
+                @enderror
+                @error('newCommentType')
+                    <p class="text-xs text-rose-400">{{ $message }}</p>
+                @enderror
+                @error('rateLimit')
+                    <p class="text-xs text-amber-400">{{ $message }}</p>
+                @enderror
+
                 <textarea 
                     wire:model="newCommentBody"
                     @keydown.enter.prevent="$wire.addComment()"
@@ -61,7 +71,13 @@
                 </div>
             </form>
         @else
-            <!-- رسالة تسجيل الدخول -->
+            <div class="flex items-center justify-between gap-3 text-xs text-slate-400">
+                <span>{{ __('Please log in to post a comment, evidence, or hint.') }}</span>
+                <a href="{{ route('login') }}"
+                class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold transition shrink-0">
+                    {{ __('Log in') }}
+                </a>
+            </div>
         @endauth
     </div>
 

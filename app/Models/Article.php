@@ -149,19 +149,24 @@ class Article extends Model  implements HasMedia
     }
 
 
-    public function scopeSearch(object $query, ?string $term)
+    public function scopeSearch(object $query, ?string $term, ?string $locale = null)
     {
-        if (empty(trim($term))) {
+        $cleanTerm = trim((string) $term);
+        if ($cleanTerm === '') {
             return $query;
         }
 
-        $locale = App::getLocale();
+        $cleanTerm = mb_substr($cleanTerm, 0, 100);
+        $escapedTerm = addcslashes($cleanTerm, '%_\\');
+        $targetLocale = $locale ?: (function_exists('app') ? app()->getLocale() : App::getLocale());
 
-        return $query->whereHas("translations", function ($q) use ($term, $locale) {
-            $q->where('locale', $locale)
-                ->where(function ($subQuery) use ($term) {
-                    $subQuery->where('title', 'LIKE', "%{$term}%")
-                        ->orWhere('description', 'LIKE', "%{$term}%");
+        return $query->whereHas('translations', function ($q) use ($escapedTerm, $targetLocale) {
+            $q->where('locale', $targetLocale)
+                ->where(function ($subQuery) use ($escapedTerm) {
+                    $like = "%{$escapedTerm}%";
+                    $subQuery->where('title', 'LIKE', $like)
+                        ->orWhere('meta_description', 'LIKE', $like)
+                        ->orWhere('description', 'LIKE', $like);
                 });
         });
     }

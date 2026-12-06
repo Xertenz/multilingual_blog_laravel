@@ -175,10 +175,16 @@
                     class="w-full text-sm text-slate-100 bg-slate-800 placeholder-slate-400 py-2.5 px-3 mb-2 rounded-lg border border-slate-700 focus:border-red-600 focus:ring-0 focus:outline-none"
                     style="field-sizing: content;"
                 ></textarea>
+
+                @error('replyBody')
+                    <p class="text-xs text-rose-400 mb-2">{{ $message }}</p>
+                @enderror
+
                 <div class="flex gap-2">
                     <button wire:click="updateComment({{ $comment->id }})" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Update</button>
                     <button wire:click="hideEditForm" class="text-xs text-gray-400 hover:underline px-2 py-1">Close</button>
                 </div>
+
             </div>
         @endif
 
@@ -220,6 +226,11 @@
                     class="w-full text-sm text-slate-100 bg-slate-800 placeholder-slate-400 py-2.5 px-3 mb-2 rounded-lg border border-slate-700 focus:border-red-600 focus:ring-0 focus:outline-none"
                     style="field-sizing: content;"
                 ></textarea>
+
+                @error('replyBody')
+                    <p class="text-xs text-rose-400 mb-2">{{ $message }}</p>
+                @enderror
+
                 <div class="flex gap-2">
                     <button wire:click="addReply({{ $comment->id }})" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Reply</button>
                     <button wire:click="hideReplyForm" class="text-xs text-gray-400 hover:underline px-2 py-1">Close</button>

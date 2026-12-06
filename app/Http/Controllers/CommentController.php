@@ -3,196 +3,224 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
-use App\Models\ArticleTranslation;
+use App\Models\Book;
 use App\Models\Comment;
+use App\Models\CommunityCase;
+use App\Models\Game;
+use App\Models\MediaSummary;
 use App\Models\User;
 use App\Notifications\NewCommentReplyNotification;
 use App\Notifications\UserMentionedNotification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\Rule;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
-use Mews\Purifier\Facades\Purifier;
 
 class CommentController extends Controller
 {
+    private const ALLOWED_COMMENTABLES = [
+        Article::class,
+        Book::class,
+        Game::class,
+        MediaSummary::class,
+        CommunityCase::class,
+    ];
+
+    private function guardUser(Request $request, string $action, int $maxAttempts = 15): ?string
+    {
+        $user = Auth::user();
+
+        if ($user && method_exists($user, 'isBanned') && $user->isBanned()) {
+            $reason = $user->activePenalty?->reason ?? __('Account restricted');
+            return "Your account is temporarily banned: {$reason}";
+        }
+
+        $key = "http_comments:{$action}:" . ($user?->id ?? $request->ip());
+        if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
+            $seconds = RateLimiter::availableIn($key);
+            return "Too many requests. Please wait {$seconds} seconds.";
+        }
+
+        RateLimiter::hit($key, 60);
+        return null;
+    }
+
+    private function cleanCommentBody(string $body): string
+    {
+        $clean = trim(strip_tags($body));
+        return preg_replace("/\r\n|\r/", "\n", $clean) ?? $clean;
+    }
+
+    private function extractMentionIds(string $body): array
+    {
+        preg_match_all('/@([a-zA-Z0-9_]{2,30})/', $body, $matches);
+        $usernames = array_unique($matches[1] ?? []);
+
+        if (empty($usernames)) {
+            return [];
+        }
+
+        return User::whereIn('name', $usernames)
+            ->limit(10)
+            ->pluck('id')
+            ->toArray();
+    }
+
+    private function clearArticleCacheIfApplicable($commentable): void
+    {
+        if ($commentable instanceof Article) {
+            $commentable->loadMissing('translations');
+            foreach ($commentable->translations as $translation) {
+                // Cache::forget("article_show_{$translation->id}_lang_{$translation->locale}");
+            }
+        }
+    }
+
     public function store(Request $request)
     {
-        //return response()->json(['all' => $request->all()]);
+        if ($blockedMessage = $this->guardUser($request, 'store', 10)) {
+            return $request->ajax()
+                ? response()->json(['error' => $blockedMessage], 429)
+                : back()->with('error', $blockedMessage);
+        }
 
-        $request->validate([
-            //'article_id' => 'required|exists:articles,id',
-            'commentable_type' => 'required|string', // مثال: App\Models\Article أو App\Models\CommunityCase
-            'commentable_id' => 'required|integer',
-            'parent_id' => 'nullable|exists:comments,id',
-            'comment_body' => 'required|string|max:1000',
-            'locale' => Rule::in(LaravelLocalization::getSupportedLanguagesKeys())
+        $validated = $request->validate([
+            'commentable_type' => ['required', 'string', Rule::in(self::ALLOWED_COMMENTABLES)],
+            'commentable_id'   => ['required', 'integer', 'min:1'],
+            'parent_id'        => ['nullable', 'integer', 'exists:comments,id'],
+            'comment_body'     => ['required', 'string', 'min:2', 'max:1000'],
+            'locale'           => ['nullable', 'string', Rule::in(LaravelLocalization::getSupportedLanguagesKeys())],
         ]);
 
-        $commentableClass = $request->commentable_type;
-        $commentableModel = $commentableClass::findOrFail($request->commentable_id);
+        /** @var class-string<\Illuminate\Database\Eloquent\Model> $commentableClass */
+        $commentableClass = $validated['commentable_type'];
+        $commentableModel = $commentableClass::findOrFail((int) $validated['commentable_id']);
 
+        $parentComment = null;
+        if (!empty($validated['parent_id'])) {
+            $parentComment = Comment::where('id', (int) $validated['parent_id'])
+                ->where('commentable_type', $commentableModel->getMorphClass())
+                ->where('commentable_id', $commentableModel->getKey())
+                ->firstOrFail();
+        }
 
-        $comment_body = $request->comment_body;
-        // 1. استخراج جميع الكلمات التي تبدأ بـ @ عبر Regular Expression
-        preg_match_all('/@([a-zA-Z0-9_]+)/', $comment_body, $matches);
-        $usernames = $matches[1]; // ['Ahmad']
+        $cleanBody = $this->cleanCommentBody($validated['comment_body']);
+        if ($cleanBody === '') {
+            return $request->ajax()
+                ? response()->json(['error' => 'Comment cannot be empty.'], 422)
+                : back()->withErrors(['comment_body' => 'Comment cannot be empty.']);
+        }
 
-        $mentionedUserIds = User::whereIn('name', $usernames)->pluck('id')->toArray();
+        $mentionedUserIds = $this->extractMentionIds($cleanBody);
+        $locale = $validated['locale'] ?? LaravelLocalization::getCurrentLocale();
 
-        // Create new comment
-        /*
-        $comment_item = Comment::create([
-            'user_id' => Auth::id(),
-            'article_id' => $request->article_id,
-            'parent_id' => $request->parent_id,
-            'body' => trim(strip_tags($request->comment_body)),
-            //'mentioned_user_ids' => json_encode($mentionedUserIds),
-            'locale' =>  LaravelLocalization::getCurrentLocale()
-        ]);
-        */
         $comment_item = $commentableModel->comments()->create([
-            'user_id' => Auth::id(),
-            'parent_id' => $request->parent_id,
-            'body' => trim(strip_tags($request->comment_body)),
-            'locale' => LaravelLocalization::getCurrentLocale()
+            'user_id'   => Auth::id(),
+            'parent_id' => $parentComment?->id,
+            'body'      => $cleanBody,
+            'locale'    => $locale,
         ]);
 
+        if (method_exists($comment_item, 'mentionedUsers')) {
+            $comment_item->mentionedUsers()->sync($mentionedUserIds);
+        }
 
-        $comment_item->mentionedUsers()->sync($mentionedUserIds);
+        $this->clearArticleCacheIfApplicable($commentableModel);
 
+        if ($parentComment !== null) {
+            $receiver = $parentComment->author;
+            $originalCommentLocale = $parentComment->locale;
 
-        // جلب المقال مع جميع ترجماته لمسح الكاش لكل لغات المقال
-        // ليظهر التعليق في صفحة المقالة المترجمة مباشرة بدون انتظار انتهاء الكاش
-        $article = Article::with('translations')->find($request->article_id);
-        if ($article) {
-            foreach ($article->translations as $translation) {
-                //Cache::forget("article_show_{$translation->id}_lang_{$translation->locale}");
+            if ($receiver && (int) $receiver->id !== (int) Auth::id() && !in_array((int) $receiver->id, $mentionedUserIds, true)) {
+                $receiver->notify(new NewCommentReplyNotification($comment_item, $originalCommentLocale));
             }
         }
 
-        $article_trans = ArticleTranslation::where('article_id', (int) $request->article_id)->where('locale', $comment_item->locale)->first();
-        if (!$article_trans) {
-            return;
-        }
-
-        //Create the notification for the new comment
-        if ($comment_item->parent_id !== null) {
-            $original_comment = Comment::find($comment_item->parent_id);
-            $receiver = $original_comment->author;
-            $original_comment_locale = $original_comment->locale;
-
-            // لا تقم بإرسال إشعار الرد في حالتين:
-            // 1. إذا كان المستلم هو نفس الشخص الكاتب (Auth::id())
-            // 2. إذا كان المستلم نفسه سيصله إشعار Mention في نفس الرد (لتجنب التكرار وإرسال إشعار الإشارة فقط)
-            if ($receiver->id !== Auth::id() && !in_array($receiver->id, $mentionedUserIds)) {
-                $receiver->notify(new NewCommentReplyNotification($comment_item, $original_comment_locale));
-            }
-        }
-
-        // 4. إرسال إشعارات لكل شخص تم عمل Mention له
-        /*
         foreach ($mentionedUserIds as $userId) {
-            $user = User::find($userId);
-            if ($user->id !== Auth::id()) { // لا تُرسل إشعار لنفسك
-                $user->notify(new \App\Notifications\UserMentionedNotification($comment_item));
+            if ((int) $userId !== (int) Auth::id()) {
+                $user = User::find($userId);
+                if ($user) {
+                    $user->notify(new UserMentionedNotification($comment_item));
+                }
             }
         }
-        */
 
-        /*
-        if ($request->ajax()) {
-            if ($request->parent_id == null)
-                $html = view('partials.comment_item', compact('comment_item'))->render();
-            else
-                $html = view('partials.comment_reply', ['reply' => $comment_item])->render();
-            return response()->json(['html' => $html]);
-        }
-        */
         return back();
     }
 
     public function update(Request $request)
     {
-        //return response()->json($request->all());
-        $request->validate([
-            'id' => "required|exists:comments,id",
-            'body' => 'required|string|max:1000',
+        if ($blockedMessage = $this->guardUser($request, 'update', 15)) {
+            return response()->json(['error' => $blockedMessage], 429);
+        }
+
+        $validated = $request->validate([
+            'id'   => ['required', 'integer', 'exists:comments,id'],
+            'body' => ['required', 'string', 'min:2', 'max:1000'],
         ]);
 
-        $comment_item = Comment::find($request->id);
-        if (Auth::id() !== $comment_item->user_id) {
-            //return response()->json(['error' => 'This comment is not yours']);
+        $comment_item = Comment::with('commentable')->findOrFail((int) $validated['id']);
+
+        if ((int) Auth::id() !== (int) $comment_item->user_id) {
             return response()->json(['error' => 'Unauthorized'], 403);
         }
 
-        $newBody = $request->input('body');
+        $cleanBody = $this->cleanCommentBody($validated['body']);
+        if ($cleanBody === '') {
+            return response()->json(['error' => 'Comment cannot be empty.'], 422);
+        }
 
-        // 1. استخراج أسماء المستخدمين الجدد من النص المعدل عبر Regular Expression
-        preg_match_all('/@([a-zA-Z0-9_]+)/', $newBody, $matches);
-        $usernames = $matches[1];
+        $mentionedUserIds = $this->extractMentionIds($cleanBody);
 
-        // 2. البحث عن الـ IDs الخاصة بالمستخدمين في قاعدة البيانات
-        $mentionedUserIds = User::whereIn('name', $usernames)->pluck('id')->toArray();
-
-        // 3. تحديث محتوى التعليق
         $comment_item->update([
-            'body' => trim(strip_tags($newBody)),
+            'body' => $cleanBody,
         ]);
 
-        // 4. مزامنة جدول المنشنات الوسيط (يحذف القديم غير الموجود ويضيف الجديد تلقائياً)
-        // إذا كنت قد عرفت علاقة mentionedUsers في نموذج Comment
-        $comment_item->mentionedUsers()->sync($mentionedUserIds);
+        if (method_exists($comment_item, 'mentionedUsers')) {
+            $comment_item->mentionedUsers()->sync($mentionedUserIds);
+        }
 
-        // 5. (اختياري) إرسال إشعارات لمن تم الإشارة إليهم حديثاً ولم يكونوا موجودين مسبقاً
         foreach ($mentionedUserIds as $userId) {
-            $user = User::find($userId);
-            // نتحقق ألا يُرسل إشعار لنفسه، وألا يكون قد استلم إشعاراً مسبقاً لنفس التعليق
-            if ($user->id !== Auth::id()) {
-                // يمكنك هنا إرسال الإشعار بالطريقة التي تفضلها
-                $user->notify(new UserMentionedNotification($comment_item));
+            if ((int) $userId !== (int) Auth::id()) {
+                $user = User::find($userId);
+                if ($user) {
+                    $user->notify(new UserMentionedNotification($comment_item));
+                }
             }
         }
 
-        // جلب المقال وترجماته المرتبطة بالتعليق ومسح الكاش ليظهر
-        // التعليق في صفحة المقالة مباشرة بدون تأخير
-        $article = Article::with('translations')->find($comment_item->article_id);
-        if ($article) {
-            foreach ($article->translations as $translation) {
-                //Cache::forget("article_show_{$translation->id}_lang_{$translation->locale}");
-            }
-        }
+        $this->clearArticleCacheIfApplicable($comment_item->commentable);
 
         return response()->json([
-            'message' => 'Comment Updated Successfully',
-            'new_body' => $comment_item->formatted_body
+            'message'  => 'Comment Updated Successfully',
+            'new_body' => $comment_item->formatted_body ?? e($comment_item->body),
         ]);
     }
 
     public function delete(Request $request)
     {
-        $request->validate([
-            'id' => "required|exists:comments,id",
+        if ($blockedMessage = $this->guardUser($request, 'delete', 15)) {
+            return response()->json(['error' => $blockedMessage], 429);
+        }
+
+        $validated = $request->validate([
+            'id' => ['required', 'integer', 'exists:comments,id'],
         ]);
 
-        $comment_item = Comment::find($request->id);
+        $comment_item = Comment::with('commentable')->findOrFail((int) $validated['id']);
 
-        if (Auth::id() !== $comment_item->user_id) {
-            return response()->json(['error' => 'This comment is not yours']);
+        if ((int) Auth::id() !== (int) $comment_item->user_id) {
+            return response()->json(['error' => 'Unauthorized'], 403);
         }
 
-        $article_id = $comment_item->article_id;
+        $commentable = $comment_item->commentable;
 
+        $comment_item->votes()->delete();
+        $comment_item->reactions()->delete();
         $comment_item->delete();
-        // جلب المقال وترجماته ومسح الكاش
-        // ليختفي التعليق مباشرة قبل انتظار انتهاء الكاش
-        $article = Article::with('translations')->find($article_id);
-        if ($article) {
-            foreach ($article->translations as $translation) {
-                //Cache::forget("article_show_{$translation->id}_lang_{$translation->locale}");
-            }
-        }
+
+        $this->clearArticleCacheIfApplicable($commentable);
 
         return response()->json([
             'message' => 'Comment Deleted Successfully',

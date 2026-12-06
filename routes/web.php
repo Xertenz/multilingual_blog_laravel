@@ -88,7 +88,9 @@ Route::group([
     // 1. الواجهة العامة للموقع (Public Visitors)
     // =========================================================================
     Route::get('/', [HomeController::class, 'index'])->name('home.index');
-    Route::get('/search', SearchController::class)->name('search');
+    Route::get('/search', SearchController::class)
+        ->middleware('throttle:45,1')
+        ->name('search');
     Route::get('/map', [MapController::class, 'index'])->name('map');
     Route::get('/suggestions', Suggestions::class)->name('suggestions.index');
     Route::get('/categories', [FrontAllCategoryController::class, 'index'])
