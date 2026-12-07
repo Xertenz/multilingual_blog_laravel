@@ -6,41 +6,51 @@ use App\Models\Article;
 use App\Models\Comment;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\RateLimiter;
 
 class ReactionController extends Controller
 {
-    public function toggleArticleReaction(Request $request)
+    private const REACTIONABLE_MODELS = [
+        'article'        => \App\Models\Article::class,
+        'book'           => \App\Models\Book::class,
+        'game'           => \App\Models\Game::class,
+        'media_summary'  => \App\Models\MediaSummary::class,
+        'community_case' => \App\Models\CommunityCase::class,
+        'comment'        => \App\Models\Comment::class,
+    ];
+
+    public function toggle(Request $request)
     {
-        $request->validate([
-            'id' => 'required|integer',
-            'type' => 'required|in:like,dislike'
+        if ($blocked = $this->guardUser($request, 'content', 30)) {
+            return $blocked;
+        }
+
+        $validated = $request->validate([
+            'model_type' => ['required', 'string', 'in:' . implode(',', array_keys(self::REACTIONABLE_MODELS))],
+            'id'         => ['required', 'integer', 'min:1'],
+            'type'       => ['required', 'string', 'in:like,dislike'],
         ]);
 
-        $target = Article::findOrFail($request->id);
-        $userId = Auth::id();
+        $modelClass = self::REACTIONABLE_MODELS[$validated['model_type']];
+        $target = $modelClass::findOrFail((int) $validated['id']);
+        $userId = (int) Auth::id();
 
         $existing = $target->reactions()->where('user_id', $userId)->first();
 
         if ($existing) {
-            if ($existing->type === $request->type) {
+            if ($existing->type === $validated['type']) {
                 $existing->delete();
                 $status = 'removed';
             } else {
-                $existing->update(['type' => $request->type]);
+                $existing->update(['type' => $validated['type']]);
                 $status = 'updated';
             }
         } else {
             $target->reactions()->create([
                 'user_id' => $userId,
-                'type' => $request->type
+                'type'    => $validated['type'],
             ]);
             $status = 'added';
-        }
-
-        // 🔥 مسح كاش جميع ترجمات هذا المقال بضمان تام
-        foreach ($target->translations as $translation) {
-            //Cache::forget("article_show_{$translation->id}_lang_{$translation->locale}");
         }
 
         return response()->json([
@@ -50,51 +60,25 @@ class ReactionController extends Controller
         ]);
     }
 
-    public function toggleCommentReaction(Request $request)
+    private function guardUser(Request $request, string $action, int $maxAttempts = 30)
     {
-        $request->validate([
-            'id' => 'required|integer', // comment id
-            'type' => 'required|in:like,dislike,shocked,confused,sad,angry,mind_blown'
-        ]);
-
-        $comment = Comment::findOrFail($request->id);
-        $userId = Auth::id();
-
-        $existing = $comment->reactions()->where('user_id', $userId)->first();
-        $reaction = null;
-        $status = '';
-
-        if ($existing) {
-            if ($existing->type === $request->type) {
-                $existing->delete();
-                $status = 'removed';
-            } else {
-                $existing->update(['type' => $request->type]);
-                $reaction = $existing; // التفاعل بعد التحديث
-                $status = 'updated';
-            }
-        } else {
-            $reaction = $comment->reactions()->create([
-                'user_id' => $userId,
-                'type' => $request->type
-            ]);
-            $status = 'added';
+        $user = Auth::user();
+        if (!$user) {
+            return response()->json(['error' => 'Unauthenticated'], 401);
         }
 
-        // 🔔 إرسال إشعار لصاحب التعليق إذا لم يكن هو نفس المستخدم المتفاعل، وتمت الإضافة أو التحديث
-        if ($status !== 'removed' && $reaction && $comment->user_id !== $userId) {
-            $comment->author->notify(new \App\Notifications\NewCommentReactionNotification($reaction));
+        if (method_exists($user, 'isBanned') && $user->isBanned()) {
+            $reason = $user->activePenalty?->reason ?? __('Account restricted');
+            return response()->json(['error' => "Your account is temporarily banned: {$reason}"], 403);
         }
 
-        // إرجاع أعداد التفاعلات المحدثة لكل نوع لهذا التعليق
-        $reactionsCounts = $comment->reactions()
-            ->selectRaw('type, count(*) as count')
-            ->groupBy('type')
-            ->pluck('count', 'type');
+        $key = "reactions:{$action}:user:" . $user->id;
+        if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
+            $seconds = RateLimiter::availableIn($key);
+            return response()->json(['error' => "Too many requests. Please wait {$seconds} seconds."], 429);
+        }
 
-        return response()->json([
-            'status' => $status,
-            'counts' => $reactionsCounts, // مثال: ['like' => 3, 'shocked' => 1]
-        ]);
+        RateLimiter::hit($key, 60);
+        return null;
     }
 }

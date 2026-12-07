@@ -28,6 +28,15 @@ class CommentsSection extends Component
     public string $editCommentType = 'comment';
 
     private const ALLOWED_TYPES = ['comment', 'question', 'hint', 'evidence'];
+    private const ALLOWED_REACTION_TYPES = [
+        'like',
+        'dislike',
+        'shocked',
+        'confused',
+        'sad',
+        'angry',
+        'mind_blown'
+    ];
 
     public function mount(Model $model)
     {
@@ -234,11 +243,11 @@ class CommentsSection extends Component
             return redirect()->route('login');
         }
 
-        if (!$this->guardUserAction('comment_reaction', 30)) {
+        if (!$this->guardUserAction('comment_reaction', 40)) {
             return;
         }
 
-        if (!in_array($type, ['like', 'dislike'], true)) {
+        if (!in_array($type, self::ALLOWED_REACTION_TYPES, true)) {
             return;
         }
 
@@ -258,7 +267,10 @@ class CommentsSection extends Component
                 $status = 'updated';
             }
         } else {
-            $reaction = $comment->reactions()->create(['user_id' => $userId, 'type' => $type]);
+            $reaction = $comment->reactions()->create([
+                'user_id' => $userId,
+                'type'    => $type,
+            ]);
             $status = 'added';
         }
 

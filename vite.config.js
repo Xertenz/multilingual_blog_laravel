@@ -6,6 +6,8 @@ export default defineConfig({
         laravel({
             input: [
                 "resources/css/app.css",
+                "resources/css/nav.css",
+                "resources/css/article-show.css",
                 "resources/js/app.js",
                 "resources/js/components/sweetalert.js",
             ],

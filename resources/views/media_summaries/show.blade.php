@@ -31,7 +31,7 @@
         @endforeach
     @endif
 
-    @vite(['resources/css/show.css'])
+    {{--@vite(['resources/css/show.css'])--}}
 @endsection
 
 @push('styles')
@@ -200,6 +200,10 @@
             </div>
         </div>
 
+        @if($mediaSummaryModel)
+            <x-reaction-buttons :model="$mediaSummaryModel" type="media_summary" />
+        @endif
+
         <div class="mt-8">
             <livewire:comments-section :model="$media_trans->mediaSummary" />
         </div>
@@ -237,5 +241,6 @@
             }
         });
     }
+
 </script>
 @endpush

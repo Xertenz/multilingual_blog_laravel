@@ -42,6 +42,11 @@ class Book extends Model implements HasMedia
         //?? $this->translations->first();
     }
 
+    public function reactions(): MorphMany
+    {
+        return $this->morphMany(Reaction::class, 'reactionable');
+    }
+
 
     /*
     public function registerMediaConversions(?Media $media = null): void

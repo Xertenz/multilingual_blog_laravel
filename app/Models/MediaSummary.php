@@ -65,6 +65,11 @@ class MediaSummary extends Model implements HasMedia
     }
     */
 
+    public function reactions(): MorphMany
+    {
+        return $this->morphMany(Reaction::class, 'reactionable');
+    }
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class, 'category_id')

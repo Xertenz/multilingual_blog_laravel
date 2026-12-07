@@ -20,7 +20,7 @@
         <!-- متطلبات Livewire الأساسية -->
         @livewireStyles
     </head>
-    <body class="flex flex-col min-h-screen bg-[#0a0f1f] text-gray-100">
+    <body class="flex flex-col min-h-screen bg-[#0a0f1f] text-gray-100" data-login-url="{{ route('login') }}">
 
         <!-- استدعاء الهيدر والنافبار -->
         @include('partials.header')

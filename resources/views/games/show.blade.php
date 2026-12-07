@@ -125,15 +125,19 @@
                 @if($tagTrans)
                     <a href="{{ route('game-tags.show', ['id' => $tagTrans->id, 'slug' => $tagTrans->slug]) }}"
                        class="bg-slate-100 dark:bg-slate-700 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 text-slate-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition-colors">
-                        # {{ $tagTrans->name ?? $tag->label }}
+                        {{ $tagTrans->name ?? $tag->label }}
                     </a>
                 @else
                     <span class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-xl">
-                        # {{ $tag->label }}
+                        {{ $tag->label }}
                     </span>
                 @endif
             @endforeach
         </div>
+    @endif
+
+    @if($gameModel)
+        <x-reaction-buttons :model="$gameModel" type="game" />
     @endif
 
     @if($gameModel)

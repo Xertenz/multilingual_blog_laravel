@@ -3,7 +3,7 @@
 @section('title', __('home.title', ['default' => 'Home - Latest News & Articles']))
 
 @section('meta_tags')
-    @vite(['resources/css/home.css'])
+    {{-- @vite(['resources/css/home.css']) --}}
 @endsection
 
 @section('content')

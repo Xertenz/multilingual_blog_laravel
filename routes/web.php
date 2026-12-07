@@ -186,6 +186,7 @@ Route::group([
     // =========================================================================
     Route::middleware('auth')->group(function () {
 
+
         // قضايا المجتمع الخاصة بالعضو (My Cases)
         Route::get('/profile/cases', MyCommunityCases::class)->name('profile.cases');
 
@@ -231,8 +232,9 @@ Route::group([
             ->name('profile.show');
 
         // التفاعلات والبلاغات (Reactions & Reports)
-        Route::post('/articles/reactions/toggle', [ReactionController::class, 'toggleArticleReaction'])
-            ->name('articles.reactions.toggle');
+        Route::post('/reactions/toggle', [ReactionController::class, 'toggle'])
+            ->middleware('throttle:30,1')
+            ->name('reactions.toggle');
         Route::post('/reports', [UserReportController::class, 'store'])->name('reports.store');
 
         // الإشعارات (Notifications)

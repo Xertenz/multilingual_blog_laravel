@@ -29,7 +29,7 @@
         @endforeach
     @endif
 
-    @vite(['resources/css/show.css'])
+    @vite(['resources/css/article-show.css'])
 @endsection
 
 @push('styles')
@@ -230,55 +230,9 @@
 
             <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-800/60">
 
-                <div class="flex items-center bg-slate-900/80 rounded-xl p-1 border border-slate-800">
-                    @auth
-                        @php
-                            $userReaction = $article_trans->article->reactions->where('user_id', auth()->id())->first();
-                            $hasLiked = $userReaction && $userReaction->type === 'like';
-                            $hasDisliked = $userReaction && $userReaction->type === 'dislike';
-                        @endphp
-                    @else
-                        @php $hasLiked = false; $hasDisliked = false; @endphp
-                    @endauth
-
-                    <button id="article-like-{{$article_trans->article->id}}"
-                            onclick="articleLike(event, {{$article_trans->article->id}})"
-                            data-active="{{ $hasLiked ? 'true' : 'false' }}"
-                            title="{{ __('Like') }}"
-                            class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition duration-200 border
-                            {{ $hasLiked
-                                ? 'bg-emerald-950/80 text-emerald-400 border-emerald-800/60'
-                                : 'border-transparent text-gray-300 hover:text-emerald-400 hover:bg-slate-700/60'
-                            }}">
-
-                        <x-heroicon-o-hand-thumb-up id="article-like-icon-outline-{{$article_trans->article->id}}" class="w-5 h-5 {{ $hasLiked ? 'hidden' : '' }}" />
-                        <x-heroicon-s-hand-thumb-up id="article-like-icon-solid-{{$article_trans->article->id}}" class="w-5 h-5 {{ $hasLiked ? '' : 'hidden' }}" />
-
-                        <span id="article-like-count-{{$article_trans->article->id}}" class="font-mono">
-                            ({{$article_trans->article->reactions->where('type', 'like')->count()}})
-                        </span>
-                    </button>
-
-                    <span class="text-slate-600 px-1">|</span>
-
-                    <button id="article-dislike-{{$article_trans->article->id}}"
-                            onclick="articleDislike(event, {{$article_trans->article->id}})"
-                            data-active="{{ $hasDisliked ? 'true' : 'false' }}"
-                            title="{{ __('Dislike') }}"
-                            class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition duration-200 border
-                            {{ $hasDisliked
-                                ? 'bg-rose-950/80 text-rose-400 border-rose-800/60'
-                                : 'border-transparent text-gray-300 hover:text-rose-400 hover:bg-slate-700/60'
-                            }}">
-
-                        <x-heroicon-o-hand-thumb-down id="article-dislike-icon-outline-{{$article_trans->article->id}}" class="w-5 h-5 {{ $hasDisliked ? 'hidden' : '' }}" />
-                        <x-heroicon-s-hand-thumb-down id="article-dislike-icon-solid-{{$article_trans->article->id}}" class="w-5 h-5 {{ $hasDisliked ? '' : 'hidden' }}" />
-
-                        <span id="article-dislike-count-{{$article_trans->article->id}}" class="font-mono">
-                            ({{$article_trans->article->reactions->where('type', 'dislike')->count()}})
-                        </span>
-                    </button>
-                </div>
+                @if($article_trans->article)
+                    <x-reaction-buttons :model="$article_trans->article" type="article" />
+                @endif
 
                 <!-- قسم فئة المقال -->
                 <div class="flex items-center flex-wrap gap-2">
@@ -490,101 +444,80 @@
         });
     }
 
-    async function articleLike(event, id) {
-        let type = 'like';
-        let url = "{{ route('articles.reactions.toggle') }}";
-        let likeBtn = document.getElementById(`article-like-${id}`);
-        let dislikeBtn = document.getElementById(`article-dislike-${id}`);
+    async function toggleReaction(type, reaction, id, url) {
+        const likeBtn = document.getElementById(`${type}-like-${id}`);
+        const dislikeBtn = document.getElementById(`${type}-dislike-${id}`);
+        if (!likeBtn || !dislikeBtn) return;
 
-        let likeOutline = document.getElementById(`article-like-icon-outline-${id}`);
-        let likeSolid = document.getElementById(`article-like-icon-solid-${id}`);
-        let dislikeOutline = document.getElementById(`article-dislike-icon-outline-${id}`);
-        let dislikeSolid = document.getElementById(`article-dislike-icon-solid-${id}`);
+        const likeOutline = document.getElementById(`${type}-like-icon-outline-${id}`);
+        const likeSolid = document.getElementById(`${type}-like-icon-solid-${id}`);
+        const dislikeOutline = document.getElementById(`${type}-dislike-icon-outline-${id}`);
+        const dislikeSolid = document.getElementById(`${type}-dislike-icon-solid-${id}`);
 
-        try {
-            let request = await fetch(url, {
-                method: "POST",
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
-                },
-                body: JSON.stringify({ id, type })
-            });
-            let data = await request.json();
+        const activeClass = reaction === 'like'
+            ? 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition duration-200 border bg-emerald-950/80 text-emerald-400 border-emerald-800/60 cursor-pointer'
+            : 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition duration-200 border bg-rose-950/80 text-rose-400 border-rose-800/60 cursor-pointer';
 
-            document.getElementById(`article-like-count-${id}`).textContent = `(${data.likes})`;
-            document.getElementById(`article-dislike-count-${id}`).textContent = `(${data.dislikes})`;
-
-            if (likeBtn.getAttribute('data-active') === 'true') {
-                likeBtn.setAttribute('data-active', 'false');
-                likeBtn.className = "flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-emerald-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200";
-
-                likeOutline.classList.remove('hidden');
-                likeSolid.classList.add('hidden');
-            } else {
-                likeBtn.setAttribute('data-active', 'true');
-                likeBtn.className = "flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition duration-200 border bg-emerald-950/80 text-emerald-400 border-emerald-800/60";
-
-                likeOutline.classList.add('hidden');
-                likeSolid.classList.remove('hidden');
-
-                dislikeBtn.setAttribute('data-active', 'false');
-                dislikeBtn.className = "flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-rose-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200";
-
-                dislikeOutline.classList.remove('hidden');
-                dislikeSolid.classList.add('hidden');
-            }
-        } catch(err) {
-            console.log('error in article like', err);
-        }
-    }
-
-    async function articleDislike(event, id) {
-        let type = 'dislike';
-        let url = "{{ route('articles.reactions.toggle') }}";
-        let likeBtn = document.getElementById(`article-like-${id}`);
-        let dislikeBtn = document.getElementById(`article-dislike-${id}`);
-
-        let likeOutline = document.getElementById(`article-like-icon-outline-${id}`);
-        let likeSolid = document.getElementById(`article-like-icon-solid-${id}`);
-        let dislikeOutline = document.getElementById(`article-dislike-icon-outline-${id}`);
-        let dislikeSolid = document.getElementById(`article-dislike-icon-solid-${id}`);
+        const inactiveClass = reaction === 'like'
+            ? 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-emerald-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200 cursor-pointer'
+            : 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-rose-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200 cursor-pointer';
 
         try {
-            let request = await fetch(url, {
-                method: "POST",
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const response = await fetch(url, {
+                method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
                 },
-                body: JSON.stringify({ id, type })
+                //body: JSON.stringify({ id, type: reaction }),
+                body: JSON.stringify({ model_type: type, id, type: reaction }),
             });
-            let data = await request.json();
 
-            document.getElementById(`article-like-count-${id}`).textContent = `(${data.likes})`;
-            document.getElementById(`article-dislike-count-${id}`).textContent = `(${data.dislikes})`;
-
-            if (dislikeBtn.getAttribute('data-active') === 'true') {
-                dislikeBtn.setAttribute('data-active', 'false');
-                dislikeBtn.className = "flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-rose-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200";
-
-                dislikeOutline.classList.remove('hidden');
-                dislikeSolid.classList.add('hidden');
-            } else {
-                dislikeBtn.setAttribute('data-active', 'true');
-                dislikeBtn.className = "flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition duration-200 border bg-rose-950/80 text-rose-400 border-rose-800/60";
-
-                dislikeOutline.classList.add('hidden');
-                dislikeSolid.classList.remove('hidden');
-
-                likeBtn.setAttribute('data-active', 'false');
-                likeBtn.className = "flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-emerald-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200";
-
-                likeOutline.classList.remove('hidden');
-                likeSolid.classList.add('hidden');
+            if (response.status === 401) {
+                window.location.href = "{{ route('login') }}";
+                return;
             }
-        } catch(err) {
-            console.log('error in article dislike', err);
+
+            const data = await response.json();
+            if (!response.ok) {
+                if (typeof window.showToast === 'function' && data.error) {
+                    window.showToast({ icon: 'warning', title: 'Notice', text: data.error });
+                }
+                return;
+            }
+
+            document.getElementById(`${type}-like-count-${id}`).textContent = `(${data.likes})`;
+            document.getElementById(`${type}-dislike-count-${id}`).textContent = `(${data.dislikes})`;
+
+            const targetBtn = reaction === 'like' ? likeBtn : dislikeBtn;
+            const otherBtn = reaction === 'like' ? dislikeBtn : likeBtn;
+            const targetOutline = reaction === 'like' ? likeOutline : dislikeOutline;
+            const targetSolid = reaction === 'like' ? likeSolid : dislikeSolid;
+            const otherOutline = reaction === 'like' ? dislikeOutline : likeOutline;
+            const otherSolid = reaction === 'like' ? dislikeSolid : likeSolid;
+
+            if (targetBtn.getAttribute('data-active') === 'true') {
+                targetBtn.setAttribute('data-active', 'false');
+                targetBtn.className = inactiveClass;
+                targetOutline?.classList.remove('hidden');
+                targetSolid?.classList.add('hidden');
+            } else {
+                targetBtn.setAttribute('data-active', 'true');
+                targetBtn.className = activeClass;
+                targetOutline?.classList.add('hidden');
+                targetSolid?.classList.remove('hidden');
+
+                otherBtn.setAttribute('data-active', 'false');
+                otherBtn.className = reaction === 'like'
+                    ? 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-rose-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200 cursor-pointer'
+                    : 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-emerald-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200 cursor-pointer';
+                otherOutline?.classList.remove('hidden');
+                otherSolid?.classList.add('hidden');
+            }
+        } catch (err) {
+            console.error('Error toggling reaction:', err);
         }
     }
 
