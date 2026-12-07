@@ -440,18 +440,52 @@ new class extends Component {
                         </div>
                         @endguest
 
-                        <div class="relative flex-shrink-0 hidden min-[375px]:block">
-                            <select id="lang-switcher" class="lang-switcher bg-slate-900 border border-slate-800 text-gray-300 hover:border-slate-700 text-xs font-medium rounded-md pl-2 pr-6 py-1.5 focus:outline-none focus:ring-1 focus:ring-red-600/50 cursor-pointer capitalize appearance-none rtl:pl-6 rtl:pr-2" onchange="location=this.value;">
-                                @foreach(LaravelLocalization::getSupportedLocales() as $localeCode => $properties)
-                                    <option value="{{ LaravelLocalization::getLocalizedURL($localeCode, null, [], true) }}" {{ app()->getLocale() == $localeCode ? 'selected' : '' }} class="bg-[#0a0f1f] text-gray-300">
-                                        {{ $properties['native'] }}
-                                    </option>
-                                @endforeach
-                            </select>
-                            <div class="pointer-events-none absolute inset-y-0 right-1.5 rtl:left-1.5 rtl:right-auto flex items-center text-gray-500">
-                                <svg class="fill-current h-3 w-3" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+                        @php
+                            $currentLocale = app()->getLocale();
+                            $supportedLocales = LaravelLocalization::getSupportedLocales();
+                            $currentNative = $supportedLocales[$currentLocale]['native'] ?? strtoupper($currentLocale);
+                        @endphp
+                        <div class="relative flex-shrink-0 hidden min-[375px]:block"
+                            x-data="{ langOpen: false }"
+                            @click.outside="langOpen = false">
+                            <button type="button"
+                                    @click="langOpen = !langOpen"
+                                    :aria-expanded="langOpen"
+                                    class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 hover:border-red-600/50 text-gray-300 hover:text-white text-xs font-medium rounded-md px-2.5 py-1.5 transition cursor-pointer">
+                                <svg class="w-3.5 h-3.5 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
                                 </svg>
+                                <span class="uppercase font-mono text-[11px] text-slate-400">{{ $currentLocale }}</span>
+                                <span class="hidden md:inline">{{ $currentNative }}</span>
+                                <svg class="w-3 h-3 text-gray-500 transition-transform duration-200"
+                                    :class="langOpen ? 'rotate-180' : ''"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                </svg>
+                            </button>
+
+                            <div x-show="langOpen"
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 scale-95 -translate-y-1"
+                                x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave="transition ease-in duration-150"
+                                x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                                x-transition:leave-end="opacity-0 scale-95 -translate-y-1"
+                                class="absolute right-0 rtl:left-0 rtl:right-auto top-full mt-2 w-40 bg-[#0f1526] border border-slate-800 rounded-xl shadow-2xl shadow-black/90 py-1.5 z-50"
+                                x-cloak>
+                                @foreach($supportedLocales as $localeCode => $properties)
+                                    @php
+                                        $isActive = $currentLocale === $localeCode;
+                                        $url = LaravelLocalization::getLocalizedURL($localeCode, null, [], true);
+                                    @endphp
+                                    <a href="{{ $url }}"
+                                    class="flex items-center justify-between px-3 py-2 text-xs transition {{ $isActive ? 'bg-red-600/15 text-red-400 font-bold' : 'text-gray-300 hover:bg-slate-800/80 hover:text-white' }}">
+                                        <span>{{ $properties['native'] }}</span>
+                                        <span class="font-mono text-[10px] uppercase {{ $isActive ? 'text-red-400' : 'text-slate-500' }}">
+                                            {{ $localeCode }}
+                                        </span>
+                                    </a>
+                                @endforeach
                             </div>
                         </div>
 
