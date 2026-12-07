@@ -155,8 +155,6 @@
                     </div>
                 </div>
 
-                <x-reaction-buttons :model="$book" type="book" :endpoint="route('reactions.toggle')" />
-
                 <!-- Book Tags -->
                 @if($book->tags->count() > 0)
                     <div class="pt-4 border-t border-slate-800">
@@ -171,17 +169,26 @@
                                 @if($tagTrans)
                                     <a href="{{ route('book-tags.show', ['id' => $tagTrans->id, 'slug' => $tagTrans->slug]) }}"
                                        class="bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white text-xs px-3 py-1 rounded-full transition font-medium border border-slate-700/60">
-                                        # {{ $tagName }}
+                                        {{ $tagName }}
                                     </a>
                                 @else
                                     <span class="bg-slate-800 text-slate-300 text-xs px-3 py-1 rounded-full font-medium border border-slate-700/60">
-                                        # {{ $tagName }}
+                                        {{ $tagName }}
                                     </span>
                                 @endif
                             @endforeach
                         </div>
                     </div>
                 @endif
+
+                <!-- Book Reactions -->
+                <div class="pt-4 border-t border-slate-800 flex items-center justify-between flex-wrap gap-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
+                        {{ __('Rate this summary') }}
+                    </span>
+                    <x-reaction-buttons :model="$book" type="book" :endpoint="route('reactions.toggle')" />
+                </div>
+
             </div>
 
         </div>
@@ -195,81 +202,4 @@
 @endsection
 
 @push('scripts')
-    <script>
-    async function toggleReaction(type, reaction, id, url) {
-        const likeBtn = document.getElementById(`${type}-like-${id}`);
-        const dislikeBtn = document.getElementById(`${type}-dislike-${id}`);
-        if (!likeBtn || !dislikeBtn) return;
-
-        const likeOutline = document.getElementById(`${type}-like-icon-outline-${id}`);
-        const likeSolid = document.getElementById(`${type}-like-icon-solid-${id}`);
-        const dislikeOutline = document.getElementById(`${type}-dislike-icon-outline-${id}`);
-        const dislikeSolid = document.getElementById(`${type}-dislike-icon-solid-${id}`);
-
-        const activeClass = reaction === 'like'
-            ? 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition duration-200 border bg-emerald-950/80 text-emerald-400 border-emerald-800/60 cursor-pointer'
-            : 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition duration-200 border bg-rose-950/80 text-rose-400 border-rose-800/60 cursor-pointer';
-
-        const inactiveClass = reaction === 'like'
-            ? 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-emerald-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200 cursor-pointer'
-            : 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-rose-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200 cursor-pointer';
-
-        try {
-            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-            const response = await fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken,
-                },
-                body: JSON.stringify({ model_type: type, id, type: reaction }),
-            });
-
-            if (response.status === 401) {
-                window.location.href = "{{ route('login') }}";
-                return;
-            }
-
-            const data = await response.json();
-            if (!response.ok) {
-                if (typeof window.showToast === 'function' && data.error) {
-                    window.showToast({ icon: 'warning', title: 'Notice', text: data.error });
-                }
-                return;
-            }
-
-            document.getElementById(`${type}-like-count-${id}`).textContent = `(${data.likes})`;
-            document.getElementById(`${type}-dislike-count-${id}`).textContent = `(${data.dislikes})`;
-
-            const targetBtn = reaction === 'like' ? likeBtn : dislikeBtn;
-            const otherBtn = reaction === 'like' ? dislikeBtn : likeBtn;
-            const targetOutline = reaction === 'like' ? likeOutline : dislikeOutline;
-            const targetSolid = reaction === 'like' ? likeSolid : dislikeSolid;
-            const otherOutline = reaction === 'like' ? dislikeOutline : likeOutline;
-            const otherSolid = reaction === 'like' ? dislikeSolid : likeSolid;
-
-            if (targetBtn.getAttribute('data-active') === 'true') {
-                targetBtn.setAttribute('data-active', 'false');
-                targetBtn.className = inactiveClass;
-                targetOutline?.classList.remove('hidden');
-                targetSolid?.classList.add('hidden');
-            } else {
-                targetBtn.setAttribute('data-active', 'true');
-                targetBtn.className = activeClass;
-                targetOutline?.classList.add('hidden');
-                targetSolid?.classList.remove('hidden');
-
-                otherBtn.setAttribute('data-active', 'false');
-                otherBtn.className = reaction === 'like'
-                    ? 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-rose-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200 cursor-pointer'
-                    : 'flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-300 hover:text-emerald-400 hover:bg-slate-700/60 rounded-lg border border-transparent transition duration-200 cursor-pointer';
-                otherOutline?.classList.remove('hidden');
-                otherSolid?.classList.add('hidden');
-            }
-        } catch (err) {
-            console.error('Error toggling reaction:', err);
-        }
-    }
-    </script>
 @endpush

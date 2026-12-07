@@ -40,6 +40,9 @@
             @error('newImage')
                 <div class="px-6 py-2 bg-red-50 text-red-600 text-xs border-b border-red-200">{{ $message }}</div>
             @enderror
+            @error('deleteError')
+                <div class="px-6 py-2 bg-red-50 text-red-600 text-xs border-b border-red-200">{{ $message }}</div>
+            @enderror
 
             {{-- شبكة الصور --}}
             <div class="p-6 overflow-y-auto flex-1 bg-slate-50/50">
@@ -52,9 +55,11 @@
                                      class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                                      loading="lazy" />
 
-                                <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                    <button wire:click="deleteImage({{ $img['id'] }})"
+                                <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity flex items-center justify-center">
+                                    <button wire:key="delete-img-{{ $img['id'] }}"
+                                            wire:click="deleteImage({{ $img['id'] }})"
                                             wire:confirm="Are you sure you want to delete this image?"
+                                            wire:loading.attr="disabled"
                                             type="button"
                                             class="bg-red-600 hover:bg-red-700 text-white p-2 rounded-lg shadow-md transition-transform hover:scale-110 cursor-pointer text-xs font-medium flex items-center gap-1">
                                         🗑️ Delete

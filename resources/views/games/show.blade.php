@@ -108,37 +108,43 @@
 
     @include('partials.author-card', ['uploader' => $gameAuthor, 'label' => __('Written & Reviewed By')])
 
-    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 sm:p-10 shadow-sm mb-8">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 sm:p-10 shadow-sm mb-8 space-y-8">
         <div class="prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed">
             {!! $game_trans->content !!}
         </div>
-    </div>
 
-    @if($gameModel?->tags->count() > 0)
-        <div class="flex items-center gap-2 flex-wrap mb-8">
-            <span class="text-xs font-bold text-slate-400 uppercase mr-2">{{ __('Tags:') }}</span>
-            @foreach($gameModel->tags as $tag)
-                @php
-                    $tagTrans = $tag->translations->firstWhere('locale', app()->getLocale())
-                        ?? $tag->translations->first();
-                @endphp
-                @if($tagTrans)
-                    <a href="{{ route('game-tags.show', ['id' => $tagTrans->id, 'slug' => $tagTrans->slug]) }}"
-                       class="bg-slate-100 dark:bg-slate-700 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 text-slate-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition-colors">
-                        {{ $tagTrans->name ?? $tag->label }}
-                    </a>
+        @if($gameModel)
+            <div class="pt-6 border-t border-slate-200 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                @if($gameModel->tags->count() > 0)
+                    <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-xs font-bold text-slate-400 uppercase mr-1">{{ __('Tags:') }}</span>
+                        @foreach($gameModel->tags as $tag)
+                            @php
+                                $tagTrans = $tag->translations->firstWhere('locale', app()->getLocale())
+                                    ?? $tag->translations->first();
+                            @endphp
+                            @if($tagTrans)
+                                <a href="{{ route('game-tags.show', ['id' => $tagTrans->id, 'slug' => $tagTrans->slug]) }}"
+                                   class="bg-slate-100 dark:bg-slate-700/80 hover:bg-indigo-600 hover:text-white dark:hover:bg-indigo-600 text-slate-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-xl transition-colors">
+                                    {{ $tagTrans->name ?? $tag->label }}
+                                </a>
+                            @else
+                                <span class="bg-slate-100 dark:bg-slate-700/80 text-slate-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-xl">
+                                    {{ $tag->label }}
+                                </span>
+                            @endif
+                        @endforeach
+                    </div>
                 @else
-                    <span class="bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold px-3 py-1.5 rounded-xl">
-                        {{ $tag->label }}
-                    </span>
+                    <span class="text-xs font-semibold text-slate-400">{{ __('Did you enjoy this review?') }}</span>
                 @endif
-            @endforeach
-        </div>
-    @endif
 
-    @if($gameModel)
-        <x-reaction-buttons :model="$gameModel" type="game" />
-    @endif
+                <div class="shrink-0">
+                    <x-reaction-buttons :model="$gameModel" type="game" />
+                </div>
+            </div>
+        @endif
+    </div>
 
     @if($gameModel)
         <livewire:comments-section :model="$gameModel" />

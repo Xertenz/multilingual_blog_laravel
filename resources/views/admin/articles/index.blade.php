@@ -2,7 +2,7 @@
 @section('title', 'Articles')
 
 @push('styles')
-    @vite(['resources/css/components/article-gallery.css'])
+    {{-- @vite(['resources/css/components/article-gallery.css']) --}}
 @endpush
 
 @section('content')
@@ -217,7 +217,7 @@
                             <livewire:admin.content-gallery
                                 :model-type="\App\Models\Article::class"
                                 :model-id="$article->id"
-                                :collection="'content_imgs'"
+                                collection="content_imgs"
                                 :key="'gallery-article-'.$article->id" />
                         </td>
 
@@ -260,11 +260,13 @@
 
 @push('scripts')
     <script>
+        /*
         window.upload_url = "{{ route('admin.articles.upload.content') }}";
         window.article_content_imgs_url = "{{ route('admin.articles.get.content') }}";
         window.delete_content_img_url = "{{ route('admin.articles.delete.content_img') }}";
+        */
     </script>
-    @vite(['resources/js/components/article-gallery.js'])
+    {{-- @vite(['resources/js/components/article-gallery.js']) --}}
 
     <script>
         window.addEventListener('DOMContentLoaded', function() {

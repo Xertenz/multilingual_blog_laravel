@@ -103,16 +103,42 @@ class ContentGallery extends Component
         }
     }
 
-    public function deleteImage($mediaId)
+    public function deleteImage(int $mediaId)
     {
         if (!auth()->user()->hasAnyRole(['super-admin', 'editor', 'writer'])) {
             abort(403);
         }
 
-        $media = Media::find($mediaId);
-        if ($media && $media->model_id === $this->modelId && $media->model_type === $this->modelType) {
+        $this->resetErrorBag('deleteError');
+
+        $media = Media::find((int) $mediaId);
+        if (!$media) {
+            $this->addError('deleteError', 'Media item not found.');
+            return;
+        }
+
+        $model = $this->getModel();
+        $expectedMorphType = $model ? $model->getMorphClass() : ltrim($this->modelType, '\\');
+        $actualMorphType = ltrim((string) $media->model_type, '\\');
+
+        $matchesModelId = (int) $media->model_id === (int) $this->modelId;
+        $matchesModelType = $actualMorphType === $expectedMorphType
+            || $actualMorphType === ltrim($this->modelType, '\\');
+
+        if (!$matchesModelId || !$matchesModelType) {
+            $this->addError(
+                'deleteError',
+                "Mismatch: media model ({$actualMorphType}#{$media->model_id}) vs component ({$expectedMorphType}#{$this->modelId})."
+            );
+            return;
+        }
+
+        try {
             $media->delete();
             $this->loadImages();
+        } catch (\Throwable $e) {
+            \Log::error('Gallery delete failed: ' . $e->getMessage());
+            $this->addError('deleteError', 'Failed to delete image: ' . $e->getMessage());
         }
     }
 
