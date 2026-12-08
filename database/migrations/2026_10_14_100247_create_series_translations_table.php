@@ -13,8 +13,9 @@ return new class extends Migration
             $table->foreignId('series_id')->constrained('series')->cascadeOnDelete();
             $table->string('locale', 5);
             $table->string('title');
-            $table->text('description')->nullable();
             $table->string('slug');
+            $table->text('description')->nullable();
+            $table->string('status', 20)->default('draft')->index();
             $table->timestamps();
 
             // منع تكرار نفس اللغة لنفس السلسلة

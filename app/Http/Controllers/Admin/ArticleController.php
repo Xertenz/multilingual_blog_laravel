@@ -6,8 +6,6 @@ use App\Enums\CaseStatus;
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
-use App\Models\ArticleCategory;
-use App\Models\ArticleTag;
 use App\Models\Category;
 use App\Models\Tag;
 use App\Services\ContentNotificationDispatcher;

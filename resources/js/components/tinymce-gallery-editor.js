@@ -152,3 +152,7 @@ export function initTinyMceWithGallery(options = {}) {
         },
     });
 }
+
+if (typeof window !== "undefined") {
+    window.initTinyMceWithGallery = initTinyMceWithGallery;
+}

@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\Article;
-#use App\Models\ArticleCategory;
 use App\Models\ArticleTranslation;
 use App\Models\Category;
 use Carbon\Carbon;

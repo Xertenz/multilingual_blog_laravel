@@ -162,9 +162,9 @@
                             <label for="status" class="input-label">Translation Status <span class="required">*</span></label>
                             <div class="relative">
                                 <select name="status" id="status" class="input-field cursor-pointer pr-10">
-                                    <option value="draft" {{ old('status', 'draft') == 'draft' ? 'selected' : '' }}>Draft (مسودة)</option>
-                                    <option value="pending" {{ old('status', 'pending') == 'pending' ? 'selected' : '' }}>Pending (قيد المراجعة)</option>
-                                    <option value="published" {{ old('status') == 'published' ? 'selected' : '' }}>Published (منشور)</option>
+                                    <option value="draft" {{ old('status', 'draft') == 'draft' ? 'selected' : '' }}>Draft</option>
+                                    <option value="pending" {{ old('status', 'pending') == 'pending' ? 'selected' : '' }}>Pending</option>
+                                    <option value="published" {{ old('status') == 'published' ? 'selected' : '' }}>Published</option>
                                 </select>
                                 <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
                                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">

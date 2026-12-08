@@ -2,14 +2,11 @@
 
 namespace Database\Factories;
 
-use App\Models\ArticleCategory;
-use App\Models\ArticleCategoryTranslation;
 use App\Models\CategoryTranslation;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
 /**
- * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\ArticleCategoryTranslation>
  */
 class CategoryTranslationFactory extends Factory
 {
@@ -22,7 +19,6 @@ class CategoryTranslationFactory extends Factory
         $desc = fake()->sentence(14);
 
         return [
-            'category_id'         => ArticleCategory::query()->inRandomOrder()->value('id') ?? 1,
             'locale'              => 'en',
             'slug'                => $slug,
             'name'                => Str::title($name),

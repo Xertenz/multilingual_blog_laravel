@@ -27,25 +27,36 @@
 
 @once
     <script src="{{ asset('js/tinymce/tinymce.min.js') }}"></script>
+    @vite(['resources/js/components/tinymce-gallery-editor.js'])
 @endonce
 
-<script type="module">
-    import { initTinyMceWithGallery } from '{{ \Illuminate\Support\Facades\Vite::asset('resources/js/components/tinymce-gallery-editor.js') }}';
-
-    const startEditor = () => {
-        initTinyMceWithGallery({
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const options = {
             selector: @json($selector),
             images: @json($normalizedImages),
             modalTitle: @json($modalTitle),
             defaultAlt: @json($defaultAlt),
             captionPlaceholder: @json($captionPlaceholder),
             wrapperClass: @json($wrapperClass),
-        });
-    };
+        };
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', startEditor, { once: true });
-    } else {
-        startEditor();
-    }
+        const runInit = () => {
+            if (typeof window.initTinyMceWithGallery === 'function') {
+                window.initTinyMceWithGallery(options);
+                return true;
+            }
+            return false;
+        };
+
+        if (!runInit()) {
+            let attempts = 0;
+            const timer = setInterval(() => {
+                attempts++;
+                if (runInit() || attempts >= 40) {
+                    clearInterval(timer);
+                }
+            }, 50);
+        }
+    });
 </script>

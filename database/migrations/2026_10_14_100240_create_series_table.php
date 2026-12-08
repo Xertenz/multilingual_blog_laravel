@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
             $table->string('label')->unique(); // المعرّف البرمجي للوحة التحكم
-            $table->enum('status', ['draft', 'pending', 'published'])->index();
+            $table->string('status', 20)->default('draft')->index();
             $table->timestamps();
         });
     }
