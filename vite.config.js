@@ -8,8 +8,12 @@ export default defineConfig({
                 "resources/css/app.css",
                 "resources/css/nav.css",
                 "resources/css/article-show.css",
+                "resources/css/privacy.css",
+                "resources/css/terms.css",
+                "resources/css/contact.css",
                 "resources/css/components/article-gallery.css",
                 "resources/css/components/article-trans-add-edit.css",
+
                 "resources/js/app.js",
                 "resources/js/components/sweetalert.js",
                 "resources/js/components/tinymce-gallery-editor.js",

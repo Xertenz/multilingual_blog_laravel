@@ -1,5 +1,5 @@
 .legal-content {
-    font-family: "Inter", sans-serif;
+    font-family: var(--font-sans);
     line-height: 1.8;
     color: #e2e8f0;
 }

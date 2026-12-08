@@ -9,11 +9,6 @@
         @vite(['resources/css/app.css', 'resources/css/nav.css', 'resources/js/app.js'])
 
         @yield('meta_tags')
-        
-        <!-- Fonts -->
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:wght@300;400;700;900&display=swap" rel="stylesheet">
 
         @stack('styles')
         

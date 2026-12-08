@@ -1,10 +1,14 @@
+@import "./fonts.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-    font-family: "Inter", sans-serif;
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
-    /* color: #f1f5f9; */
-    min-height: 100vh;
+@layer base {
+    body {
+        font-family: var(--font-sans);
+        line-height: var(--font-line-height);
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        min-height: 100vh;
+    }
 }

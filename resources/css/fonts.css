@@ -1,0 +1,134 @@
+/* ===== العربية ===== */
+@font-face {
+    font-family: "AppArabic";
+    src: url("../fonts/ar/Cairo-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "AppArabic";
+    src: url("../fonts/ar/Cairo-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "AppArabic";
+    src: url("../fonts/ar/Cairo-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ===== اللاتينية (Inter) ===== */
+@font-face {
+    font-family: "AppLatin";
+    src: url("../fonts/latin/Inter-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "AppLatin";
+    src: url("../fonts/latin/Inter-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "AppLatin";
+    src: url("../fonts/latin/Inter-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ===== السيريلية / الروسية ===== */
+@font-face {
+    font-family: "AppCyrillic";
+    src: url("../fonts/ru/Inter-Cyrillic-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "AppCyrillic";
+    src: url("../fonts/ru/Inter-Cyrillic-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "AppCyrillic";
+    src: url("../fonts/ru/Inter-Cyrillic-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ===== الكورية (Pretendard) ===== */
+/*
+@font-face {
+    font-family: "AppKorean";
+    src: url("../fonts/ko/Pretendard-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "AppKorean";
+    src: url("../fonts/ko/Pretendard-SemiBold.woff2") format("woff2");
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "AppKorean";
+    src: url("../fonts/ko/Pretendard-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+*/
+
+/* ===== المتغيرات الافتراضية وحسب اللغة ===== */
+:root {
+    --font-sans: "AppLatin", system-ui, -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+    --font-line-height: 1.65;
+}
+
+html[lang="ar"],
+html[lang^="ar-"],
+html[dir="rtl"] {
+    --font-sans: "AppArabic", "AppLatin", system-ui, sans-serif;
+    --font-line-height: 1.8;
+}
+
+html[lang="ru"],
+html[lang^="ru-"] {
+    --font-sans: "AppCyrillic", "AppLatin", system-ui, sans-serif;
+    --font-line-height: 1.65;
+}
+
+/*
+html[lang="ko"],
+html[lang^="ko-"] {
+    --font-sans: "AppKorean", "AppLatin", system-ui, sans-serif;
+    --font-line-height: 1.7;
+}
+
+html[lang="ko"],
+html[lang^="ko-"] body {
+    word-break: keep-all;
+}
+*/
