@@ -16,6 +16,25 @@ export function initTinyMceWithGallery(options = {}) {
         return;
     }
 
+    const applyUpdatedImages = (payload) => {
+        const data = Array.isArray(payload) ? payload[0] : payload;
+        if (data && Array.isArray(data.images)) {
+            config.images = data.images;
+        }
+    };
+
+    window.addEventListener("gallery-images-updated", (event) => {
+        applyUpdatedImages(event?.detail);
+    });
+
+    document.addEventListener("livewire:init", () => {
+        if (window.Livewire?.on) {
+            window.Livewire.on("gallery-images-updated", (payload) => {
+                applyUpdatedImages(payload);
+            });
+        }
+    });
+
     const escapeAttr = (value) => String(value ?? "").replace(/"/g, "&quot;");
 
     const insertImageIntoEditor = (editor, img) => {

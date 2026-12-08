@@ -53,6 +53,15 @@ class ContentGallery extends Component
         ])->all();
     }
 
+    private function dispatchGalleryUpdated(): void
+    {
+        $this->dispatch('gallery-images-updated', images: array_map(fn($img) => [
+            'id'  => $img['id'],
+            'src' => $img['url'],
+            'alt' => $img['name'] ?? null,
+        ], $this->images));
+    }
+
     public function openModal()
     {
         $this->loadImages();
@@ -95,6 +104,7 @@ class ContentGallery extends Component
 
             $this->newImage = null;
             $this->loadImages();
+            $this->dispatchGalleryUpdated();
 
             $this->dispatch('image-uploaded');
         } catch (\Throwable $e) {
@@ -136,6 +146,7 @@ class ContentGallery extends Component
         try {
             $media->delete();
             $this->loadImages();
+            $this->dispatchGalleryUpdated();
         } catch (\Throwable $e) {
             \Log::error('Gallery delete failed: ' . $e->getMessage());
             $this->addError('deleteError', 'Failed to delete image: ' . $e->getMessage());

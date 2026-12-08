@@ -27,7 +27,7 @@
                     <p class="text-[11px] text-slate-400 mt-1">Unique internal reference (not shown to visitors).</p>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="grid grid-cols-1 gap-4">
                     <div class="bg-white rounded-xl p-4 border border-slate-200">
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">
                             Category <span class="text-red-500">*</span>
@@ -47,17 +47,6 @@
                             @endforeach
                         </select>
                         @error('category_id') <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-
-                    <div class="bg-white rounded-xl p-4 border border-slate-200">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Location</label>
-                        <select name="article_location_id" class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 bg-white">
-                            <option value="">-- None --</option>
-                            @foreach($locations as $loc)
-                                @php $locName = $loc->translations->firstWhere('locale', app()->getLocale())?->title ?? $loc->translations->first()?->title ?? 'Location #'.$loc->id; @endphp
-                                <option value="{{ $loc->id }}" {{ old('article_location_id') == $loc->id ? 'selected' : '' }}>{{ $locName }}</option>
-                            @endforeach
-                        </select>
                     </div>
                 </div>
 

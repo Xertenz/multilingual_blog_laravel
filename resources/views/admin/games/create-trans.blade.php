@@ -105,6 +105,17 @@
                     </div>
                 </div>
 
+                <!-- Game Gallery -->
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-slate-600">Game Gallery</span>
+                    <livewire:admin.content-gallery
+                        :model-type="\App\Models\Game::class"
+                        :model-id="$game->id"
+                        collection="content_imgs"
+                        :key="'trans-create-gallery-game-'.$game->id"
+                    />
+                </div>
+
                 <!-- Content & Title Section with TinyMCE -->
                 <div class="border border-slate-200 p-4 rounded-xl bg-white mb-4">
                     <div class="mb-4">

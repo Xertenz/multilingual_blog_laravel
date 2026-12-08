@@ -112,6 +112,17 @@
                     </div>
                 </div>
 
+                <!-- Gme Gallery -->
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-slate-600">Game Gallery</span>
+                    <livewire:admin.content-gallery
+                        :model-type="\App\Models\Game::class"
+                        :model-id="$game_trans->game_id"
+                        collection="content_imgs"
+                        :key="'trans-edit-gallery-game-'.$game_trans->game_id"
+                    />
+                </div>
+
                 <!-- Content & Title Section with TinyMCE -->
                 <div class="border border-slate-200 p-4 rounded-xl bg-white mb-4">
                     <div class="mb-4">
@@ -138,23 +149,6 @@
 @endsection
 
 @push('scripts')
-    {{--
-    <script src="{{ asset('js/tinymce/tinymce.min.js') }}"></script>
-    <script>
-        @php
-            $game_content_imgs_info = [];
-            $i = 0;
-            foreach($game_content_imgs as $img) {
-                $game_content_imgs_info[$i]['id'] = $img->id;
-                $game_content_imgs_info[$i]['src'] = $img->getUrl();
-                $i++;
-            }
-        @endphp
-        const game_content_imgs_info = @json($game_content_imgs_info);
-    </script>
-    @vite(['resources/js/components/game-trans-add-edit.js'])
-    --}}
-
     <x-tinymce-gallery-editor
         selector="#description"
         :images="$game_content_imgs"

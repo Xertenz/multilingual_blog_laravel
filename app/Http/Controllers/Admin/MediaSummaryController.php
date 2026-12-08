@@ -5,10 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
-use App\Models\Location;
 use App\Models\MediaSummary;
-use App\Models\MediaSummaryCategory;
-use App\Models\MediaSummaryTag;
 use App\Models\Tag;
 use App\Services\ContentNotificationDispatcher;
 use Illuminate\Http\Request;
@@ -37,10 +34,8 @@ class MediaSummaryController extends Controller
     public function create(Request $request)
     {
         if (!$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
-            abort(403, 'غير مسموح لك بإنشاء ملخصات الوسائط.');
+            abort(403, 'You are not allowed to create media summaries.');
         }
-
-        $locations = Location::with('translations')->get();
 
         $categories = Category::where('section', 'media_summary')
             ->where('is_active', true)
@@ -52,13 +47,13 @@ class MediaSummaryController extends Controller
             ->with('translations')
             ->get();
 
-        return view('admin.media_summaries.create', compact('locations', 'categories', 'tags'));
+        return view('admin.media_summaries.create', compact('categories', 'tags'));
     }
 
     public function store(Request $request)
     {
         if (!$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
-            abort(403, 'غير مسموح لك بإنشاء ملخصات الوسائط.');
+            abort(403, 'You are not allowed to create media summaries.');
         }
 
         $status = ContentStatus::PENDING->value;
@@ -114,16 +109,14 @@ class MediaSummaryController extends Controller
 
     public function edit(Request $request, int $id)
     {
-        $mediaSummary = MediaSummary::with(['translations', 'media', 'tags', 'locations.translations'])->findOrFail($id);
+        $mediaSummary = MediaSummary::with(['translations', 'media', 'tags'])->findOrFail($id);
 
         if (
             !$request->user()->hasRole(['super-admin', 'editor'])
             && $mediaSummary->user_id !== $request->user()->id
         ) {
-            abort(403, 'غير مسموح لك بتعديل هذا الملخص.');
+            abort(403, 'You are not allowed to edit this media summary.');
         }
-
-        $locations = Location::with('translations')->get();
 
         $categories = Category::where('section', 'media_summary')
             ->where(function ($query) use ($mediaSummary) {
@@ -138,7 +131,7 @@ class MediaSummaryController extends Controller
             ->with('translations')
             ->get();
 
-        return view('admin.media_summaries.edit', compact('mediaSummary', 'locations', 'categories', 'tags'));
+        return view('admin.media_summaries.edit', compact('mediaSummary', 'categories', 'tags'));
     }
 
     public function update(Request $request, int $id)
@@ -149,7 +142,7 @@ class MediaSummaryController extends Controller
             !$request->user()->hasRole(['super-admin', 'editor'])
             && $summary->user_id !== $request->user()->id
         ) {
-            abort(403, 'غير مسموح لك بتحديث هذا الملخص.');
+            abort(403, 'You are not allowed to update this media summary.');
         }
 
         $status = $summary->status?->value ?? (string) $summary->status;
@@ -224,7 +217,7 @@ class MediaSummaryController extends Controller
         // ✅ المحرر/المدير: أي سجل. الكاتب: فقط سجله غير المنشور.
         if (!$request->user()->hasRole(['super-admin', 'editor'])) {
             if ($summary->user_id !== $request->user()->id || $summary->status === ContentStatus::PUBLISHED) {
-                abort(403, 'لا يمكنك حذف هذا الملخص.');
+                abort(403, 'You are not allowed to delete this media summary.');
             }
         }
 
@@ -285,7 +278,7 @@ class MediaSummaryController extends Controller
     public function pending(Request $request)
     {
         if (!$request->user()->hasRole(['super-admin', 'editor'])) {
-            abort(403, 'غير مسموح لك بمراجعة ملخصات الوسائط.');
+            abort(403, 'You are not allowed to review media summaries.');
         }
 
         $summaries = MediaSummary::with(['translations', 'author'])
@@ -299,7 +292,7 @@ class MediaSummaryController extends Controller
     public function approve(Request $request, int $id)
     {
         if (!$request->user()->hasRole(['super-admin', 'editor'])) {
-            abort(403, 'غير مسموح لك بالموافقة.');
+            abort(403, 'You are not allowed to approve media summaries.');
         }
 
         $summary = MediaSummary::findOrFail($id);
@@ -314,7 +307,7 @@ class MediaSummaryController extends Controller
     public function reject(Request $request, int $id)
     {
         if (!$request->user()->hasRole(['super-admin', 'editor'])) {
-            abort(403, 'غير مسموح لك بالرفض.');
+            abort(403, 'You are not allowed to reject media summaries.');
         }
 
         $summary = MediaSummary::findOrFail($id);

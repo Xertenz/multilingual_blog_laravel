@@ -47,11 +47,20 @@
                         <label class="input-label">Language <span class="required">*</span></label>
                         @php
                             $supportedLocales = \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getSupportedLocales();
+                            $existingLocales = $mediaSummary->translations
+                                ->where('id', '!=', $trans->id)
+                                ->pluck('locale')
+                                ->toArray();
                             $currentStatus = $trans->status?->value ?? $trans->status;
                         @endphp
                         <select name="locale" class="input-field cursor-pointer">
                             @foreach ($supportedLocales as $code => $props)
-                                <option value="{{ $code }}" {{ $trans->locale === $code ? 'selected' : '' }}>{{ $props['native'] }}</option>
+                                @php $isTaken = in_array($code, $existingLocales, true); @endphp
+                                <option value="{{ $code }}"
+                                        {{ old('locale', $trans->locale) === $code ? 'selected' : '' }}
+                                        {{ $isTaken ? 'disabled' : '' }}>
+                                    {{ $props['native'] }}@if($isTaken) — (exists) @endif
+                                </option>
                             @endforeach
                         </select>
                     </div>
@@ -99,6 +108,17 @@
                     </div>
                 </div>
 
+                <!-- Media Summary Gallery -->
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-slate-600">Media Summary Gallery</span>
+                    <livewire:admin.content-gallery
+                        :model-type="\App\Models\MediaSummary::class"
+                        :model-id="$mediaSummary->id"
+                        collection="content_imgs"
+                        :key="'trans-edit-gallery-media-summary-'.$mediaSummary->id"
+                    />
+                </div>
+
                 <div class="section-card">
                     <div class="section-title">
                         <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
@@ -132,26 +152,9 @@
 @endsection
 
 @push('scripts')
-    {{--
-    <script src="{{ asset('js/tinymce/tinymce.min.js') }}"></script>
-    <script>
-        @php
-            $article_content_imgs_info = [];
-            $i = 0;
-            foreach ($article_content_imgs as $img) {
-                $article_content_imgs_info[$i]['id'] = $img->id;
-                $article_content_imgs_info[$i]['src'] = $img->original_url;
-                $i++;
-            }
-        @endphp
-        const article_content_imgs_info = @json($article_content_imgs_info);
-    </script>
-    @vite(['resources/js/components/article-trans-add-edit.js'])
-    --}}
-
     <x-tinymce-gallery-editor
         selector="#review_analysis"
-        :images="$article_content_imgs"
+        :images="$summary_content_imgs"
         modal-title="Media Summary Photo Gallery"
         default-alt="Media summary image"
         wrapper-class="media-summary-image-wrapper"

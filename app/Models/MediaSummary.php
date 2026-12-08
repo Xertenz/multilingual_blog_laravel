@@ -36,35 +36,6 @@ class MediaSummary extends Model implements HasMedia
         return $this->hasOne(MediaSummaryTranslation::class)->where('locale', app()->getLocale());
     }
 
-    /*
-    public function location()
-    {
-        return $this->belongsTo(ArticleLocation::class, 'article_location_id');
-    }
-    */
-
-    // الربط مع الموقع الجغرافي
-    public function locations(): MorphMany
-    {
-        return $this->morphMany(Location::class, 'locatable');
-    }
-
-    /*
-    public function category(): BelongsTo
-    {
-        return $this->belongsTo(MediaSummaryCategory::class, 'media_summary_category_id');
-    }
-    public function tags(): BelongsToMany
-    {
-        return $this->belongsToMany(
-            MediaSummaryTag::class,
-            'media_summary_tag',
-            'media_summary_id',
-            'media_summary_tag_id'
-        )->withTimestamps();
-    }
-    */
-
     public function reactions(): MorphMany
     {
         return $this->morphMany(Reaction::class, 'reactionable');

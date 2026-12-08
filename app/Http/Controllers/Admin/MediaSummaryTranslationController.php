@@ -19,17 +19,17 @@ class MediaSummaryTranslationController extends Controller
     public function create(Request $request, int $media_summary_id)
     {
         if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
-            abort(403, 'غير مسموح لك بالوصول إلى هذه الصفحة.');
+            abort(403, 'You are not allowed to access this page.');
         }
 
         $mediaSummary = MediaSummary::with('translations')->findOrFail($media_summary_id);
-        $article_content_imgs = $mediaSummary->getMedia('content_imgs');
+        $summary_content_imgs = $mediaSummary->getMedia('content_imgs');
         $selectedLocale = $request->query('locale');
 
         return view('admin.media_summaries.create-trans', compact(
             'mediaSummary',
             'media_summary_id',
-            'article_content_imgs',
+            'summary_content_imgs',
             'selectedLocale'
         ));
     }
@@ -37,7 +37,7 @@ class MediaSummaryTranslationController extends Controller
     public function store(Request $request)
     {
         if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
-            abort(403, 'غير مسموح لك بإنشاء ترجمة جديدة.');
+            abort(403, 'You are not allowed to create a new translation.');
         }
 
         $status = ContentStatus::PENDING->value;
@@ -120,9 +120,9 @@ class MediaSummaryTranslationController extends Controller
             abort(403);
         }
 
-        $article_content_imgs = $mediaSummary->getMedia('content_imgs');
+        $summary_content_imgs = $mediaSummary->getMedia('content_imgs');
 
-        return view('admin.media_summaries.edit-trans', compact('trans', 'mediaSummary', 'article_content_imgs'));
+        return view('admin.media_summaries.edit-trans', compact('trans', 'mediaSummary', 'summary_content_imgs'));
     }
 
     public function update(Request $request, int $id)

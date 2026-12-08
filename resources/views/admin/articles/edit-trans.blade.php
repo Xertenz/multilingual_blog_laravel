@@ -290,6 +290,17 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Article Gallery -->
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-semibold text-slate-600">Article Gallery</span>
+                    <livewire:admin.content-gallery
+                        :model-type="\App\Models\Article::class"
+                        :model-id="$article_trans->article_id"
+                        collection="content_imgs"
+                        :key="'trans-edit-gallery-article-'.$article_trans->article_id"
+                    />
+                </div>
                 
                 <!-- Content Section -->
                 <div class="section-card">
