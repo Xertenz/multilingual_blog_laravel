@@ -115,6 +115,28 @@
                             </div>
                         </div>
 
+                        @php
+                            $currentTransStatus = $trans?->status instanceof \App\Enums\ContentStatus
+                                ? $trans->status->value
+                                : (string) ($trans?->status ?? \App\Enums\ContentStatus::DRAFT->value);
+                        @endphp
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Translation Status ({{ strtoupper($localeCode) }})</label>
+                            <select name="translations[{{ $localeCode }}][status]"
+                                    class="w-full rounded-lg border @error("translations.{$localeCode}.status") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                                @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                                    <option value="{{ $statusCase->value }}"
+                                        {{ old("translations.{$localeCode}.status", $currentTransStatus) === $statusCase->value ? 'selected' : '' }}>
+                                        {{ ucfirst($statusCase->value) }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error("translations.{$localeCode}.status")
+                                <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
+                            @enderror
+                        </div>
+
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 mb-1">Description ({{ strtoupper($localeCode) }})</label>
                             <textarea name="translations[{{ $localeCode }}][description]" rows="3"

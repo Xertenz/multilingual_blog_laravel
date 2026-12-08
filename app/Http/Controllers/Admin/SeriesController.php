@@ -56,7 +56,8 @@ class SeriesController extends Controller
             'translations' => 'required|array',
             'translations.*.title' => 'nullable|string|max:255',
             'translations.*.description' => 'nullable|string',
-            'translations.*.slug' => 'nullable|string|max:255|unique:series_translations,slug',
+            'translations.*.slug' => 'nullable|string|max:255',
+            'translations.*.status' => ['nullable', new Enum(ContentStatus::class)],
 
             'articles' => 'nullable|array',
             'articles.*' => 'exists:articles,id',
@@ -69,6 +70,28 @@ class SeriesController extends Controller
             'media_summaries' => 'nullable|array',
             'media_summaries.*' => 'exists:media_summaries,id',
         ]);
+
+        // التحقق من عدم تكرار الـ slug لكل لغة عند الإنشاء
+        foreach ($request->input('translations', []) as $localeCode => $transData) {
+            if (!empty(trim($transData['slug'] ?? ''))) {
+                $normalizedSlug = (string) Str::of(trim($transData['slug']))->slug('-');
+                $request->merge([
+                    'translations' => array_replace_recursive($request->input('translations', []), [
+                        $localeCode => ['slug' => $normalizedSlug],
+                    ]),
+                ]);
+
+                $request->validate([
+                    "translations.{$localeCode}.slug" => [
+                        'nullable',
+                        'string',
+                        'max:255',
+                        Rule::unique('series_translations', 'slug')
+                            ->where('locale', $localeCode),
+                    ],
+                ]);
+            }
+        }
 
         // التأكد من إدخال عنوان واحد على الأقل
         $hasAtLeastOneTitle = collect($request->input('translations', []))
@@ -96,11 +119,14 @@ class SeriesController extends Controller
                 $slugSource = !empty(trim($data['slug'] ?? '')) ? $data['slug'] : $data['title'];
                 $slug = (string) Str::of($slugSource)->slug('-');
 
+                $translationStatus = $data['status'] ?? ContentStatus::DRAFT->value;
+
                 $series->translations()->create([
                     'locale' => $locale,
                     'title' => trim($data['title']),
                     'description' => $data['description'] ?? null,
                     'slug' => trim($slug),
+                    'status' => $translationStatus,
                 ]);
             }
 
@@ -135,6 +161,7 @@ class SeriesController extends Controller
             'translations' => 'required|array',
             'translations.*.title' => 'nullable|string|max:255',
             'translations.*.description' => 'nullable|string',
+            'translations.*.status' => ['nullable', new Enum(ContentStatus::class)],
 
             'articles' => 'nullable|array',
             'articles.*' => 'exists:articles,id',
@@ -195,12 +222,15 @@ class SeriesController extends Controller
                 $slugSource = !empty(trim($data['slug'] ?? '')) ? $data['slug'] : $data['title'];
                 $slug = (string) Str::of($slugSource)->slug('-');
 
+                $translationStatus = $data['status'] ?? ContentStatus::DRAFT->value;
+
                 $series->translations()->updateOrCreate(
                     ['locale' => $locale],
                     [
                         'title' => trim($data['title']),
                         'description' => $data['description'] ?? null,
                         'slug' => trim($slug),
+                        'status' => $translationStatus,
                     ]
                 );
             }
