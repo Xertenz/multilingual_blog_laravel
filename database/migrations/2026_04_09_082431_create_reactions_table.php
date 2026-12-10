@@ -15,8 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users')->cascadeOnDelete();
             $table->morphs('reactionable');
-
-            //$table->enum('type', ['like', 'dislike', 'happy', 'sad', 'funny', 'love', 'angry']); // نوع التفاعل (like, dislike, funny, sad, etc.)
+            /*
             $table->enum('type', [
                 'like',
                 'dislike',
@@ -26,6 +25,8 @@ return new class extends Migration
                 'angry',
                 'mind_blown'
             ]);
+            */
+            $table->string('type', 20); // ['like', 'dislike',     'shocked', 'confused', 'sad', 'angry', 'mind_blown']
             $table->timestamps();
             $table->unique(['user_id', 'reactionable_id', 'reactionable_type'], 'user_reaction_unique');
         });

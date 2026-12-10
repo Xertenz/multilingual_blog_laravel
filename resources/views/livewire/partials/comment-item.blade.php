@@ -176,7 +176,7 @@
                     style="field-sizing: content;"
                 ></textarea>
 
-                @error('replyBody')
+                @error('editBody')
                     <p class="text-xs text-rose-400 mb-2">{{ $message }}</p>
                 @enderror
 

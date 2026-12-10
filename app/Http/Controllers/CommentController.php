@@ -19,6 +19,7 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class CommentController extends Controller
 {
+    /*
     private const ALLOWED_COMMENTABLES = [
         Article::class,
         Book::class,
@@ -93,7 +94,7 @@ class CommentController extends Controller
             'locale'           => ['nullable', 'string', Rule::in(LaravelLocalization::getSupportedLanguagesKeys())],
         ]);
 
-        /** @var class-string<\Illuminate\Database\Eloquent\Model> $commentableClass */
+        // @var class-string<\Illuminate\Database\Eloquent\Model> $commentableClass 
         $commentableClass = $validated['commentable_type'];
         $commentableModel = $commentableClass::findOrFail((int) $validated['commentable_id']);
 
@@ -226,4 +227,5 @@ class CommentController extends Controller
             'message' => 'Comment Deleted Successfully',
         ]);
     }
+    */
 }
