@@ -1,8 +1,14 @@
 @extends('layouts.main')
-@section('title', $caseStatus->label() . ($selectedCategory ? ' - ' . ($selectedCategory->translations->first()?->name ?? $selectedCategory->label) : '') . ' - ' . config('app.name', 'Shadow Files'))
+@php
+    $selectedCategoryName = $selectedCategory
+        ? ($selectedCategory->translations->first()?->name ?? $selectedCategory->label)
+        : null;
+@endphp
+
+@section('title', $pageHeading . ($selectedCategoryName ? ' - ' . $selectedCategoryName : '') . ' - ' . config('app.name', 'Shadow Files'))
 
 @section('meta_tags')
-    <meta name="description" content="{{ __(':status cases across the Shadow Files archive.', ['status' => $caseStatus->label()]) }}">
+    <meta name="description" content="{{ $metaDescription }}">
 @endsection
 
 @section('content')
@@ -15,21 +21,30 @@
                 <div class="flex items-center gap-2.5 flex-wrap">
                     <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
                     <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
-                        {{ $caseStatus->label() }}
+                        {{ $pageHeading }}
                     </h1>
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $caseStatus->badgeClasses() }}">
-                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                        <span>{{ strtoupper($caseStatus->value) }}</span>
-                    </span>
-                    @if($selectedCategory)
+
+                    @if($caseStatus)
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $caseStatus->badgeClasses() }}">
+                            <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                            <span>{{ strtoupper($caseStatus->value) }}</span>
+                        </span>
+                    @else
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800/90 text-slate-200 border-slate-700">
+                            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
+                            <span>ALL</span>
+                        </span>
+                    @endif
+
+                    @if($selectedCategoryName)
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-slate-900 text-red-400 border border-slate-800">
-                            {{ $selectedCategory->translations->first()?->name ?? $selectedCategory->label }}
+                            {{ $selectedCategoryName }}
                         </span>
                     @endif
                 </div>
 
                 <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
-                    {{ __('All published investigative files currently marked as :status.', ['status' => $caseStatus->label()]) }}
+                    {{ $pageDescription }}
                 </p>
             </div>
 
@@ -48,6 +63,11 @@
         <!-- شريط التنقل بين الحالات + فلتر الفئة -->
         <div class="bg-[#0a0f1f]/75 border-t border-slate-800/90 px-5 py-3 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div class="flex flex-wrap items-center gap-1.5">
+                <a href="{{ route('cases.status', array_filter(['status' => 'all', 'category_id' => $selectedCategory?->id])) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all {{ is_null($caseStatus) ? 'bg-red-600 text-white border-red-500 shadow-sm' : 'bg-slate-900/90 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200' }}">
+                    <span>{{ __('All') }}</span>
+                </a>
+
                 @foreach(\App\Enums\CaseStatus::cases() as $statusOption)
                     @php
                         $isCurrent = $caseStatus === $statusOption;
@@ -65,7 +85,7 @@
             </div>
 
             <!-- فلتر الفئة عبر category_id -->
-            <form method="GET" action="{{ route('cases.status', ['status' => $caseStatus->value]) }}" class="flex items-center gap-2">
+            <form method="GET" action="{{ route('cases.status', ['status' => $statusParam]) }}" class="flex items-center gap-2">
                 <label for="categoryFilter" class="text-xs font-semibold text-slate-400 shrink-0">
                     {{ __('Category') }}:
                 </label>
@@ -85,7 +105,7 @@
                 </select>
 
                 @if($selectedCategory)
-                    <a href="{{ route('cases.status', ['status' => $caseStatus->value]) }}"
+                    <a href="{{ route('cases.status', ['status' => $statusParam]) }}"
                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-red-400 border border-slate-800 transition-colors shrink-0">
                         {{ __('Reset') }}
                     </a>
@@ -108,6 +128,9 @@
                     $imageUrl = $media ? $media->getUrl('medium') : asset('images/default-article.jpg');
                     $catTrans = $article->category?->translations->firstWhere('locale', app()->getLocale())
                         ?? $article->category?->translations->first();
+                    $cardCaseStatus = $article->case_status instanceof \App\Enums\CaseStatus
+                        ? $article->case_status
+                        : \App\Enums\CaseStatus::tryFrom((string) ($article->case_status ?? ''));
                     $excerpt = $trans->meta_description ?? $trans->description ?? '';
                 @endphp
 
@@ -134,6 +157,16 @@
                             <span class="absolute top-3 right-3 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
                                 {{ $trans->created_at->format('M j, Y') }}
                             </span>
+
+                            <!-- شارة حالة القضية عند عرض الكل -->
+                            @if(is_null($caseStatus) && $cardCaseStatus)
+                                <div class="absolute bottom-3 left-3 z-10">
+                                    <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold border backdrop-blur-md {{ $cardCaseStatus->badgeClasses() }}">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                        <span>{{ $cardCaseStatus->label() }}</span>
+                                    </span>
+                                </div>
+                            @endif
                         </div>
 
                         <!-- محتوى البطاقة -->
@@ -168,7 +201,7 @@
                     {{ $selectedCategory ? __('No published cases match this status and category.') : __('No published cases found with this status yet.') }}
                 </p>
                 @if($selectedCategory)
-                    <a href="{{ route('cases.status', ['status' => $caseStatus->value]) }}"
+                    <a href="{{ route('cases.status', ['status' => $statusParam]) }}"
                        class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-red-400 border border-slate-800 transition-colors">
                         {{ __('Show All Categories') }}
                     </a>

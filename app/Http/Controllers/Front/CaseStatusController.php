@@ -14,15 +14,16 @@ class CaseStatusController extends Controller
 {
     public function index(Request $request, string $status)
     {
-        $caseStatus = CaseStatus::tryFrom(strtolower($status));
+        $normalizedStatus = strtolower($status);
+        $isAllCases = $normalizedStatus === 'all';
+        $caseStatus = $isAllCases ? null : CaseStatus::tryFrom($normalizedStatus);
 
-        if (!$caseStatus) {
+        if (!$isAllCases && !$caseStatus) {
             abort(404);
         }
 
         $currentLocale = LaravelLocalization::getCurrentLocale() ?: app()->getLocale();
         $publishedStatus = ContentStatus::PUBLISHED->value;
-
 
         $rawCategoryId = $request->query('category_id');
         $selectedCategory = null;
@@ -35,6 +36,7 @@ class CaseStatusController extends Controller
                 })
                 ->find((int) $rawCategoryId);
         }
+
         $categories = Category::where('section', 'article')
             ->where('is_active', true)
             ->whereHas('translations', function ($query) use ($currentLocale) {
@@ -48,7 +50,6 @@ class CaseStatusController extends Controller
             ->orderBy('sort_order')
             ->orderBy('id')
             ->get();
-
 
         $articles = Article::with([
             'translations' => function ($query) use ($currentLocale, $publishedStatus) {
@@ -66,7 +67,9 @@ class CaseStatusController extends Controller
             'author',
         ])
             ->where('status', $publishedStatus)
-            ->where('case_status', $caseStatus->value)
+            ->when($caseStatus, function ($query) use ($caseStatus) {
+                $query->where('case_status', $caseStatus->value);
+            })
             ->whereHas('translations', function ($query) use ($currentLocale, $publishedStatus) {
                 $query->where('locale', $currentLocale)
                     ->where('status', $publishedStatus);
@@ -78,6 +81,25 @@ class CaseStatusController extends Controller
             ->paginate(12)
             ->withQueryString();
 
-        return view('cases.index', compact('caseStatus', 'articles', 'categories', 'selectedCategory'));
+        $statusParam = $isAllCases ? 'all' : $caseStatus->value;
+        $pageHeading = $caseStatus ? $caseStatus->label() : __('All Cases');
+        $pageDescription = $caseStatus
+            ? __('All published investigative files currently marked as :status.', ['status' => $caseStatus->label()])
+            : __('All published investigative files across all case statuses.');
+        $metaDescription = $caseStatus
+            ? __(':status cases across the Shadow Files archive.', ['status' => $caseStatus->label()])
+            : __('All published cases across the Shadow Files archive.');
+
+        return view('cases.index', compact(
+            'caseStatus',
+            'isAllCases',
+            'statusParam',
+            'pageHeading',
+            'pageDescription',
+            'metaDescription',
+            'articles',
+            'categories',
+            'selectedCategory'
+        ));
     }
 }
