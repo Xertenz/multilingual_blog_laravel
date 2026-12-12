@@ -37,13 +37,13 @@
                     <x-follow-button type="article_category" :model="$category_trans->category" />
                 @endif
 
-                <span class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-lg border border-slate-800">
-                    {{ $articles->total() }} {{ __('Articles') }}
+                <span class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 text-gray-300 text-[11px] rounded-lg border border-slate-800">
+                    {{ trans_choice('pages/articles/category.articles_count', $articles->total(), ['count' => $articles->total()]) }}
                 </span>
 
                 <a href="{{ route('article-categories.index') }}"
                    class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-gray-300 text-[11px] font-medium rounded-lg border border-slate-800 transition-colors">
-                    {{ __('All Categories') }}
+                    {{ __('pages/articles/category.all_categories') }}
                 </a>
             </div>
         </div>
@@ -51,17 +51,19 @@
         <!-- شريط التصفية -->
         <div class="bg-[#0a0f1f]/75 border-t border-slate-800/90 px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="flex items-center gap-2 text-xs text-slate-400">
-                <span class="font-semibold text-slate-300">{{ __('Filter by Case Status') }}</span>
+                <span class="font-semibold text-slate-300">{{ __('pages/articles/category.filter_by_case_status') }}</span>
                 @if($activeCaseStatus)
                     <span class="text-slate-600">•</span>
-                    <span class="font-mono text-[11px] text-red-400">{{ $articles->total() }} {{ __('matching') }}</span>
+                    <span class="text-[11px] text-red-400">
+                        {{ trans_choice('pages/articles/category.matching_count', $articles->total(), ['count' => $articles->total()]) }}
+                    </span>
                 @endif
             </div>
 
             <div class="flex flex-wrap items-center gap-1.5">
                 <a href="{{ request()->fullUrlWithQuery(array_merge($baseQuery, ['case_status' => null])) }}"
                    class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all {{ is_null($activeCaseStatus) ? 'bg-red-600 text-white border-red-500 shadow-sm' : 'bg-slate-900/90 text-slate-300 border-slate-800 hover:border-slate-700 hover:text-white' }}">
-                    {{ __('All') }}
+                    {{ __('pages/articles/category.all') }}
                 </a>
 
                 @foreach(\App\Enums\CaseStatus::cases() as $statusOption)
@@ -119,8 +121,8 @@
                             @endif
 
                             <!-- شارة التاريخ أعلى اليمين -->
-                            <span class="absolute top-3 right-3 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
-                                {{ $trans->created_at->format('M j, Y') }}
+                            <span class="absolute top-3 right-3 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
+                                {{ $trans->created_at->translatedFormat('M j, Y') }}
                             </span>
                         </div>
 
@@ -130,19 +132,19 @@
                                 {{ $trans->title }}
                             </h2>
                             <p class="text-xs text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
-                                {{ $excerpt ? Str::limit(strip_tags($excerpt), 120) : __('No description provided.') }}
+                                {{ $excerpt ? Str::limit(strip_tags($excerpt), 120) : __('pages/articles/category.no_description') }}
                             </p>
                         </div>
                     </div>
 
                     <!-- الشريط السفلي — موحّد مع بقية البطاقات -->
                     <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
-                        <span class="font-mono truncate max-w-[120px]">
-                            ✍️ {{ $trans->author->name ?? $article->author->name ?? __('Investigator Team') }}
+                        <span class="truncate max-w-[120px]">
+                            ✍️ {{ $trans->author->name ?? $article->author->name ?? __('pages/articles/category.default_author') }}
                         </span>
 
                         <span class="text-red-500 font-semibold flex items-center gap-1 shrink-0">
-                            <span>{{ __('Read Article') }}</span>
+                            <span>{{ __('pages/articles/category.read_article') }}</span>
                             <svg class="w-4 h-4 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                             </svg>
@@ -153,12 +155,12 @@
         @empty
             <div class="col-span-full py-12 px-4 text-center bg-[#0f1526] border border-slate-800 rounded-xl space-y-3">
                 <p class="text-sm text-gray-400">
-                    {{ $activeCaseStatus ? __('No published articles match this case status.') : __('No published articles found in this category.') }}
+                    {{ $activeCaseStatus ? __('pages/articles/category.no_articles_for_status') : __('pages/articles/category.no_articles_in_category') }}
                 </p>
                 @if($activeCaseStatus)
                     <a href="{{ request()->fullUrlWithQuery(array_merge($baseQuery, ['case_status' => null])) }}"
                        class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-red-400 border border-slate-800 transition-colors">
-                        {{ __('Reset Filter') }}
+                        {{ __('pages/articles/category.reset_filter') }}
                     </a>
                 @endif
             </div>

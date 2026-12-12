@@ -83,7 +83,7 @@
                                     </div>
                                 @endif
                             </td>
-                            <td class="p-4 font-mono font-semibold text-indigo-600 whitespace-nowrap">
+                            <td class="p-4 font-semibold text-indigo-600 whitespace-nowrap">
                                 {{ $book->label }}
                             </td>
                             <td class="p-4 text-slate-600 whitespace-nowrap">

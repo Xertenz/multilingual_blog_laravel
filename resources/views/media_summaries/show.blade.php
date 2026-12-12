@@ -73,18 +73,18 @@
                         <x-follow-button
                             type="media_summary_category"
                             :model="$categoryObj"
-                            :follow-text="__('Follow Category')"
-                            :following-text="__('Following')" />
+                            :follow-text="__('pages/media-summaries/show.follow_category')"
+                            :following-text="__('pages/media-summaries/show.following')" />
                     </div>
                 @endif
 
                 @if($media_trans->mediaSummary->release_year)
-                    <span class="text-slate-400 text-xs font-mono">• {{ $media_trans->mediaSummary->release_year }}</span>
+                    <span class="text-slate-400 text-xs">• {{ $media_trans->mediaSummary->release_year }}</span>
                 @endif
 
                 @if($media_trans->mediaSummary->imdb_rating)
                     <span class="text-amber-400 text-xs font-bold flex items-center gap-1">
-                        ★ IMDb {{ $media_trans->mediaSummary->imdb_rating }}
+                        {{ __('pages/media-summaries/show.imdb_badge', ['rating' => $media_trans->mediaSummary->imdb_rating]) }}
                     </span>
                 @endif
             </div>
@@ -113,7 +113,7 @@
                         <svg class="w-4 h-4 mr-1.5 text-red-600 rtl:ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
-                        <span>Added: {{ $media_trans->created_at->format('F j, Y') }}</span>
+                        <span>{{ __('pages/media-summaries/show.added_date', ['date' => $media_trans->created_at->format('F j, Y')]) }}</span>
                     </div>
 
                     <div class="flex items-center">
@@ -121,7 +121,7 @@
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
                         </svg>
-                        <span>{{ $media_trans->views }} views</span>
+                        <span>{{ trans_choice('pages/media-summaries/show.views_count', $media_trans->views, ['count' => $media_trans->views]) }}</span>
                     </div>
                 </div>
 
@@ -137,13 +137,13 @@
             </div>
         </header>
 
-        @include('partials.author-card', ['uploader' => $media_trans->author, 'label' => __('Reviewed & Analyzed By')])
+        @include('partials.author-card', ['uploader' => $media_trans->author, 'label' => __('pages/media-summaries/show.reviewed_analyzed_by')])
 
         @if($media_trans->synopsis)
             <section class="mb-10">
                 <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-red-600"></span>
-                    Synopsis
+                    {{ __('pages/media-summaries/show.synopsis_heading') }}
                 </h2>
                 <div class="article-body text-slate-200 leading-relaxed space-y-4">
                     {!! nl2br(e($media_trans->synopsis)) !!}
@@ -155,7 +155,7 @@
             <section class="mb-10 bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6">
                 <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
-                    Review & Forensic Analysis
+                    {{ __('pages/media-summaries/show.review_analysis_heading') }}
                 </h2>
                 <div class="article-body text-slate-200 leading-relaxed space-y-4">
                     {!! $media_trans->review_analysis !!}
@@ -169,7 +169,7 @@
 
         @if($mediaTags->count() > 0)
             <div class="flex items-center gap-2 flex-wrap mb-8">
-                <span class="text-xs font-bold text-slate-400 uppercase mr-2">{{ __('Tags:') }}</span>
+                <span class="text-xs font-bold text-slate-400 uppercase mr-2">{{ __('pages/media-summaries/show.tags_label') }}</span>
                 @foreach($mediaTags as $tag)
                     @php
                         $tagTrans = $tag->translations->firstWhere('locale', app()->getLocale())
@@ -192,10 +192,10 @@
         <div class="mt-8 pt-6 border-t border-slate-800">
             <div class="flex flex-wrap items-center justify-between gap-6 bg-slate-900/20 p-4 rounded-xl">
                 <div class="flex items-center flex-wrap gap-2">
-                    <span class="text-slate-500 text-xs font-medium">Share:</span>
-                    <button onclick="shareOnTwitter()" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition">Twitter</button>
-                    <button onclick="shareOnFacebook()" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition">Facebook</button>
-                    <button onclick="copyLink()" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition">Copy Link</button>
+                    <span class="text-slate-500 text-xs font-medium">{{ __('pages/media-summaries/show.share_label') }}</span>
+                    <button onclick="shareOnTwitter()" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition">{{ __('pages/media-summaries/show.share_twitter') }}</button>
+                    <button onclick="shareOnFacebook()" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition">{{ __('pages/media-summaries/show.share_facebook') }}</button>
+                    <button onclick="copyLink()" class="px-2.5 py-1 text-xs rounded bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-white transition">{{ __('pages/media-summaries/show.copy_link') }}</button>
                 </div>
             </div>
         </div>
@@ -235,8 +235,8 @@
             if (typeof window.showToast === 'function') {
                 window.showToast({
                     icon: 'success',
-                    title: 'Copied',
-                    text: 'Link copied to clipboard!',
+                    title: @json(__('pages/media-summaries/show.copied_title')),
+                    text: @json(__('pages/media-summaries/show.copied_text')),
                 });
             }
         });

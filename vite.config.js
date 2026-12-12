@@ -11,6 +11,7 @@ export default defineConfig({
                 "resources/css/privacy.css",
                 "resources/css/terms.css",
                 "resources/css/contact.css",
+                "resources/css/about.css",
                 "resources/css/components/article-gallery.css",
                 "resources/css/components/article-trans-add-edit.css",
 

@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', 'Investigations & Cases Map')
+@section('title', __('map.page_title'))
 
 @push('styles')
     <!-- Leaflet CSS -->
@@ -48,17 +48,17 @@
             <div class="flex items-center gap-2">
                 <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
                 <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
-                    🗺️ Cases & Investigations Map
+                    🗺️ {{ __('map.heading') }}
                 </h1>
             </div>
             <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
-                Explore the geographic scope of real stories and events through the interactive map.
+                {{ __('map.subtitle') }}
             </p>
         </div>
 
         <div class="shrink-0 self-start sm:self-center">
-            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-md border border-slate-800">
-                {{ count($mapData) }} {{ __('Locations') }}
+            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] rounded-md border border-slate-800">
+                {{ trans_choice('map.locations_count', count($mapData), ['count' => count($mapData)]) }}
             </span>
         </div>
     </div>
@@ -77,6 +77,12 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             var mapLocations = @json($mapData);
+            var isRtl = document.documentElement.dir === 'rtl';
+            var popupAlignClass = isRtl ? 'text-right' : 'text-left';
+            var popupDirAttr = isRtl ? 'rtl' : 'ltr';
+            var popupBadgeText = @json(__('map.popup_badge'));
+            var readFullText = @json(__('map.read_full_investigation'));
+            var arrowSymbol = isRtl ? '&rarr;' : '&larr;';
 
             var defaultLat = 33.3152;
             var defaultLng = 44.3661;
@@ -91,15 +97,15 @@
 
             var bounds = [];
 
-function escapeHtml(value) {
-    if (!value) return '';
-    return String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
+            function escapeHtml(value) {
+                if (!value) return '';
+                return String(value)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#039;');
+            }
 
             mapLocations.forEach(function(item) {
                 var lat = item.latitude;
@@ -107,31 +113,31 @@ function escapeHtml(value) {
 
                 bounds.push([lat, lng]);
 
-var thumbHtml = item.thumb_url
-    ? `<div class="w-full h-28 rounded-lg overflow-hidden bg-slate-900 border border-slate-200/80 mb-2">
-           <img
-               src="${escapeHtml(item.thumb_url)}"
-               alt="${escapeHtml(item.article_title)}"
-               class="map-popup-img"
-               onerror="this.parentElement.style.display='none'"
-           />
-       </div>`
-    : '';
+                var thumbHtml = item.thumb_url
+                    ? `<div class="w-full h-28 rounded-lg overflow-hidden bg-slate-900 border border-slate-200/80 mb-2">
+                           <img
+                               src="${escapeHtml(item.thumb_url)}"
+                               alt="${escapeHtml(item.article_title)}"
+                               class="map-popup-img"
+                               onerror="this.parentElement.style.display='none'"
+                           />
+                       </div>`
+                    : '';
 
-var popupHtml = `
-        <div class="p-2 max-w-xs space-y-1.5 text-right dir-rtl">
-            ${thumbHtml}
-            <span class="text-[10px] font-bold text-indigo-600 uppercase bg-indigo-50 px-2 py-0.5 rounded inline-block">Case/Investigation</span>
-            <h3 class="font-bold text-sm text-slate-800 leading-snug mt-1">${escapeHtml(item.article_title)}</h3>
-            ${item.location_title !== item.article_title ? `<p class="text-xs font-semibold text-slate-600">📍 ${escapeHtml(item.location_title)}</p>` : ''}
-            ${item.description ? `<p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(item.description)}</p>` : ''}
-            <div class="pt-2 border-t border-slate-100 flex justify-end">
-                <a href="${escapeHtml(item.url)}" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800">
-                    Read full investigation &larr;
-                </a>
-            </div>
-        </div>
-    `;
+                var popupHtml = `
+                    <div dir="${popupDirAttr}" class="p-2 max-w-xs space-y-1.5 ${popupAlignClass}">
+                        ${thumbHtml}
+                        <span class="text-[10px] font-bold text-indigo-600 uppercase bg-indigo-50 px-2 py-0.5 rounded inline-block">${escapeHtml(popupBadgeText)}</span>
+                        <h3 class="font-bold text-sm text-slate-800 leading-snug mt-1">${escapeHtml(item.article_title)}</h3>
+                        ${item.location_title !== item.article_title ? `<p class="text-xs font-semibold text-slate-600">📍 ${escapeHtml(item.location_title)}</p>` : ''}
+                        ${item.description ? `<p class="text-xs text-slate-500 line-clamp-2">${escapeHtml(item.description)}</p>` : ''}
+                        <div class="pt-2 border-t border-slate-100 flex justify-end">
+                            <a href="${escapeHtml(item.url)}" class="inline-flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800">
+                                ${escapeHtml(readFullText)} ${arrowSymbol}
+                            </a>
+                        </div>
+                    </div>
+                `;
 
                 L.marker([lat, lng])
                     .addTo(map)

@@ -54,7 +54,7 @@
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @forelse($items as $item)
                         <tr class="hover:bg-slate-50/70 transition-colors" wire:key="tag-row-{{ $item->id }}">
-                            <td class="py-3 px-4 font-mono text-xs text-slate-500">#{{ $item->id }}</td>
+                            <td class="py-3 px-4 text-xs text-slate-500">#{{ $item->id }}</td>
 
                             {{-- Section Badge --}}
                             <td class="py-3 px-4">
@@ -76,7 +76,7 @@
                                                 {{ strtoupper($code) }}
                                             </span>
                                         @else
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-mono bg-red-50 text-red-400 border border-dashed border-red-200 rounded-lg"
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 text-xs bg-red-50 text-red-400 border border-dashed border-red-200 rounded-lg"
                                                   title="{{ __('Missing translation') }}">
                                                 {{ strtoupper($code) }}
                                             </span>

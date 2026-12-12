@@ -90,7 +90,7 @@
                                         {{ $catTrans->name }}
                                     </span>
                                 @endif
-                                <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                                <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
                                     {{ $artTrans->created_at->format('M d, Y') }}
                                 </span>
                             </div>
@@ -104,7 +104,7 @@
                             </div>
                         </div>
                         <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
-                            <span class="font-mono">{{ number_format($artTrans->views ?? 0) }} views</span>
+                            <span class="">{{ number_format($artTrans->views ?? 0) }} views</span>
                             <span class="text-red-500 font-semibold flex items-center gap-1 shrink-0">
                                 <span>Read More</span>
                                 <svg class="w-4 h-4 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -151,7 +151,7 @@
                                         {{ $catTrans->name ?? $book->category->label }}
                                     </span>
                                 @endif
-                                <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                                <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
                                     {{ $book->published_year ?? '-' }}
                                 </span>
                             </div>
@@ -166,7 +166,7 @@
                             </div>
                         </div>
                         <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs">
-                            <span class="text-emerald-400 font-bold font-mono">{{ $bookTrans->price ? $bookTrans->price . ' ' . ($bookTrans->currency ?? 'USD') : 'Free' }}</span>
+                            <span class="text-emerald-400 font-bold">{{ $bookTrans->price ? $bookTrans->price . ' ' . ($bookTrans->currency ?? 'USD') : 'Free' }}</span>
                             <span class="text-red-500 font-semibold flex items-center gap-1 shrink-0">
                                 <span>Read Summary</span>
                                 <svg class="w-4 h-4 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -208,7 +208,7 @@
                                         {{ $catTrans->name ?? $game->category->label }}
                                     </span>
                                 @endif
-                                <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                                <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
                                     {{ $game->published_year ?? '-' }}
                                 </span>
                             </div>
@@ -223,7 +223,7 @@
                             </div>
                         </div>
                         <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs">
-                            <span class="text-emerald-400 font-bold font-mono">{{ $gameTrans->price ? $gameTrans->price . ' ' . ($gameTrans->currency ?? 'USD') : 'Free' }}</span>
+                            <span class="text-emerald-400 font-bold">{{ $gameTrans->price ? $gameTrans->price . ' ' . ($gameTrans->currency ?? 'USD') : 'Free' }}</span>
                             <span class="text-red-500 font-semibold flex items-center gap-1 shrink-0">
                                 <span>Read Review</span>
                                 <svg class="w-4 h-4 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -282,7 +282,7 @@
                             </div>
                         </div>
                         <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
-                            <span class="font-mono">🎬 Analysis</span>
+                            <span class="">🎬 Analysis</span>
                             <span class="text-red-500 font-semibold flex items-center gap-1 shrink-0">
                                 <span>Read Analysis</span>
                                 <svg class="w-4 h-4 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">

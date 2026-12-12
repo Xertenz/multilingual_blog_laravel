@@ -1,16 +1,15 @@
 <?php
-// lang/en/about.php
 
 return [
     'title' => 'About Crime Chronicles',
     'subtitle' => 'Uncovering the truth behind the world\'s most baffling mysteries',
     'confidential_stamp' => 'CLASSIFIED',
-    
+
     'hero' => [
         'title' => 'The Investigation Begins',
         'description' => 'Since 1985, we have dedicated ourselves to documenting, analyzing, and investigating the most perplexing criminal cases from around the globe.',
     ],
-    
+
     'mission' => [
         'title' => 'Our Mission',
         'content' => 'To shine a light into the darkest corners of criminal justice, bringing clarity to confusion and answers to the unanswered. We believe every victim deserves justice, and every mystery deserves to be solved.',
@@ -19,9 +18,9 @@ return [
             'Analyze evidence with expert investigators',
             'Present facts without sensationalism',
             'Engage the public in solving mysteries',
-        ]
+        ],
     ],
-    
+
     'team' => [
         'title' => 'The Investigation Team',
         'description' => 'A dedicated group of journalists, former investigators, and forensic experts working together to uncover the truth.',
@@ -50,9 +49,9 @@ return [
                 'bio' => 'Pulitzer Prize-winning journalist specializing in cold case investigations.',
                 'expertise' => 'Research, Interviews, Document Analysis',
             ],
-        ]
+        ],
     ],
-    
+
     'history' => [
         'title' => 'Our History',
         'content' => 'What started as a small blog in 1985 has grown into one of the most respected resources for true crime investigation. Over the decades, we have:',
@@ -63,9 +62,9 @@ return [
             '2015: Published our first book on unsolved mysteries',
             '2020: Reached 1 million monthly readers',
             '2024: Expanded to 7 languages with investigators worldwide',
-        ]
+        ],
     ],
-    
+
     'approach' => [
         'title' => 'Our Approach',
         'content' => 'We believe in thorough, unbiased investigation. Each case we cover undergoes:',
@@ -74,37 +73,37 @@ return [
             'Expert Analysis' => 'Consulting with specialists in relevant fields',
             'Fact Verification' => 'Cross-referencing multiple sources',
             'Documentation' => 'Presenting findings in a clear, accessible format',
-        ]
+        ],
     ],
-    
+
     'values' => [
         'title' => 'Our Values',
         'items' => [
             [
                 'title' => 'Truth',
-                'description' => 'We are committed to factual accuracy above all else.'
+                'description' => 'We are committed to factual accuracy above all else.',
             ],
             [
                 'title' => 'Respect',
-                'description' => 'We treat victims and their families with dignity.'
+                'description' => 'We treat victims and their families with dignity.',
             ],
             [
                 'title' => 'Integrity',
-                'description' => 'We maintain the highest ethical standards.'
+                'description' => 'We maintain the highest ethical standards.',
             ],
             [
                 'title' => 'Justice',
-                'description' => 'We believe every case deserves attention.'
+                'description' => 'We believe every case deserves attention.',
             ],
-        ]
+        ],
     ],
-    
+
     'join' => [
         'title' => 'Join the Investigation',
         'content' => 'Have information about a case? Want to contribute your expertise?',
         'button' => 'Contact Our Team',
     ],
-    
+
     'stats' => [
         'cases' => 'Cold Cases',
         'experts' => 'Expert Investigators',
@@ -115,7 +114,6 @@ return [
             'experts' => '25+',
             'readers' => '1M+',
             'languages' => '7',
-        ]
+        ],
     ],
 ];
-?>

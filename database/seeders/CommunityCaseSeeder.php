@@ -28,7 +28,7 @@ class CommunityCaseSeeder extends Seeder
             CommunityCase::create([
                 'user_id' => $user->id,
                 'category_id' => $category->id,
-                'locale' => app()->getLocale(),
+                'locale' => 'ar', //app()->getLocale(),
                 'title' => 'قضية تجريبية: سرقة لوحة الموناليزا الغامضة',
                 'slug' => Str::slug('قضية تجريبية سرقة لوحة الموناليزا الغامضة') . '-' . uniqid(),
                 'body' => '<p>هذه قضية تجريبية تم إنشاؤها تلقائياً عبر الـ Seeder لغرض اختبار العرض والتعليقات والتحليل المجتمعي.</p><p>تفاصيل الأدلة تشير إلى وجود ثغرة أمنية في المعرض وتواطؤ خفي.</p>',

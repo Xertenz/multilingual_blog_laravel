@@ -47,7 +47,7 @@
                         @endphp
                         <tr class="hover:bg-slate-50/70 transition-colors">
                             {{-- ID --}}
-                            <td class="py-3.5 px-6 font-mono text-xs text-slate-500 whitespace-nowrap">
+                            <td class="py-3.5 px-6 text-xs text-slate-500 whitespace-nowrap">
                                 #{{ $item->id }}
                             </td>
 

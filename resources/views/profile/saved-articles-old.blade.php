@@ -78,7 +78,7 @@
                                         @endif
 
                                         <!-- 📅 شارة تاريخ النشر في أعلى اليمين -->
-                                        <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                                        <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
                                             {{ $translation->created_at->format('M d, Y') }}
                                         </span>
                                     </div>
@@ -98,7 +98,7 @@
 
                                 <!-- شريط الكاتب وزر القراءة في الأسفل -->
                                 <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
-                                    <span class="font-mono truncate max-w-[120px]">
+                                    <span class="truncate max-w-[120px]">
                                         ✍️
                                         @if($authorId)
                                             <a href="{{ route('authors.show', $authorId) }}" class="hover:text-red-400 transition-colors underline decoration-slate-700 hover:decoration-red-400">
@@ -119,7 +119,7 @@
 
                                 <!-- 🗑️ شريط الحذف وتاريخ الترجمة (داخل البطاقة) -->
                                 <div class="px-4 pb-4 flex items-center justify-between text-xs border-t border-slate-800/80 pt-3">
-                                    <span class="text-slate-500 font-mono">
+                                    <span class="text-slate-500">
                                         {{ $translation->created_at->format('M j, Y') }}
                                     </span>
 

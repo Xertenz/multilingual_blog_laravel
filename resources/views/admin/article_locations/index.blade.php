@@ -97,7 +97,7 @@
                                                 <span class="font-bold text-slate-800 block">
                                                     {{ $loc->translation->title ?? '📍 (Untitled Location)' }}
                                                 </span>
-                                                <span class="text-[10px] font-mono text-slate-400">Lat: {{ $loc->latitude }}, Lng: {{ $loc->longitude }}</span>
+                                                <span class="text-[10px] text-slate-400">Lat: {{ $loc->latitude }}, Lng: {{ $loc->longitude }}</span>
                                             </div>
                                             <div class="flex items-center gap-1">
                                                 <button type="button" @click="editingLocation = {{ $loc->id }}" class="bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-2 py-1 rounded text-xs font-semibold">
@@ -126,11 +126,11 @@
                                                     <div class="grid grid-cols-2 gap-2">
                                                         <div>
                                                             <label class="block text-[11px] text-slate-500 mb-1">Latitude</label>
-                                                            <input type="text" name="latitude" value="{{ $loc->latitude }}" class="w-full rounded-lg border border-slate-300 text-xs py-1.5 px-2.5 font-mono">
+                                                            <input type="text" name="latitude" value="{{ $loc->latitude }}" class="w-full rounded-lg border border-slate-300 text-xs py-1.5 px-2.5">
                                                         </div>
                                                         <div>
                                                             <label class="block text-[11px] text-slate-500 mb-1">Longitude</label>
-                                                            <input type="text" name="longitude" value="{{ $loc->longitude }}" class="w-full rounded-lg border border-slate-300 text-xs py-1.5 px-2.5 font-mono">
+                                                            <input type="text" name="longitude" value="{{ $loc->longitude }}" class="w-full rounded-lg border border-slate-300 text-xs py-1.5 px-2.5">
                                                         </div>
                                                     </div>
 
@@ -179,11 +179,11 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-indigo-50/50 p-3 rounded-xl border border-indigo-100">
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Latitude <span class="text-[10px] text-slate-400">(Click map or type manually)</span></label>
-                                <input type="text" name="latitude" id="lat_input" class="w-full bg-white rounded-lg border border-slate-300 text-xs py-2 px-3 outline-none focus:border-indigo-500 font-mono" placeholder="33.3152..." required>
+                                <input type="text" name="latitude" id="lat_input" class="w-full bg-white rounded-lg border border-slate-300 text-xs py-2 px-3 outline-none focus:border-indigo-500" placeholder="33.3152..." required>
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">Longitude <span class="text-[10px] text-slate-400">(Click map or type manually)</span></label>
-                                <input type="text" name="longitude" id="lng_input" class="w-full bg-white rounded-lg border border-slate-300 text-xs py-2 px-3 outline-none focus:border-indigo-500 font-mono" placeholder="44.3661..." required>
+                                <input type="text" name="longitude" id="lng_input" class="w-full bg-white rounded-lg border border-slate-300 text-xs py-2 px-3 outline-none focus:border-indigo-500" placeholder="44.3661..." required>
                             </div>
                         </div>
 

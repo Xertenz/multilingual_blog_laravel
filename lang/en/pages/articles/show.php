@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'browse_status_cases' => 'Browse all :status cases',
+    'view_all_status_cases' => 'View all :status cases',
+    'default_author' => 'Investigator Team',
+    'min_read' => ':minutes min read',
+    'saved' => 'Saved',
+    'save' => 'Save',
+    'timeline' => 'Timeline',
+    'more_in' => 'More in:',
+    'follow_category' => 'Follow Category',
+    'following' => 'Following',
+    'tags' => 'Tags',
+    'share' => 'Share:',
+    'twitter' => 'Twitter',
+    'facebook' => 'Facebook',
+    'copy_link' => 'Copy Link',
+    'previous_case' => 'Previous Case',
+    'next_case' => 'Next Case',
+    'related_articles' => 'Related Articles',
+    'view_all_in' => 'View All in :category',
+    'no_image' => 'No Image',
+    'copied_title' => 'Copied',
+    'copied_text' => 'Link copied to clipboard!',
+];

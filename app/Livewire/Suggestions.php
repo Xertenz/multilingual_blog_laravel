@@ -24,10 +24,21 @@ class Suggestions extends Component
     public $mySuggestionsOnly = false; // فلتر مقترحات العضو الحالي
     public $showModal = false;
 
-    protected $rules = [
-        'title'       => 'required|string|min:5|max:150',
-        'description' => 'nullable|string|max:1000',
-    ];
+    protected function rules(): array
+    {
+        return [
+            'title'       => 'required|string|min:5|max:150',
+            'description' => 'nullable|string|max:1000',
+        ];
+    }
+
+    protected function validationAttributes(): array
+    {
+        return [
+            'title'       => __('pages/suggestions.field_title'),
+            'description' => __('pages/suggestions.field_description'),
+        ];
+    }
 
     public function mount()
     {
@@ -122,11 +133,10 @@ class Suggestions extends Component
             // Show Sweet Alert
             $this->dispatch('swal', [
                 'icon'  => 'success',
-                'title' => __('Updated!') ?? 'تم التحديث',
-                'text'  => __('Suggestion updated successfully.') ?? 'تم تحديث اقتراحك بنجاح.',
+                'title' => __('pages/suggestions.updated_title'),
+                'text'  => __('pages/suggestions.updated_text'),
             ]);
 
-            //session()->flash('message', __('Suggestion updated successfully.') ?? 'تم تحديث اقتراحك بنجاح.');
             return;
         }
 
@@ -143,11 +153,9 @@ class Suggestions extends Component
         // Show Sweet Alert
         $this->dispatch('swal', [
             'icon'  => 'success',
-            'title' => __('Submitted!') ?? 'تم الإرسال',
-            'text'  => __('nav.suggestion_submitted_success') ?? 'تم تقديم اقتراحك بنجاح وهو قيد المراجعة.',
+            'title' => __('pages/suggestions.submitted_title'),
+            'text'  => __('pages/suggestions.submitted_text'),
         ]);
-
-        //session()->flash('message', __('nav.suggestion_submitted_success') ?? 'تم تقديم اقتراحك بنجاح وهو قيد المراجعة.');
     }
 
     public function deleteSuggestion(int $suggestionId)
@@ -169,10 +177,9 @@ class Suggestions extends Component
         $suggestion->delete();
         $this->dispatch('swal', [
             'icon'  => 'success',
-            'title' => __('Deleted!') ?? 'تم الحذف',
-            'text'  => __('Suggestion deleted successfully.') ?? 'تم حذف اقتراحك بنجاح.',
+            'title' => __('pages/suggestions.deleted_title'),
+            'text'  => __('pages/suggestions.deleted_text'),
         ]);
-        //session()->flash('message', __('Suggestion deleted successfully.') ?? 'تم حذف اقتراحك بنجاح.');
     }
 
     public function render()

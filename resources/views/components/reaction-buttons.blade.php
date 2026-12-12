@@ -48,7 +48,7 @@
                                      class="w-5 h-5 {{ $hasLiked ? 'hidden' : '' }}" />
             <x-heroicon-s-hand-thumb-up id="{{ $type }}-like-icon-solid-{{ $modelId }}"
                                      class="w-5 h-5 {{ $hasLiked ? '' : 'hidden' }}" />
-            <span id="{{ $type }}-like-count-{{ $modelId }}" class="font-mono">({{ $likesCount }})</span>
+            <span id="{{ $type }}-like-count-{{ $modelId }}" class="">({{ $likesCount }})</span>
         </button>
 
         <span class="text-slate-600 px-1">|</span>
@@ -67,14 +67,14 @@
                                        class="w-5 h-5 {{ $hasDisliked ? 'hidden' : '' }}" />
             <x-heroicon-s-hand-thumb-down id="{{ $type }}-dislike-icon-solid-{{ $modelId }}"
                                        class="w-5 h-5 {{ $hasDisliked ? '' : 'hidden' }}" />
-            <span id="{{ $type }}-dislike-count-{{ $modelId }}" class="font-mono">({{ $dislikesCount }})</span>
+            <span id="{{ $type }}-dislike-count-{{ $modelId }}" class="">({{ $dislikesCount }})</span>
         </button>
     @else
         <a href="{{ $loginUrl }}"
            title="{{ __('Log in to like') }}"
            class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-400 hover:text-emerald-400 hover:bg-slate-800/70 rounded-lg border border-transparent transition duration-200">
             <x-heroicon-o-hand-thumb-up class="w-5 h-5" />
-            <span class="font-mono">({{ $likesCount }})</span>
+            <span class="">({{ $likesCount }})</span>
         </a>
 
         <span class="text-slate-600 px-1">|</span>
@@ -83,7 +83,7 @@
            title="{{ __('Log in to dislike') }}"
            class="flex items-center gap-2 px-3.5 py-2 text-xs font-semibold text-gray-400 hover:text-rose-400 hover:bg-slate-800/70 rounded-lg border border-transparent transition duration-200">
             <x-heroicon-o-hand-thumb-down class="w-5 h-5" />
-            <span class="font-mono">({{ $dislikesCount }})</span>
+            <span class="">({{ $dislikesCount }})</span>
         </a>
     @endauth
 </div>

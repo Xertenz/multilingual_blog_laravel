@@ -1,19 +1,17 @@
 <section class="mt-16 pt-8 border-t border-gray-800">
     
     @php
-    /*
-        $totalComments = \App\Models\Comment::where([
-            'commentable_type' => \App\Models\Article::class,
-            'commentable_id'=> $articleId
-        ])->count();
-        */
         $totalComments = $model->comments()->count();
     @endphp
 
     @if ($totalComments > 0)
-        <h2 class="text-xl font-bold text-white mb-6">Comments ({{ $totalComments }})</h2>
+        <h2 class="text-xl font-bold text-white mb-6">
+            {{ trans_choice('components/comments.comments_count', $totalComments, ['count' => $totalComments]) }}
+        </h2>
     @else
-        <h2 class="text-xl font-bold text-gray-400 mb-6 italic">No comments yet</h2>
+        <h2 class="text-xl font-bold text-gray-400 mb-6 italic">
+            {{ __('components/comments.no_comments_yet') }}
+        </h2>
     @endif
 
     <!-- نموذج إضافة تعليق جديد -->
@@ -23,26 +21,34 @@
                 
                 <!-- أزرار اختيار نوع التعليق -->
                 <div class="flex flex-wrap items-center gap-2 mb-2">
-                    <span class="text-xs text-slate-400 font-medium">Type:</span>
+                    <span class="text-xs text-slate-400 font-medium">{{ __('components/comments.type_label') }}</span>
                     
-                    <label class="cursor-pointer text-xs px-2.5 py-1 rounded-md border transition"
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border transition"
                            :class="$wire.newCommentType === 'comment' ? 'bg-slate-700 text-white border-slate-600' : 'bg-slate-800/50 text-slate-400 border-slate-700'">
-                        <input type="radio" wire:model="newCommentType" value="comment" class="hidden"> 💬 Comment
+                        <input type="radio" wire:model="newCommentType" value="comment" class="hidden">
+                        <span>💬</span>
+                        <span>{{ __('components/comments.types.comment') }}</span>
                     </label>
 
-                    <label class="cursor-pointer text-xs px-2.5 py-1 rounded-md border transition"
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border transition"
                            :class="$wire.newCommentType === 'evidence' ? 'bg-red-950/80 text-red-400 border-red-800' : 'bg-slate-800/50 text-slate-400 border-slate-700'">
-                        <input type="radio" wire:model="newCommentType" value="evidence" class="hidden"> 🔍 Evidence
+                        <input type="radio" wire:model="newCommentType" value="evidence" class="hidden">
+                        <span>🔎</span>
+                        <span>{{ __('components/comments.types.evidence') }}</span>
                     </label>
 
-                    <label class="cursor-pointer text-xs px-2.5 py-1 rounded-md border transition"
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border transition"
                            :class="$wire.newCommentType === 'hint' ? 'bg-amber-950/80 text-amber-400 border-amber-800' : 'bg-slate-800/50 text-slate-400 border-slate-700'">
-                        <input type="radio" wire:model="newCommentType" value="hint" class="hidden"> 💡 Hint
+                        <input type="radio" wire:model="newCommentType" value="hint" class="hidden">
+                        <span>💡</span>
+                        <span>{{ __('components/comments.types.hint') }}</span>
                     </label>
 
-                    <label class="cursor-pointer text-xs px-2.5 py-1 rounded-md border transition"
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-md border transition"
                            :class="$wire.newCommentType === 'question' ? 'bg-sky-950/80 text-sky-400 border-sky-800' : 'bg-slate-800/50 text-slate-400 border-slate-700'">
-                        <input type="radio" wire:model="newCommentType" value="question" class="hidden"> ❓ Question
+                        <input type="radio" wire:model="newCommentType" value="question" class="hidden">
+                        <span>❓</span>
+                        <span>{{ __('components/comments.types.question') }}</span>
                     </label>
                 </div>
 
@@ -60,22 +66,24 @@
                     wire:model="newCommentBody"
                     @keydown.enter.prevent="$wire.addComment()"
                     rows="4"
-                    placeholder="Write a public comment and press Enter..."
+                    placeholder="{{ __('components/comments.new_placeholder') }}"
                     class="w-full text-slate-200 bg-slate-800 placeholder-slate-500 py-3 px-4 rounded-xl border border-slate-700 transition duration-200 focus:border-red-600 focus:outline-none focus:ring-0 text-sm"
                     style="field-sizing: content;"
                 ></textarea>
-                <div class="flex justify-end">
-                    <button type="submit" class="bg-sky-600 hover:bg-sky-700 text-white font-semibold text-xs py-2 px-4 rounded-md transition duration-150">
-                        Add Comment
+                <div class="flex justify-start">
+                    <button type="submit"
+                            wire:loading.attr="disabled"
+                            class="bg-red-600 hover:bg-red-700 disabled:opacity-50 text-white font-semibold text-xs py-2 px-4 rounded-lg transition duration-200 cursor-pointer">
+                        {{ __('components/comments.add_comment') }}
                     </button>
                 </div>
             </form>
         @else
             <div class="flex items-center justify-between gap-3 text-xs text-slate-400">
-                <span>{{ __('Please log in to post a comment, evidence, or hint.') }}</span>
+                <span>{{ __('components/comments.login_prompt') }}</span>
                 <a href="{{ route('login') }}"
                 class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold transition shrink-0">
-                    {{ __('Log in') }}
+                    {{ __('components/comments.log_in') }}
                 </a>
             </div>
         @endauth

@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'comments_count' => '{0} لا توجد تعليقات|{1} تعليق واحد|{2} تعليقان|[3,10] :count تعليقات|[11,*] :count تعليقاً',
+    'no_comments_yet' => 'لا توجد تعليقات بعد. ابدأ النقاش.',
+    'type_label' => 'النوع:',
+    'types' => [
+        'comment' => 'تعليق',
+        'evidence' => 'دليل',
+        'hint' => 'تلميح',
+        'question' => 'سؤال',
+    ],
+    'new_placeholder' => 'اكتب تعليقاً... يمكنك استخدام @username للإشارة إلى عضو.',
+    'add_comment' => 'نشر التعليق',
+    'login_prompt' => 'سجّل الدخول للمشاركة في النقاش وإضافة التعليقات.',
+    'log_in' => 'تسجيل الدخول',
+    'deleted_account' => 'حساب محذوف',
+    'reply_action' => 'رد',
+    'edit_action' => 'تعديل',
+    'delete_action' => 'حذف',
+    'delete_confirm' => 'هل أنت متأكد من حذف هذا التعليق؟',
+    'update_button' => 'تحديث',
+    'reply_button' => 'إرسال الرد',
+    'close_button' => 'إلغاء',
+    'reply_placeholder' => 'اكتب رداً...',
+    'account_restricted' => 'حسابك مقيّد حالياً.',
+    'banned_message' => 'لا يمكن لحسابك تنفيذ هذا الإجراء: :reason',
+    'rate_limit' => 'طلبات كثيرة جداً. يرجى الانتظار :seconds ثانية.',
+    'empty_comment_error' => 'لا يمكن أن يكون التعليق فارغاً.',
+    'empty_reply_error' => 'لا يمكن أن يكون الرد فارغاً.',
+];

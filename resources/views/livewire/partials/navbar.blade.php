@@ -54,22 +54,22 @@ new class extends Component {
         $currentLocale = LaravelLocalization::getCurrentLocale();
         $sectionsConfig = [
             'article' => [
-                'label' => __('Articles'),
+                'label' => __('components/navbar.articles'),
                 'show_route' => 'article-categories.show',
                 'index_route' => 'article-categories.index',
             ],
             'book' => [
-                'label' => __('Books'),
+                'label' => __('components/navbar.books'),
                 'show_route' => 'book-categories.show',
                 'index_route' => 'book-categories.index',
             ],
             'game' => [
-                'label' => __('Games'),
+                'label' => __('components/navbar.games'),
                 'show_route' => 'game-categories.show',
                 'index_route' => 'game-categories.index',
             ],
             'media_summary' => [
-                'label' => __('Media Summaries'),
+                'label' => __('components/navbar.media_summaries'),
                 'show_route' => 'media-summary-categories.show',
                 'index_route' => 'media-summary-categories.index',
             ],
@@ -194,7 +194,7 @@ new class extends Component {
                         <!-- Logo -->
                         <a href="{{ url('/') }}" class="flex items-center group flex-shrink-0">
                             <img src="{{ asset('images/default-logo.png') }}"
-                                alt="{{ __('Shadow Files') }}"
+                                alt="{{ __('components/navbar.brand_name') }}"
                                 class="h-9 w-auto rounded-lg object-contain border border-slate-800 group-hover:border-red-600/60 transition">
                         </a>
 
@@ -204,7 +204,7 @@ new class extends Component {
                             <!-- 1. قائمة التصنيفات المنظمة حسب القسم (Categories) -->
                             <div class="relative" x-data="{ open: false }" @mouseleave="open = false">
                                 <button @mouseenter="open = true" @click="open = !open" type="button" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
-                                    <span>{{ __('nav.categories') }}</span>
+                                    <span>{{ __('components/navbar.categories') }}</span>
                                     <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                     </svg>
@@ -219,6 +219,15 @@ new class extends Component {
                                      x-transition:leave-end="opacity-0 scale-95"
                                      class="absolute left-0 rtl:right-0 rtl:left-auto top-full pt-2 w-72 bg-[#0f1526] border border-slate-800 rounded-xl shadow-2xl shadow-black/90 z-50" x-cloak>
                                     <div class="categories-scroll-container p-2.5 space-y-3 max-h-96 overflow-y-auto">
+                                        <!-- رابط صفحة عرض جميع فئات الأقسام -->
+                                        <a href="{{ route('categories.index') }}"
+                                        class="flex items-center justify-between px-3 py-2 text-xs font-bold text-red-400 hover:text-red-300 bg-red-950/25 hover:bg-red-950/45 border border-red-900/30 rounded-lg transition">
+                                            <span class="flex items-center gap-1.5">
+                                                <span>📁</span>
+                                                <span>{{ __('components/navbar.view_all_categories') }}</span>
+                                            </span>
+                                            <span>&rarr;</span>
+                                        </a>
                                         @forelse($navSections as $sectionKey => $section)
                                             <div class="{{ !$loop->first ? 'pt-2 border-t border-slate-800/70' : '' }}">
                                                 <div class="flex items-center justify-between px-2.5 py-1 mb-1">
@@ -227,7 +236,7 @@ new class extends Component {
                                                     </span>
                                                     <a href="{{ $section['index_url'] }}"
                                                        class="text-[10px] font-semibold text-slate-400 hover:text-white transition">
-                                                        {{ __('All') }} &rarr;
+                                                        {{ __('components/navbar.all') }} &rarr;
                                                     </a>
                                                 </div>
 
@@ -242,13 +251,13 @@ new class extends Component {
                                                     </div>
                                                 @else
                                                     <span class="block px-3 py-1 text-[11px] text-gray-500">
-                                                        {{ __('No categories found') }}
+                                                        {{ __('components/navbar.no_categories_found') }}
                                                     </span>
                                                 @endif
                                             </div>
                                         @empty
                                             <span class="block px-3 py-2 text-xs text-gray-500 text-center">
-                                                {{ __('No categories found') }}
+                                                {{ __('components/navbar.no_categories_found') }}
                                             </span>
                                         @endforelse
                                     </div>
@@ -258,7 +267,7 @@ new class extends Component {
                             <!-- 2. قائمة استكشاف الأقسام الأخرى (Explore Dropdown) -->
                             <div class="relative" x-data="{ open: false }" @mouseleave="open = false">
                                 <button @mouseenter="open = true" @click="open = !open" type="button" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
-                                    <span>Explore</span>
+                                    <span>{{ __('components/navbar.explore') }}</span>
                                     <svg class="w-3 h-3 transition-transform duration-200" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
                                     </svg>
@@ -274,16 +283,16 @@ new class extends Component {
                                      class="absolute left-0 rtl:right-0 rtl:left-auto top-full pt-2 w-48 bg-[#0f1526] border border-slate-800 rounded-xl shadow-2xl shadow-black/90 z-50" x-cloak>
                                     <div class="p-2 space-y-1">
                                         <a href="{{ route('suggestions.index') }}" class="block px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white rounded-lg transition">
-                                            Suggestions
+                                            {{ __('components/navbar.suggestions') }}
                                         </a>
                                         <a href="{{ route('community.cases.index') }}" class="block px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white rounded-lg transition">
-                                            Community
+                                            {{ __('components/navbar.community') }}
                                         </a>
                                         <a href="{{ route('books.index') }}" class="block px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white rounded-lg transition">
-                                            Books
+                                            {{ __('components/navbar.books') }}
                                         </a>
                                         <a href="{{ route('media-summaries.index') }}" class="block px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white rounded-lg transition">
-                                            Media Summaries
+                                            {{ __('components/navbar.media_summaries') }}
                                         </a>
                                     </div>
                                 </div>
@@ -291,12 +300,17 @@ new class extends Component {
 
                             <!-- 3. رابط الألعاب الأساسي (Games) -->
                             <a href="{{ route('games.index') }}" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
-                                🎮 Games
+                                🎮 {{ __('components/navbar.games') }}
                             </a>
 
                             <!-- 4. خريطة القضايا -->
                             <a href="{{ route('map') }}" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
-                                🗺️ Map
+                                🗺️ {{ __('components/navbar.map') }}
+                            </a>
+
+                            <!-- 5. عن الموقع -->
+                            <a href="{{ route('about') }}" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
+                                {{ __('components/navbar.about') }}
                             </a>
 
                         </div>
@@ -310,7 +324,7 @@ new class extends Component {
                                 type="text"
                                 name="q"
                                 value="{{ request('q') }}"
-                                placeholder="{{ __('Search...') }}"
+                                placeholder="{{ __('components/navbar.search_placeholder') }}"
                                 class="w-full bg-slate-900/90 border border-slate-800 text-gray-200 placeholder-gray-500 text-xs rounded-md ltr:pl-8 ltr:pr-3 rtl:pr-8 rtl:pl-3 py-1.5 focus:outline-none focus:border-red-600/60 focus:ring-1 focus:ring-red-600/50 transition duration-200"
                                 required
                             />
@@ -352,7 +366,7 @@ new class extends Component {
                                     class="notifications-list-wrapper absolute right-0 rtl:left-0 rtl:right-auto top-[calc(100%+12px)] w-[calc(100vw-1rem)] max-w-xs sm:w-80 bg-[#0f1526] border border-slate-800 rounded-xl shadow-2xl shadow-black/90 select-none overflow-hidden z-50" x-cloak>
 
                                     <div class="px-4 py-2.5 bg-slate-900/80 border-b border-slate-800 flex justify-between items-center">
-                                        <span class="text-xs font-bold text-gray-300 uppercase tracking-wider">Case Updates</span>
+                                        <span class="text-xs font-bold text-gray-300 uppercase tracking-wider">{{ __('components/navbar.case_updates') }}</span>
                                         <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
                                     </div>
 
@@ -361,14 +375,14 @@ new class extends Component {
                                             @forelse($notifications as $notification)
                                                 @include('partials.notification_item', ['notification' => $notification])
                                             @empty
-                                                <li class="px-4 py-6 text-center text-xs text-gray-500">لا توجد إشعارات جديدة</li>
+                                                <li class="px-4 py-6 text-center text-xs text-gray-500">{{ __('components/navbar.no_notifications') }}</li>
                                             @endforelse
                                         </ul>
 
                                         @if($hasMoreNotifications)
                                             <button wire:click="loadMoreNotifications"
                                                     class="notifications-load-more bg-slate-900 hover:bg-red-900/25 text-gray-400 hover:text-red-400 text-xs uppercase w-full py-2.5 font-bold tracking-wider border-t border-slate-800 transition block">
-                                                Load More
+                                                {{ __('components/navbar.load_more') }}
                                             </button>
                                         @endif
                                     </div>
@@ -379,7 +393,7 @@ new class extends Component {
                             <div class="user-menu-dropdown relative" x-data="{ open: false }" @click.outside="open = false">
                                 <button @click="open = !open" type="button" class="flex items-center gap-1 min-[375px]:gap-1.5 bg-slate-900/80 border border-slate-800 hover:border-red-600/50 py-1 min-[375px]:py-1.5 px-1.5 min-[375px]:px-2 rounded-lg transition duration-200 cursor-pointer">
                                     <div class="w-4 h-4 min-[375px]:w-5 min-[375px]:h-5 rounded-full bg-red-950/80 border border-red-800/60 flex items-center justify-center text-red-400 font-bold text-[9px] min-[375px]:text-[10px] pointer-events-none">
-                                        {{ strtoupper(substr(Auth::user()->name, 0, 1)) }}
+                                        {{ mb_strtoupper(mb_substr(Auth::user()->name, 0, 1)) }}
                                     </div>
                                     <span class="text-xs font-medium text-gray-300 hidden sm:inline-block max-w-[80px] truncate pointer-events-none">{{ Auth::user()->name }}</span>
                                     <svg class="w-2.5 h-2.5 min-[375px]:w-3 min-[375px]:h-3 text-gray-400 transition-transform duration-200 pointer-events-none" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -403,13 +417,13 @@ new class extends Component {
                                     <div class="py-1">
                                         <a href="/profile" class="flex items-center gap-2 px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white transition">
                                             <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
-                                            <span>Profile Settings</span>
+                                            <span>{{ __('components/navbar.profile_settings') }}</span>
                                         </a>
 
                                         @if(Auth::user()->hasAnyRole(['super-admin', 'editor']))
                                         <a href="{{ route('dashboard') }}" class="flex items-center gap-2 px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white transition">
                                             <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
-                                            <span>Admin Dashboard</span>
+                                            <span>{{ __('components/navbar.admin_dashboard') }}</span>
                                         </a>
                                         @endif
                                     </div>
@@ -419,7 +433,7 @@ new class extends Component {
                                             @csrf
                                             <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 text-xs text-rose-400 hover:bg-rose-950/30 transition text-left rtl:text-right">
                                                 <svg class="w-3.5 h-3.5 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
-                                                <span>Log Out</span>
+                                                <span>{{ __('components/navbar.log_out') }}</span>
                                             </button>
                                         </form>
                                     </div>
@@ -432,10 +446,10 @@ new class extends Component {
                         @guest
                         <div class="auth-buttons hidden sm:flex items-center gap-1.5 sm:gap-2">
                             <a href="{{ route('login') }}" class="text-xs font-semibold text-gray-300 hover:text-white bg-slate-900 border border-slate-800 px-2.5 py-1.5 rounded-md transition">
-                                Log In
+                                {{ __('components/navbar.log_in') }}
                             </a>
                             <a href="{{ route('register') }}" class="text-xs font-semibold text-white bg-red-600 hover:bg-red-700 px-2.5 py-1.5 rounded-md shadow-sm transition">
-                                Sign Up
+                                {{ __('components/navbar.sign_up') }}
                             </a>
                         </div>
                         @endguest
@@ -455,7 +469,7 @@ new class extends Component {
                                 <svg class="w-3.5 h-3.5 text-red-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
                                 </svg>
-                                <span class="uppercase font-mono text-[11px] text-slate-400">{{ $currentLocale }}</span>
+                                <span class="uppercase text-[11px] text-slate-400">{{ $currentLocale }}</span>
                                 <span class="hidden md:inline">{{ $currentNative }}</span>
                                 <svg class="w-3 h-3 text-gray-500 transition-transform duration-200"
                                     :class="langOpen ? 'rotate-180' : ''"
@@ -481,7 +495,7 @@ new class extends Component {
                                     <a href="{{ $url }}"
                                     class="flex items-center justify-between px-3 py-2 text-xs transition {{ $isActive ? 'bg-red-600/15 text-red-400 font-bold' : 'text-gray-300 hover:bg-slate-800/80 hover:text-white' }}">
                                         <span>{{ $properties['native'] }}</span>
-                                        <span class="font-mono text-[10px] uppercase {{ $isActive ? 'text-red-400' : 'text-slate-500' }}">
+                                        <span class="text-[10px] uppercase {{ $isActive ? 'text-red-400' : 'text-slate-500' }}">
                                             {{ $localeCode }}
                                         </span>
                                     </a>
@@ -504,7 +518,7 @@ new class extends Component {
                         type="text"
                         name="q"
                         value="{{ request('q') }}"
-                        placeholder="{{ __('Search...') }}"
+                        placeholder="{{ __('components/navbar.search_placeholder') }}"
                         class="w-full bg-slate-900 border border-slate-800 text-gray-200 placeholder-gray-500 text-xs rounded-lg ltr:pl-9 ltr:pr-3 rtl:pr-9 rtl:pl-3 py-2 focus:outline-none focus:border-red-600/60 transition"
                         required
                     />
@@ -519,17 +533,17 @@ new class extends Component {
                 @guest
                 <div class="flex sm:hidden gap-2 pb-2 border-b border-slate-800">
                     <a href="{{ route('login') }}" class="flex-1 text-center text-xs font-semibold text-gray-300 bg-slate-900 border border-slate-800 py-2 rounded-lg">
-                        Log In
+                        {{ __('components/navbar.log_in') }}
                     </a>
                     <a href="{{ route('register') }}" class="flex-1 text-center text-xs font-semibold text-white bg-red-600 py-2 rounded-lg">
-                        Sign Up
+                        {{ __('components/navbar.sign_up') }}
                     </a>
                 </div>
                 @endguest
 
                 <!-- محدد اللغة — يظهر هنا فقط على < 375px لتعويض إخفائه من الشريط العلوي -->
                 <div class="min-[375px]:hidden pb-2 border-b border-slate-800">
-                    <label class="block text-[10px] text-gray-400 font-medium mb-1">{{ __('Language') ?? 'اللغة' }}:</label>
+                    <label class="block text-[10px] text-gray-400 font-medium mb-1">{{ __('components/navbar.language') }}:</label>
                     <select class="lang-switcher w-full bg-slate-900 border border-slate-800 text-gray-300 text-xs rounded-lg px-2 py-2 focus:outline-none focus:border-red-600/60 cursor-pointer capitalize" onchange="location=this.value;">
                         @foreach(LaravelLocalization::getSupportedLocales() as $localeCode => $properties)
                             <option value="{{ LaravelLocalization::getLocalizedURL($localeCode, null, [], true) }}" {{ app()->getLocale() == $localeCode ? 'selected' : '' }} class="bg-[#0a0f1f] text-gray-300">
@@ -542,25 +556,28 @@ new class extends Component {
                 <!-- روابط التنقل الشاملة في قائمة الجوال -->
                 <div class="space-y-1">
                     <a href="{{ route('categories.index') }}" class="flex items-center gap-2 text-red-400 hover:text-red-300 bg-red-950/20 hover:bg-red-950/40 px-3 py-2 rounded-lg text-xs font-bold border border-red-900/30 transition">
-                        <span>📁</span> {{ __('View All Categories') }}
+                        <span>📁</span> {{ __('components/navbar.view_all_categories') }}
                     </a>
                     <a href="{{ route('games.index') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
-                        🎮 Games
+                        🎮 {{ __('components/navbar.games') }}
                     </a>
                     <a href="{{ route('suggestions.index') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
-                        Suggestions
+                        {{ __('components/navbar.suggestions') }}
                     </a>
                     <a href="{{ route('community.cases.index') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
-                        Community
+                        {{ __('components/navbar.community') }}
                     </a>
                     <a href="{{ route('books.index') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
-                        Books
+                        {{ __('components/navbar.books') }}
                     </a>
                     <a href="{{ route('media-summaries.index') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
-                        Media Summaries
+                        {{ __('components/navbar.media_summaries') }}
                     </a>
                     <a href="{{ route('map') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
-                        🗺️ Map
+                        🗺️ {{ __('components/navbar.map') }}
+                    </a>
+                    <a href="{{ route('about') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
+                        {{ __('components/navbar.about') }}
                     </a>
                 </div>
 
@@ -574,7 +591,7 @@ new class extends Component {
 
                     <div class="flex justify-between items-center pb-3 border-b border-slate-800 mb-4">
                         <h3 class="text-sm font-bold text-gray-200 flex items-center gap-2">
-                            <span>📢</span> Case Suggestion Update
+                            <span>📢</span> {{ __('components/navbar.suggestion_update_title') }}
                         </h3>
                         <button wire:click="$set('showSuggestionModal', false)" type="button" class="text-gray-500 hover:text-white text-base">&times;</button>
                     </div>
@@ -585,7 +602,7 @@ new class extends Component {
 
                     <div class="flex justify-end pt-3 border-t border-slate-800 mt-2">
                         <button wire:click="closeAndMarkAsRead" type="button" class="px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 rounded-xl transition shadow-lg shadow-red-900/20">
-                            Got it & Close
+                            {{ __('components/navbar.got_it_close') }}
                         </button>
                     </div>
 

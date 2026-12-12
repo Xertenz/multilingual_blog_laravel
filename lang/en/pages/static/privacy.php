@@ -1,12 +1,11 @@
 <?php
-// lang/en/privacy.php
 
 return [
     'title' => 'Privacy Policy',
     'subtitle' => 'How we protect your information',
     'last_updated' => 'Last updated: :date',
     'confidential_stamp' => 'CONFIDENTIAL',
-    
+
     'sections' => [
         'information_collect' => [
             'title' => 'Information We Collect',
@@ -14,17 +13,17 @@ return [
             'items' => [
                 [
                     'label' => 'Personal Information:',
-                    'text' => 'Name and email address when you subscribe or comment.'
+                    'text' => 'Name and email address when you subscribe or comment.',
                 ],
                 [
                     'label' => 'Case Data:',
-                    'text' => 'Information you voluntarily share in investigation notes.'
+                    'text' => 'Information you voluntarily share in investigation notes.',
                 ],
                 [
                     'label' => 'Technical Data:',
-                    'text' => 'IP address, browser type, and device information for security.'
+                    'text' => 'IP address, browser type, and device information for security.',
                 ],
-            ]
+            ],
         ],
         'how_we_use' => [
             'title' => 'How We Use Your Information',
@@ -34,7 +33,7 @@ return [
                 'To notify you about new cases and developments',
                 'To improve our investigation techniques',
                 'To protect against fraudulent activity',
-            ]
+            ],
         ],
         'data_protection' => [
             'title' => 'Data Protection',
@@ -44,7 +43,7 @@ return [
                 'Regular security audits',
                 'Strict access controls',
                 'Anonymous data for research purposes',
-            ]
+            ],
         ],
         'cookies' => [
             'title' => 'Cookies',
@@ -63,13 +62,15 @@ return [
                 'Correct inaccurate information',
                 'Request deletion of your data',
                 'Opt-out of communications',
-            ]
+            ],
         ],
         'contact' => [
             'title' => 'Contact Us',
             'content' => 'For privacy-related inquiries, contact our Data Protection Officer:',
-            'email' => 'Email:',# :email',
-            'response_time' => 'Response Time:',# Within 48 hours',
-        ]
+            'email_label' => 'Email:',
+            'email_value' => 'privacy@crimechronicles.com',
+            'response_time_label' => 'Response Time:',
+            'response_time_value' => 'Within 48 hours',
+        ],
     ],
 ];

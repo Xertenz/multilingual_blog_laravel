@@ -52,15 +52,15 @@ class CommentsSection extends Component
         $user = Auth::user();
 
         if (method_exists($user, 'isBanned') && $user->isBanned()) {
-            $reason = $user->activePenalty?->reason ?? __('Account restricted');
-            session()->flash('error', "Your account is temporarily banned: {$reason}");
+            $reason = $user->activePenalty?->reason ?? __('components/comments.account_restricted');
+            session()->flash('error', __('components/comments.banned_message', ['reason' => $reason]));
             return false;
         }
 
         $key = "comments:{$actionKey}:user:" . $user->id;
         if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {
             $seconds = RateLimiter::availableIn($key);
-            $this->addError('rateLimit', "Too many requests. Please wait {$seconds} seconds.");
+            $this->addError('rateLimit', __('components/comments.rate_limit', ['seconds' => $seconds]));
             return false;
         }
 
@@ -102,7 +102,7 @@ class CommentsSection extends Component
 
         $cleanBody = $this->sanitizeBody($this->newCommentBody);
         if ($cleanBody === '') {
-            $this->addError('newCommentBody', 'Comment cannot be empty.');
+            $this->addError('newCommentBody', __('components/comments.empty_comment_error'));
             return;
         }
 
@@ -135,7 +135,6 @@ class CommentsSection extends Component
             'replyCommentType' => ['required', 'string', \Illuminate\Validation\Rule::in(self::ALLOWED_TYPES)],
         ]);
 
-        // التحقق من أن التعليق الأب يتبع نفس الكيان الحالي
         $parentComment = Comment::where('id', $parentId)
             ->where('commentable_type', $this->model->getMorphClass())
             ->where('commentable_id', $this->model->getKey())
@@ -143,7 +142,7 @@ class CommentsSection extends Component
 
         $cleanBody = $this->sanitizeBody($this->replyBody);
         if ($cleanBody === '') {
-            $this->addError('replyBody', 'Reply cannot be empty.');
+            $this->addError('replyBody', __('components/comments.empty_reply_error'));
             return;
         }
 
@@ -193,7 +192,7 @@ class CommentsSection extends Component
 
         $cleanBody = $this->sanitizeBody($this->editBody);
         if ($cleanBody === '') {
-            $this->addError('editBody', 'Comment cannot be empty.');
+            $this->addError('editBody', __('components/comments.empty_comment_error'));
             return;
         }
 

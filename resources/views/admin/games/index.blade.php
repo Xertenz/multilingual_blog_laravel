@@ -54,7 +54,7 @@
                         </td>
 
                         {{-- Internal Title --}}
-                        <td class="py-3.5 px-4 text-slate-600 font-mono text-xs">
+                        <td class="py-3.5 px-4 text-slate-600 text-xs">
                             {{ $game->label }}
                         </td>
 
@@ -99,7 +99,7 @@
                                                 <a href="{{ route('admin.games-trans.edit', $existingTrans->id) }}"
                                                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition-colors whitespace-nowrap"
                                                    title="{{ __('Edit :lang translation', ['lang' => $localeProps['name']]) }}">
-                                                    <span class="font-mono">{{ strtoupper($localeCode) }}</span>
+                                                    <span class="">{{ strtoupper($localeCode) }}</span>
                                                     <span class="text-[9px] px-1 py-0.5 rounded
                                                         {{ ($existingTrans->status?->value ?? $existingTrans->status) === 'published' ? 'bg-emerald-100 text-emerald-700' : (($existingTrans->status?->value ?? $existingTrans->status) === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-600') }}">
                                                         {{ $existingTrans->status?->value ?? $existingTrans->status }}
@@ -108,7 +108,7 @@
                                             @else
                                                 <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-slate-400 whitespace-nowrap"
                                                       title="{{ __('Read-only translation') }}">
-                                                    <span class="font-mono">{{ strtoupper($localeCode) }}</span>
+                                                    <span class="">{{ strtoupper($localeCode) }}</span>
                                                     <span class="text-[9px] px-1 py-0.5 rounded bg-slate-200 text-slate-600">
                                                         {{ $existingTrans->status?->value ?? $existingTrans->status }}
                                                     </span>
@@ -132,11 +132,11 @@
                                             <a href="{{ route('admin.games-trans.create', $game->id) }}?locale={{ $localeCode }}"
                                                class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold bg-red-50 border border-dashed border-red-300 text-red-600 hover:bg-red-100 hover:border-red-400 transition-colors shrink-0 whitespace-nowrap"
                                                title="{{ __('Add :lang translation', ['lang' => $localeProps['name']]) }}">
-                                                <span class="font-mono">{{ strtoupper($localeCode) }}</span>
+                                                <span class="">{{ strtoupper($localeCode) }}</span>
                                                 <span class="text-[10px] font-bold">+</span>
                                             </a>
                                         @else
-                                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono bg-red-50 border border-dashed border-red-200 text-red-300 shrink-0 whitespace-nowrap"
+                                            <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs bg-red-50 border border-dashed border-red-200 text-red-300 shrink-0 whitespace-nowrap"
                                                   title="{{ __('No permission to add translation') }}">
                                                 {{ strtoupper($localeCode) }}
                                             </span>

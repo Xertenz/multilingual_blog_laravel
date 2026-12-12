@@ -63,7 +63,7 @@
                                 <div class="bg-slate-50 border border-slate-200 p-3.5 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
                                     <div class="space-y-1">
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-mono text-[10px]">
+                                            <span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[10px]">
                                                 #{{ $item->sort_order }}
                                             </span>
                                             @if($item->displayTime())

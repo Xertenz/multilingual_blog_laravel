@@ -102,13 +102,13 @@
                             </td>
 
                             {{-- Stats --}}
-                            <td class="py-3 px-4 text-xs text-slate-500 font-mono">
+                            <td class="py-3 px-4 text-xs text-slate-500">
                                 💬 {{ $case->comments_count ?? 0 }}
                                 👁️ {{ $case->views_count ?? 0 }}
                             </td>
 
                             {{-- Date --}}
-                            <td class="py-3 px-4 text-xs text-slate-500 font-mono">
+                            <td class="py-3 px-4 text-xs text-slate-500">
                                 {{ $case->created_at->diffForHumans() }}
                             </td>
 

@@ -135,7 +135,7 @@
                                             </div>
                                         </div>
 
-                                        <span class="text-[10px] font-mono text-slate-500 shrink-0">
+                                        <span class="text-[10px] text-slate-500 shrink-0">
                                             {{ optional($followedAt)->format('M d, Y') }}
                                         </span>
                                     </div>

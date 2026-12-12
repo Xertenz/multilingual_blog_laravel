@@ -15,12 +15,12 @@ class CommunityCaseShow extends Component
 {
     public CommunityCase $communityCase;
 
-    // ✅ خصائص Modal التعديل
+    // خصائص Modal التعديل
     public bool $showEditModal = false;
     public string $edit_title = '';
     public string $edit_category_id = '';
     public string $edit_body = '';
-    public string $edit_case_status = 'open';
+    public string $edit_case_status = CommunityCaseStatus::OPEN->value;
 
     // مواقع القضية عند التعديل (متعدد)
     public array $edit_locations = [];
@@ -54,14 +54,32 @@ class CommunityCaseShow extends Component
         }
     }
 
+    protected function validationAttributes(): array
+    {
+        return [
+            'edit_title'                   => __('pages/community/case.field_title'),
+            'edit_category_id'             => __('pages/community/case.field_category'),
+            'edit_body'                    => __('pages/community/case.field_body'),
+            'edit_case_status'             => __('pages/community/case.field_status'),
+            'edit_locations.*.title'       => __('pages/community/case.field_location_title'),
+            'edit_locations.*.description' => __('pages/community/case.field_location_notes'),
+            'edit_locations.*.latitude'    => __('pages/community/case.field_latitude'),
+            'edit_locations.*.longitude'   => __('pages/community/case.field_longitude'),
+        ];
+    }
+
     public function openEditModal()
     {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
         if ($this->communityCase->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
-            abort(403, 'غير مسموح لك بتعديل هذه القضية.');
+            abort(403, __('pages/community/case.unauthorized_edit'));
         }
 
         if ($this->communityCase->moderation_status === 'rejected') {
-            session()->flash('error', __('You cannot edit a rejected case.'));
+            session()->flash('error', __('pages/community/case.cannot_edit_rejected'));
             return;
         }
 
@@ -81,7 +99,7 @@ class CommunityCaseShow extends Component
         $this->edit_title       = $this->communityCase->title;
         $this->edit_category_id = (string) $this->communityCase->category_id;
         $this->edit_body        = $this->communityCase->body;
-        $this->edit_case_status = $this->communityCase->case_status?->value ?? $this->communityCase->case_status ?? 'open';
+        $this->edit_case_status = $this->communityCase->case_status?->value ?? $this->communityCase->case_status ?? CommunityCaseStatus::OPEN->value;
 
         $this->showEditModal = true;
     }
@@ -94,25 +112,29 @@ class CommunityCaseShow extends Component
 
     public function updateCase()
     {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
         if ($this->communityCase->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
-            abort(403);
+            abort(403, __('pages/community/case.unauthorized_action'));
         }
 
         $caseCategoryRule = Rule::exists('categories', 'id')
             ->where(fn($q) => $q->where('section', 'community_case'));
 
         $this->validate([
-            'edit_title'                  => 'required|string|max:255',
-            'edit_category_id'            => ['required', $caseCategoryRule],
-            'edit_body'                   => 'required|string|min:50',
-            'edit_case_status'            => ['required', new Enum(CommunityCaseStatus::class)],
+            'edit_title'                   => 'required|string|max:255',
+            'edit_category_id'             => ['required', $caseCategoryRule],
+            'edit_body'                    => 'required|string|min:50',
+            'edit_case_status'             => ['required', new Enum(CommunityCaseStatus::class)],
 
-            'edit_locations'              => 'nullable|array',
-            'edit_locations.*.id'         => 'nullable|integer',
-            'edit_locations.*.title'      => 'nullable|string|max:255',
+            'edit_locations'               => 'nullable|array',
+            'edit_locations.*.id'          => 'nullable|integer',
+            'edit_locations.*.title'       => 'nullable|string|max:255',
             'edit_locations.*.description' => 'nullable|string|max:2000',
-            'edit_locations.*.latitude'   => 'nullable|numeric|between:-90,90|required_with:edit_locations.*.longitude',
-            'edit_locations.*.longitude'  => 'nullable|numeric|between:-180,180|required_with:edit_locations.*.latitude',
+            'edit_locations.*.latitude'    => 'nullable|numeric|between:-90,90|required_with:edit_locations.*.longitude',
+            'edit_locations.*.longitude'   => 'nullable|numeric|between:-180,180|required_with:edit_locations.*.latitude',
         ]);
 
         $newStatus = $this->communityCase->moderation_status;
@@ -137,7 +159,7 @@ class CommunityCaseShow extends Component
         $this->edit_locations = [];
 
         $this->showEditModal = false;
-        session()->flash('message', __('Your case has been updated successfully!'));
+        session()->flash('message', __('pages/community/case.case_updated_success'));
     }
 
     public function deleteCase()
@@ -147,7 +169,7 @@ class CommunityCaseShow extends Component
         }
 
         if ($this->communityCase->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
-            abort(403, 'غير مسموح لك بحذف هذه القضية.');
+            abort(403, __('pages/community/case.unauthorized_delete'));
         }
 
         $this->communityCase->loadMissing('locations.translations');
@@ -162,7 +184,7 @@ class CommunityCaseShow extends Component
             $this->communityCase->delete();
         });
 
-        session()->flash('message', __('Case has been deleted successfully!'));
+        session()->flash('message', __('pages/community/case.case_deleted_success'));
 
         return redirect()->route('community.cases.index');
     }
@@ -206,7 +228,7 @@ class CommunityCaseShow extends Component
             $location->translations()->updateOrCreate(
                 ['locale' => $locale],
                 [
-                    'title'       => $title !== '' ? $title : __('Case Location'),
+                    'title'       => $title !== '' ? $title : __('pages/community/case.default_case_location'),
                     'description' => $desc !== '' ? $desc : null,
                 ]
             );
@@ -229,7 +251,7 @@ class CommunityCaseShow extends Component
             return [
                 'latitude'    => (float) $loc->latitude,
                 'longitude'   => (float) $loc->longitude,
-                'title'       => $t?->title ?? __('Location'),
+                'title'       => $t?->title ?? __('pages/community/case.default_location'),
                 'description' => $t?->description ?? '',
             ];
         })->values()->all();

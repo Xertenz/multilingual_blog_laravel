@@ -43,7 +43,6 @@
         text-transform: capitalize;
     }
 
-
     /* طابع داكن للخرائط المضمنة داخل المقال */
     [data-inline-location-map] {
         background-color: #090d16;
@@ -92,13 +91,14 @@
             $caseStatus = $article_trans->article?->case_status instanceof \App\Enums\CaseStatus
                 ? $article_trans->article->case_status
                 : \App\Enums\CaseStatus::tryFrom((string) ($article_trans->article?->case_status ?? ''));
+            $readMinutes = max(1, (int) ceil(str_word_count(strip_tags($article_trans->description)) / 200));
         @endphp
         <!-- رأس المقالة -->
         <header class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-5 mb-6 shadow-md">
             @if($caseStatus)
                 <div class="mb-3.5 flex items-center justify-between gap-3 flex-wrap">
                     <a href="{{ route('cases.status', ['status' => $caseStatus->value]) }}"
-                    title="{{ __('Browse all :status cases', ['status' => $caseStatus->label()]) }}"
+                    title="{{ __('pages/articles/show.browse_status_cases', ['status' => $caseStatus->label()]) }}"
                     class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border tracking-wide hover:brightness-110 transition {{ $caseStatus->badgeClasses() }}">
                         <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
                         <span>{{ $caseStatus->label() }}</span>
@@ -106,7 +106,7 @@
 
                     <a href="{{ route('cases.status', ['status' => $caseStatus->value]) }}"
                     class="text-[11px] font-medium text-slate-400 hover:text-red-400 transition">
-                        {{ __('View all :status cases', ['status' => $caseStatus->label()]) }} &rarr;
+                        {{ __('pages/articles/show.view_all_status_cases', ['status' => $caseStatus->label()]) }} &rarr;
                     </a>
                 </div>
             @endif
@@ -121,7 +121,7 @@
                         <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"/>
                     </svg>
                     <a href="{{ route('authors.show', ['id' => $article_trans->user_id, 'tab' => 'articles']) }}" class="hover:text-red-400 transition font-semibold">
-                        {{ $article_trans->author->name ?? 'Investigator Team' }}
+                        {{ $article_trans->author->name ?? __('pages/articles/show.default_author') }}
                     </a>
                 </div>
 
@@ -129,14 +129,14 @@
                     <svg class="w-4 h-4 mr-1.5 text-red-600 rtl:ml-1.5 rtl:mr-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                     </svg>
-                    <span>{{ $article_trans->created_at->format('F j, Y') }}</span>
+                    <span>{{ $article_trans->created_at->translatedFormat('F j, Y') }}</span>
                 </div>
 
                 <div class="flex items-center">
                     <svg class="w-4 h-4 mr-1.5 text-red-600 rtl:ml-1.5 rtl:mr-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                    <span>{{ ceil(str_word_count(strip_tags($article_trans->description)) / 200) }} min read</span>
+                    <span>{{ __('pages/articles/show.min_read', ['minutes' => $readMinutes]) }}</span>
                 </div>
             </div>
 
@@ -145,8 +145,8 @@
                     <x-save-button
                         type="article"
                         :model="$article_trans->article"
-                        :saved-text="__('Saved')"
-                        :save-text="__('Save')"
+                        :saved-text="__('pages/articles/show.saved')"
+                        :save-text="__('pages/articles/show.save')"
                     />
                 @endif
 
@@ -187,9 +187,9 @@
                     <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
                         <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2.5">
                             <span class="w-2 h-2 bg-red-600 rounded-sm"></span>
-                            <span>{{ __('Timeline') }}</span>
+                            <span>{{ __('pages/articles/show.timeline') }}</span>
                         </h2>
-                        <span class="text-xs text-slate-400 font-mono">
+                        <span class="text-xs text-slate-400">
                             {{ $visibleEvents->count() }}
                         </span>
                     </div>
@@ -204,7 +204,7 @@
                                 <span class="absolute -start-[31px] top-1.5 w-3 h-3 rounded-full bg-red-600 ring-4 ring-[#0f1526]"></span>
 
                                 @if($timeDisplay)
-                                    <div class="inline-block text-xs font-mono text-red-400 bg-red-950/40 border border-red-900/40 px-2.5 py-0.5 rounded-md font-semibold mb-1.5">
+                                    <div class="inline-block text-xs text-red-400 bg-red-950/40 border border-red-900/40 px-2.5 py-0.5 rounded-md font-semibold mb-1.5">
                                         {{ $timeDisplay }}
                                     </div>
                                 @endif
@@ -236,7 +236,7 @@
 
                 <!-- قسم فئة المقال -->
                 <div class="flex items-center flex-wrap gap-2">
-                    <span class="text-gray-500 text-xs font-medium">More in:</span>
+                    <span class="text-gray-500 text-xs font-medium">{{ __('pages/articles/show.more_in') }}</span>
                     @php
                         $current_locale = app()->getLocale();
                         $category = $article_trans->article->category;
@@ -256,8 +256,8 @@
                                 <x-follow-button
                                     type="article_category"
                                     :model="$category"
-                                    :follow-text="__('Follow Category')"
-                                    :following-text="__('Following')" />
+                                    :follow-text="__('pages/articles/show.follow_category')"
+                                    :following-text="__('pages/articles/show.following')" />
                             @endauth
                         </div>
                     @endif
@@ -270,7 +270,7 @@
                     $tagsLocale = $currentLocale ?? app()->getLocale();
                 @endphp
                 <div class="flex items-center flex-wrap gap-2 pt-2">
-                    <span class="text-slate-500 text-xs font-semibold mr-2 rtl:ml-2">{{ __('Tags') }}:</span>
+                    <span class="text-slate-500 text-xs font-semibold mr-2 rtl:ml-2">{{ __('pages/articles/show.tags') }}:</span>
 
                     @foreach($article_trans->article->tags as $tag)
                         @php
@@ -298,10 +298,10 @@
             <div class="flex flex-wrap items-center justify-between gap-4">
 
                 <div class="flex items-center flex-wrap gap-2">
-                    <span class="text-gray-500 text-xs font-medium">Share:</span>
-                    <button onclick="shareOnTwitter()" class="px-2.5 py-1 text-xs rounded bg-slate-900 text-gray-400 hover:bg-slate-800 hover:text-white transition border border-slate-800">Twitter</button>
-                    <button onclick="shareOnFacebook()" class="px-2.5 py-1 text-xs rounded bg-slate-900 text-gray-400 hover:bg-slate-800 hover:text-white transition border border-slate-800">Facebook</button>
-                    <button onclick="copyLink()" class="px-2.5 py-1 text-xs rounded bg-slate-900 text-gray-400 hover:bg-slate-800 hover:text-white transition border border-slate-800">Copy Link</button>
+                    <span class="text-gray-500 text-xs font-medium">{{ __('pages/articles/show.share') }}</span>
+                    <button onclick="shareOnTwitter()" class="px-2.5 py-1 text-xs rounded bg-slate-900 text-gray-400 hover:bg-slate-800 hover:text-white transition border border-slate-800">{{ __('pages/articles/show.twitter') }}</button>
+                    <button onclick="shareOnFacebook()" class="px-2.5 py-1 text-xs rounded bg-slate-900 text-gray-400 hover:bg-slate-800 hover:text-white transition border border-slate-800">{{ __('pages/articles/show.facebook') }}</button>
+                    <button onclick="copyLink()" class="px-2.5 py-1 text-xs rounded bg-slate-900 text-gray-400 hover:bg-slate-800 hover:text-white transition border border-slate-800">{{ __('pages/articles/show.copy_link') }}</button>
                 </div>
 
                 <div class="flex items-center flex-wrap gap-2.5 text-xs font-semibold">
@@ -312,14 +312,14 @@
                             <svg class="w-4 h-4 shrink-0 text-red-500 rtl:rotate-180 transform group-hover:-translate-x-0.5 rtl:group-hover:translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                             </svg>
-                            <span class="truncate">{{ __('Previous Case') }}</span>
+                            <span class="truncate">{{ __('pages/articles/show.previous_case') }}</span>
                         </a>
                     @else
                         <span class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/40 text-slate-600 border border-slate-800/60 cursor-not-allowed">
                             <svg class="w-4 h-4 shrink-0 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
                             </svg>
-                            <span>{{ __('Previous Case') }}</span>
+                            <span>{{ __('pages/articles/show.previous_case') }}</span>
                         </span>
                     @endif
 
@@ -327,14 +327,14 @@
                         <a href="{{ route('articles.show', ['id' => $nextArticle->id, 'slug' => $nextArticle->slug]) }}"
                            title="{{ $nextArticle->title }}"
                            class="group inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-gray-300 hover:text-white border border-slate-800 hover:border-red-600/50 transition max-w-[210px]">
-                            <span class="truncate">{{ __('Next Case') }}</span>
+                            <span class="truncate">{{ __('pages/articles/show.next_case') }}</span>
                             <svg class="w-4 h-4 shrink-0 text-red-500 rtl:rotate-180 transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                             </svg>
                         </a>
                     @else
                         <span class="inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-slate-900/40 text-slate-600 border border-slate-800/60 cursor-not-allowed">
-                            <span>{{ __('Next Case') }}</span>
+                            <span>{{ __('pages/articles/show.next_case') }}</span>
                             <svg class="w-4 h-4 shrink-0 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                             </svg>
@@ -350,7 +350,7 @@
                 <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-800/70">
                     <h2 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
                         <span class="w-2 h-2 bg-red-600 rounded-sm"></span>
-                        <span>{{ __('Related Articles') }}</span>
+                        <span>{{ __('pages/articles/show.related_articles') }}</span>
                     </h2>
 
                     @php
@@ -364,7 +364,7 @@
                     @if($catTrans)
                         <a href="{{ route('article-categories.show', ['id' => $catTrans->id, 'slug' => $catTrans->slug]) }}"
                         class="text-xs font-semibold text-red-400 hover:text-red-300 transition">
-                            {{ __('View All in') }} {{ $catTrans->name }} &rarr;
+                            {{ __('pages/articles/show.view_all_in', ['category' => $catTrans->name]) }} &rarr;
                         </a>
                     @endif
                 </div>
@@ -386,7 +386,7 @@
                                     class="w-16 h-16 rounded-lg object-cover shrink-0 border border-slate-800">
                             @else
                                 <div class="w-16 h-16 rounded-lg bg-slate-800 flex items-center justify-center text-[10px] text-slate-500 shrink-0">
-                                    {{ __('No Image') }}
+                                    {{ __('pages/articles/show.no_image') }}
                                 </div>
                             @endif
 
@@ -395,7 +395,7 @@
                                     {{ $relTrans->title }}
                                 </h3>
                                 <p class="text-[11px] text-slate-400 mt-1 truncate">
-                                    {{ $relTrans->author->name ?? __('Investigator Team') }} • {{ $relTrans->created_at->format('M j, Y') }}
+                                    {{ $relTrans->author->name ?? __('pages/articles/show.default_author') }} • {{ $relTrans->created_at->translatedFormat('M j, Y') }}
                                 </p>
                             </div>
                         </a>
@@ -437,8 +437,8 @@
             if (typeof window.showToast === 'function') {
                 window.showToast({
                     icon: 'success',
-                    title: 'Copied',
-                    text: 'Link copied to clipboard!',
+                    title: @json(__('pages/articles/show.copied_title')),
+                    text: @json(__('pages/articles/show.copied_text')),
                 });
             }
         });
@@ -460,7 +460,6 @@
             }, 400);
         }
 
-
         if (typeof L === 'undefined') {
             console.warn('Leaflet is not loaded on this page.');
             return;
@@ -476,7 +475,7 @@
             var title = el.dataset.title || '';
             var zoom = parseInt(el.dataset.zoom, 10);
             if (isNaN(zoom)) {
-                zoom = 5; // مستوى أوسع لإظهار المنطقة المحيطة بوضوح
+                zoom = 5;
             }
 
             if (!mapId || isNaN(lat) || isNaN(lng)) return;
@@ -504,7 +503,6 @@
                 inlineMap.invalidateSize();
             }, 150);
         });
-
     });
 </script>
 @endpush

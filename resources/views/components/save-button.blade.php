@@ -68,7 +68,7 @@
 
         <span
             x-text="count"
-            class="px-1.5 py-0.5 text-[10px] font-mono rounded bg-slate-900 border border-slate-800 text-gray-300"
+            class="px-1.5 py-0.5 text-[10px] rounded bg-slate-900 border border-slate-800 text-gray-300"
         ></span>
     </button>
 </div>

@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', ($category_trans->meta_title ?? $category_trans->name ?? $category_trans->category?->label) . ' - ' . __('True Crime Media Summaries'))
+@section('title', ($category_trans->meta_title ?? $category_trans->name ?? $category_trans->category?->label) . ' - ' . __('pages/media-summaries/category.title_suffix'))
 
 @section('content')
 <div class="container mx-auto px-4 py-8">
@@ -14,7 +14,7 @@
                 </h1>
             </div>
             <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
-                {{ $category_trans->description ?? $category_trans->meta_description ?? __('Explore crime documentaries, movies, and series in this category.') }}
+                {{ $category_trans->description ?? $category_trans->meta_description ?? __('pages/media-summaries/category.default_subtitle') }}
             </p>
         </div>
 
@@ -22,12 +22,12 @@
             @if($category_trans->category)
                 <x-follow-button type="media_summary_category" :model="$category_trans->category" />
             @endif
-            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-md border border-slate-800">
-                {{ $summaries->total() }} {{ __('Items') }}
+            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] rounded-md border border-slate-800">
+                {{ trans_choice('pages/media-summaries/category.items_count', $summaries->total(), ['count' => $summaries->total()]) }}
             </span>
             <a href="{{ route('media-summaries.index') }}"
                class="inline-block px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-gray-300 text-[11px] font-medium rounded-md border border-slate-800 transition-colors">
-                {{ __('All Media') }}
+                {{ __('pages/media-summaries/category.all_media') }}
             </a>
         </div>
     </div>
@@ -57,20 +57,20 @@
                                  class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 ease-in-out">
                         @else
                             <div class="w-full h-full flex items-center justify-center text-slate-600 text-xs font-medium">
-                                No Poster Available
+                                {{ __('pages/media-summaries/category.no_poster') }}
                             </div>
                         @endif
 
                         <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
 
                         @if($mediaObj?->type)
-                            <span class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-red-400 text-[10px] font-mono px-2.5 py-1 rounded-lg uppercase">
+                            <span class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-red-400 text-[10px] px-2.5 py-1 rounded-lg uppercase">
                                 {{ $mediaObj->type }}
                             </span>
                         @endif
 
                         @if($mediaObj?->imdb_rating)
-                            <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-amber-400 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                            <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-amber-400 text-[10px] px-2.5 py-1 rounded-lg">
                                 ★ {{ $mediaObj->imdb_rating }}
                             </span>
                         @endif
@@ -89,14 +89,14 @@
                 </div>
 
                 <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
-                    <span class="font-mono truncate max-w-[120px]">
+                    <span class="truncate max-w-[120px]">
                         {{ $mediaObj?->release_year ?? '—' }}
                         <span class="text-slate-600">•</span>
                         👁️ {{ $item->views }}
                     </span>
 
                     <span class="text-red-500 font-semibold flex items-center gap-1 shrink-0">
-                        <span>{{ __('Read Analysis') }}</span>
+                        <span>{{ __('pages/media-summaries/category.read_analysis') }}</span>
                         <svg class="w-4 h-4 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                         </svg>
@@ -111,7 +111,7 @@
         </div>
     @else
         <div class="col-span-full py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
-            <p class="text-sm text-gray-400">{{ __('No media summaries found in this category yet.') }}</p>
+            <p class="text-sm text-gray-400">{{ __('pages/media-summaries/category.empty_state') }}</p>
         </div>
     @endif
 </div>

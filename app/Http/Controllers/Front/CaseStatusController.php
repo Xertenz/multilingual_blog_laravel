@@ -82,13 +82,13 @@ class CaseStatusController extends Controller
             ->withQueryString();
 
         $statusParam = $isAllCases ? 'all' : $caseStatus->value;
-        $pageHeading = $caseStatus ? $caseStatus->label() : __('All Cases');
+        $pageHeading = $caseStatus ? $caseStatus->label() : __('pages/articles/cases.all_cases');
         $pageDescription = $caseStatus
-            ? __('All published investigative files currently marked as :status.', ['status' => $caseStatus->label()])
-            : __('All published investigative files across all case statuses.');
+            ? __('pages/articles/cases.description_with_status', ['status' => $caseStatus->label()])
+            : __('pages/articles/cases.description_all');
         $metaDescription = $caseStatus
-            ? __(':status cases across the Shadow Files archive.', ['status' => $caseStatus->label()])
-            : __('All published cases across the Shadow Files archive.');
+            ? __('pages/articles/cases.meta_with_status', ['status' => $caseStatus->label()])
+            : __('pages/articles/cases.meta_all');
 
         return view('cases.index', compact(
             'caseStatus',

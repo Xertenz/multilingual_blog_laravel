@@ -34,7 +34,7 @@
         </div>
 
         <div class="shrink-0 self-start sm:self-center">
-            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-md border border-slate-800">
+            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] rounded-md border border-slate-800">
                 {{ __('category.total_articles', ['count' => $articles->total()]) }}
             </span>
         </div>
@@ -71,7 +71,7 @@
                             <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
                             
                             <!-- تاريخ النشر في أعلى الزاوية كشارة تكتيكية -->
-                            <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                            <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
                                 {{ $trans->created_at->format('M d, Y') }}
                             </span>
                         </div>
@@ -89,7 +89,7 @@
 
                     <!-- شريط الكاتب وزر القراءة في الأسفل -->
                     <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
-                        <span class="font-mono truncate max-w-[120px]">
+                        <span class="truncate max-w-[120px]">
                             ✍️ 
                             @if($authorId)
                                 <span onclick="event.preventDefault(); window.location.href='{{ route('authors.show', $authorId) }}';" class="hover:text-red-400 transition-colors underline decoration-slate-700 hover:decoration-red-400">

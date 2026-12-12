@@ -86,7 +86,7 @@
             :class="followed
                 ? 'bg-red-600/15 text-red-300 border-red-600/30'
                 : 'bg-black/25 text-white/95 border-white/15'"
-            class="px-1.5 py-0.5 rounded font-mono text-[10px] border leading-none"
+            class="px-1.5 py-0.5 rounded text-[10px] border leading-none"
         ></span>
     </button>
 </div>

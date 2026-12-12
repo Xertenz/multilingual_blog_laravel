@@ -23,10 +23,10 @@
                 <span class="px-2.5 py-1 rounded-lg bg-red-950/60 text-red-300 border border-red-800/50 font-semibold">
                     🏅 {{ $user->rank }}
                 </span>
-                <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700/70 font-mono">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700/70">
                     ⭐ {{ $user->reputation ?? 0 }}
                 </span>
-                <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700/70 font-mono">
+                <span class="px-2.5 py-1 rounded-lg bg-slate-800/80 text-slate-300 border border-slate-700/70">
                     🕵️ {{ $profile->solved_cases_count ?? 0 }}
                 </span>
             </div>

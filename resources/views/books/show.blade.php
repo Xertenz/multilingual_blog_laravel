@@ -1,5 +1,5 @@
 @extends("layouts.main")
-@section('title', $translation->title ?? 'Book Summary')
+@section('title', $translation->title ?? __('pages/books/show.default_title'))
 
 @section('content')
 <div class="container mx-auto py-12 px-4 max-w-4xl">
@@ -7,7 +7,7 @@
     <!-- Back Link -->
     <div class="mb-6">
         <a href="{{ route('books.index') }}" class="text-xs font-semibold text-slate-400 hover:text-white flex items-center gap-1 transition">
-            &larr; Back to Book Summaries
+            &larr; {{ __('pages/books/show.back_to_summaries') }}
         </a>
     </div>
 
@@ -15,7 +15,7 @@
     <div class="bg-slate-900 rounded-3xl border border-slate-800 shadow-xs overflow-hidden p-6 md:p-10 mb-8 text-slate-200">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
 
-            <!-- Cover Image & Buy Button Column with optimized srcset -->
+            <!-- Cover Image & Buy Button Column -->
             <div class="space-y-4">
                 <div class="relative h-80 md:h-96 bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-xs">
                     @php
@@ -31,19 +31,19 @@
                         <img src="{{ $media->getUrl('large') }}"
                              srcset="{{ $media->getUrl('medium') }} 500w, {{ $media->getUrl('large') }} 1000w"
                              sizes="(max-width: 768px) 100vw, 400px"
-                             alt="{{ $translation->title ?? 'Book Cover' }}"
+                             alt="{{ $translation->title ?? __('pages/books/show.cover_alt') }}"
                              fetchpriority="high"
                              loading="eager"
                              class="w-full h-full object-cover">
                     @else
-                        <div class="w-full h-full flex items-center justify-center text-slate-500 text-xs">No Cover Image</div>
+                        <div class="w-full h-full flex items-center justify-center text-slate-500 text-xs">{{ __('pages/books/show.no_cover_image') }}</div>
                     @endif
                 </div>
 
                 @if($translation->affiliate_url)
                     <a href="{{ $translation->affiliate_url }}" target="_blank" rel="nofollow noopener"
                        class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md transition duration-200">
-                        <span>Buy Book</span>
+                        <span>{{ __('pages/books/show.buy_book') }}</span>
                         @if($translation->price)
                             <span class="bg-emerald-800/80 px-2 py-0.5 rounded-md text-xs font-semibold">
                                 {{ $translation->currency ?? 'USD' }} {{ $translation->price }}
@@ -58,20 +58,20 @@
             <div class="md:col-span-2 space-y-6">
                 <div class="space-y-3">
                     <h1 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
-                        {{ $translation->title ?? 'N/A' }}
+                        {{ $translation->title ?? __('pages/books/show.not_available') }}
                     </h1>
 
                     <div class="flex flex-wrap items-center justify-between gap-3">
                         <div class="flex flex-wrap items-center gap-2.5">
                             <p class="text-sm text-slate-400">
-                                Author:
+                                {{ __('pages/books/show.author_label') }}
                                 @if($book->author)
                                     <a href="{{ route('authors.show', ['id' => $book->author->id, 'tab' => 'books']) }}"
                                        class="font-bold text-slate-200 hover:text-red-500 transition">
                                         {{ $book->author->name }}
                                     </a>
                                 @else
-                                    <span class="font-bold text-slate-200">N/A</span>
+                                    <span class="font-bold text-slate-200">{{ __('pages/books/show.not_available') }}</span>
                                 @endif
                             </p>
 
@@ -86,8 +86,7 @@
                     </div>
                 </div>
 
-                <!-- Author card here -->
-                @include('partials.author-card', ['uploader' => $translation->uploader, 'label' => __('Translated & Summarized By'), 'bgClass' => 'bg-slate-800/80 border border-slate-700/60 text-slate-200'])
+                @include('partials.author-card', ['uploader' => $translation->uploader, 'label' => __('pages/books/show.translated_summarized_by'), 'bgClass' => 'bg-slate-800/80 border border-slate-700/60 text-slate-200'])
 
                 <!-- Meta Badges -->
                 <div class="flex flex-wrap gap-3 py-3 border-y border-slate-800 text-xs text-slate-300">
@@ -101,12 +100,12 @@
                             @if($catTrans)
                                 <a href="{{ route('book-categories.show', ['id' => $catTrans->id, 'slug' => $catTrans->slug]) }}"
                                    class="hover:text-indigo-300 transition-colors">
-                                    <span class="text-slate-400 block text-[10px]">Category</span>
+                                    <span class="text-slate-400 block text-[10px]">{{ __('pages/books/show.category_label') }}</span>
                                     <span class="font-semibold text-indigo-400">{{ $catTrans->name ?? $book->category->label }}</span>
                                 </a>
                             @else
                                 <div>
-                                    <span class="text-slate-400 block text-[10px]">Category</span>
+                                    <span class="text-slate-400 block text-[10px]">{{ __('pages/books/show.category_label') }}</span>
                                     <span class="font-semibold text-indigo-400">{{ $book->category->label }}</span>
                                 </div>
                             @endif
@@ -114,34 +113,34 @@
                             <x-follow-button
                                 type="book_category"
                                 :model="$book->category"
-                                :follow-text="__('Follow Category')"
-                                :following-text="__('Following')" />
+                                :follow-text="__('pages/books/show.follow_category')"
+                                :following-text="__('pages/books/show.following')" />
                         </div>
                     @endif
 
                     @if($book->published_year)
                         <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                            <span class="text-slate-400 block text-[10px]">Published Year</span>
+                            <span class="text-slate-400 block text-[10px]">{{ __('pages/books/show.published_year_label') }}</span>
                             <span class="font-semibold text-slate-200">{{ $book->published_year }}</span>
                         </div>
                     @endif
 
                     @if($book->pages_count)
                         <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                            <span class="text-slate-400 block text-[10px]">Pages</span>
-                            <span class="font-semibold text-slate-200">{{ $book->pages_count }} Pages</span>
+                            <span class="text-slate-400 block text-[10px]">{{ __('pages/books/show.pages_label') }}</span>
+                            <span class="font-semibold text-slate-200">{{ trans_choice('pages/books/show.pages_count', $book->pages_count, ['count' => $book->pages_count]) }}</span>
                         </div>
                     @endif
 
                     @if($translation->price)
                         <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                            <span class="text-slate-400 block text-[10px]">Price</span>
+                            <span class="text-slate-400 block text-[10px]">{{ __('pages/books/show.price_label') }}</span>
                             <span class="font-semibold text-emerald-400">{{ $translation->currency ?? 'USD' }} {{ $translation->price }}</span>
                         </div>
                     @endif
 
                     <div class="bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700">
-                        <span class="text-slate-400 block text-[10px]">Views</span>
+                        <span class="text-slate-400 block text-[10px]">{{ __('pages/books/show.views_label') }}</span>
                         <span class="font-semibold text-slate-200">{{ number_format($translation->views) }}</span>
                     </div>
 
@@ -149,16 +148,16 @@
 
                 <!-- Summary / Review Text -->
                 <div>
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Book Summary & Insights</h3>
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">{{ __('pages/books/show.summary_heading') }}</h3>
                     <div class="prose prose-invert max-w-none text-sm text-slate-300 leading-relaxed whitespace-pre-line">
-                        {!! $translation->summary ?? 'No summary provided for this language yet.' !!}
+                        {!! $translation->summary ?? __('pages/books/show.no_summary') !!}
                     </div>
                 </div>
 
                 <!-- Book Tags -->
                 @if($book->tags->count() > 0)
                     <div class="pt-4 border-t border-slate-800">
-                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Book Tags</h3>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">{{ __('pages/books/show.tags_heading') }}</h3>
                         <div class="flex flex-wrap gap-2">
                             @foreach($book->tags as $tag)
                                 @php
@@ -184,7 +183,7 @@
                 <!-- Book Reactions -->
                 <div class="pt-4 border-t border-slate-800 flex items-center justify-between flex-wrap gap-3">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
-                        {{ __('Rate this summary') }}
+                        {{ __('pages/books/show.rate_summary') }}
                     </span>
                     <x-reaction-buttons :model="$book" type="book" :endpoint="route('reactions.toggle')" />
                 </div>
@@ -200,6 +199,3 @@
 
 </div>
 @endsection
-
-@push('scripts')
-@endpush

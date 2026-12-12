@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', __('Games & Reviews') . ' - Shadow Files')
+@section('title', __('pages/games/index.page_title'))
 
 @section('content')
 <div class="container mx-auto px-4 py-8">
@@ -10,17 +10,17 @@
             <div class="flex items-center gap-2">
                 <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
                 <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
-                    {{ __('True Crime & Mystery Games') }}
+                    {{ __('pages/games/index.heading') }}
                 </h1>
             </div>
             <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
-                {{ __('Explore our curated collection of investigative, detective, and narrative game reviews and summaries.') }}
+                {{ __('pages/games/index.subtitle') }}
             </p>
         </div>
 
         <div class="shrink-0 self-start sm:self-center">
-            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-md border border-slate-800">
-                {{ $games->total() }} {{ __('Games') }}
+            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] rounded-md border border-slate-800">
+                {{ trans_choice('pages/games/index.games_count', $games->total(), ['count' => $games->total()]) }}
             </span>
         </div>
     </div>
@@ -52,13 +52,13 @@
                             <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
 
                             @if($catName)
-                                <span class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                                <span class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
                                     {{ $catName }}
                                 </span>
                             @endif
 
                             @if($game?->published_year)
-                                <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                                <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
                                     {{ $game->published_year }}
                                 </span>
                             @endif
@@ -66,7 +66,7 @@
 
                         <div class="p-4">
                             <div class="text-[11px] text-indigo-400 font-medium mb-1 truncate">
-                                {{ $game?->developer ?? 'Unknown Studio' }}
+                                {{ $game?->developer ?? __('pages/games/index.unknown_studio') }}
                             </div>
 
                             <h2 class="text-base font-bold text-gray-200 group-hover:text-red-500 transition-colors line-clamp-2">
@@ -79,16 +79,16 @@
                     </div>
 
                     <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
-                        <span class="font-mono truncate max-w-[120px]">
+                        <span class="truncate max-w-[120px]">
                             @if($trans->price > 0)
                                 💰 {{ $trans->price }} {{ $trans->currency ?? 'USD' }}
                             @else
-                                <span class="text-emerald-500 font-semibold">Free / Review</span>
+                                <span class="text-emerald-500 font-semibold">{{ __('pages/games/index.free_or_review') }}</span>
                             @endif
                         </span>
 
                         <span class="text-red-500 font-semibold flex items-center gap-1 shrink-0">
-                            <span>{{ __('Read Review') }}</span>
+                            <span>{{ __('pages/games/index.read_review') }}</span>
                             <svg class="w-4 h-4 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                             </svg>
@@ -104,8 +104,8 @@
     @else
         <div class="col-span-full py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
             <span class="text-4xl mb-3 block">🎮</span>
-            <h3 class="text-base font-bold text-slate-300">{{ __('No Games Found') }}</h3>
-            <p class="text-xs text-slate-500 mt-1">{{ __('Check back later for new game summaries and reviews.') }}</p>
+            <h3 class="text-base font-bold text-slate-300">{{ __('pages/games/index.empty_heading') }}</h3>
+            <p class="text-xs text-slate-500 mt-1">{{ __('pages/games/index.empty_subtitle') }}</p>
         </div>
     @endif
 

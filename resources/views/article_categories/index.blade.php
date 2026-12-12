@@ -1,5 +1,7 @@
 @extends('layouts.main')
 
+@section('title', __('categories.page_title') . ' - ' . config('app.name', 'Shadow Files'))
+
 @section('content')
 <div class="container mx-auto px-4 py-8">
 
@@ -13,13 +15,13 @@
                 </h1>
             </div>
             <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
-                {{ __('Explore all case categories and investigative archives.') }}
+                {{ __('categories.subtitle') }}
             </p>
         </div>
 
         <div class="shrink-0 self-start sm:self-center">
-            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-md border border-slate-800">
-                {{ $categories->count() }} {{ __('Categories') }}
+            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] rounded-md border border-slate-800">
+                {{ trans_choice('categories.categories_count', $categories->count(), ['count' => $categories->count()]) }}
             </span>
         </div>
     </div>
@@ -49,8 +51,8 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
 
                         <!-- عداد المقالات -->
-                        <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
-                            {{ $articlesCount }} {{ __('Articles') }}
+                        <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
+                            {{ trans_choice('categories.articles_count', $articlesCount, ['count' => $articlesCount]) }}
                         </span>
                     </div>
 
@@ -60,19 +62,19 @@
                             {{ $catName }}
                         </h2>
                         <p class="text-xs text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
-                            {{ $catDesc ? Str::limit(strip_tags($catDesc), 120) : __('No description provided.') }}
+                            {{ $catDesc ? Str::limit(strip_tags($catDesc), 120) : __('categories.no_description') }}
                         </p>
                     </div>
                 </div>
 
                 <!-- الشريط السفلي — موحّد مع بقية البطاقات -->
                 <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
-                    <span class="font-mono truncate max-w-[120px]">
-                        📁 {{ __('Category') }}
+                    <span class="truncate max-w-[120px]">
+                        📁 {{ __('categories.category_badge') }}
                     </span>
 
                     <span class="text-red-500 font-semibold flex items-center gap-1 shrink-0">
-                        <span>{{ __('Explore Archives') }}</span>
+                        <span>{{ __('categories.explore_archives') }}</span>
                         <svg class="w-4 h-4 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                         </svg>
@@ -81,7 +83,7 @@
             </a>
         @empty
             <div class="col-span-full py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
-                <p class="text-sm text-gray-400">{{ __('No categories found.') }}</p>
+                <p class="text-sm text-gray-400">{{ __('categories.no_categories') }}</p>
             </div>
         @endforelse
     </div>

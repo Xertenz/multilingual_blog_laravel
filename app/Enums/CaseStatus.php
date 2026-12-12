@@ -11,12 +11,7 @@ enum CaseStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::UNSOLVED => __('Unsolved'),
-            self::ACTIVE   => __('Active'),
-            self::COLD     => __('Cold Case'),
-            self::SOLVED   => __('Solved / Closed'),
-        };
+        return __('pages/articles/statuses.' . $this->value);
     }
 
     public function badgeClasses(): string

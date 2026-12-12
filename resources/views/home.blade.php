@@ -69,7 +69,7 @@
                                 </a>
                             @endif
 
-                            <span class="text-xs text-gray-400 font-mono">
+                            <span class="text-xs text-gray-400">
                                 {{ $featuredTrans->created_at->diffForHumans() }}
                             </span>
                         </div>
@@ -152,7 +152,7 @@
 
                                     @if($article->category && $catTrans)
                                         <a href="{{ route('article-categories.show', ['id' => $catTrans->id, 'slug' => $catTrans->slug]) }}"
-                                           class="absolute top-3 left-3 rtl:left-auto rtl:right-3 px-2.5 py-1 text-[10px] font-mono text-gray-200 bg-slate-950/85 hover:bg-red-600 hover:text-white backdrop-blur-md rounded-lg border border-slate-800 transition-colors z-10 max-w-[55%] truncate">
+                                           class="absolute top-3 left-3 rtl:left-auto rtl:right-3 px-2.5 py-1 text-[10px] text-gray-200 bg-slate-950/85 hover:bg-red-600 hover:text-white backdrop-blur-md rounded-lg border border-slate-800 transition-colors z-10 max-w-[55%] truncate">
                                             {{ $catTrans->name ?? $article->category->label }}
                                         </a>
                                     @endif
@@ -166,7 +166,7 @@
                                             </a>
                                         @endif
 
-                                        <span class="px-2.5 py-1 text-[10px] font-mono text-gray-300 bg-slate-950/85 backdrop-blur-md rounded-lg border border-slate-800">
+                                        <span class="px-2.5 py-1 text-[10px] text-gray-300 bg-slate-950/85 backdrop-blur-md rounded-lg border border-slate-800">
                                             {{ $trans->created_at->format('M j, Y') }}
                                         </span>
                                     </div>
@@ -186,7 +186,7 @@
                             </div>
 
                             <div class="p-4 pt-3 border-t border-slate-800/70 flex items-center justify-between text-xs text-slate-400">
-                                <span class="font-mono truncate max-w-[140px]">
+                                <span class="truncate max-w-[140px]">
                                     ✍️ {{ $trans->author->name ?? $article->author->name ?? __('home.anonymous') }}
                                 </span>
 
@@ -233,7 +233,7 @@
                             <a href="{{ route('article-categories.show', ['id' => $catTrans->id, 'slug' => $catTrans->slug]) }}"
                                class="px-3 py-1.5 text-xs font-medium bg-slate-900 hover:bg-red-600/15 hover:border-red-600/50 text-gray-300 hover:text-red-400 border border-slate-800 rounded-lg transition-all flex items-center gap-1.5">
                                 <span>{{ $catTrans->name ?? $category->label }}</span>
-                                <span class="text-[10px] font-mono text-slate-400">({{ $category->published_articles_count ?? 0 }})</span>
+                                <span class="text-[10px] text-slate-400">({{ $category->published_articles_count ?? 0 }})</span>
                             </a>
                         @endif
                     @endforeach

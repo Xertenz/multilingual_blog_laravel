@@ -97,7 +97,7 @@
                     @endphp
                     <div class="p-4 bg-slate-50/60 rounded-xl border border-slate-200">
                         <label for="name_{{ $localeCode }}" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                            <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded border border-indigo-100 font-mono text-[11px] mr-1">
+                            <span class="px-2 py-0.5 bg-indigo-50 text-indigo-700 rounded border border-indigo-100 text-[11px] mr-1">
                                 {{ strtoupper($localeCode) }}
                             </span>
                             {{ $properties['native'] ?? strtoupper($localeCode) }} Name

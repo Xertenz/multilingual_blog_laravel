@@ -1,0 +1,31 @@
+<?php
+
+return [
+    'comments_count' => '{0} :count Comments|{1} :count Comment|[2,*] :count Comments',
+    'no_comments_yet' => 'No comments yet. Start the discussion.',
+    'type_label' => 'Type:',
+    'types' => [
+        'comment' => 'Comment',
+        'evidence' => 'Evidence',
+        'hint' => 'Hint',
+        'question' => 'Question',
+    ],
+    'new_placeholder' => 'Write a comment... Use @username to mention someone.',
+    'add_comment' => 'Post Comment',
+    'login_prompt' => 'Sign in to join the discussion and post comments.',
+    'log_in' => 'Log In',
+    'deleted_account' => 'Deleted account',
+    'reply_action' => 'Reply',
+    'edit_action' => 'Edit',
+    'delete_action' => 'Delete',
+    'delete_confirm' => 'Are you sure you want to delete this comment?',
+    'update_button' => 'Update',
+    'reply_button' => 'Post Reply',
+    'close_button' => 'Cancel',
+    'reply_placeholder' => 'Write a reply...',
+    'account_restricted' => 'Your account is currently restricted.',
+    'banned_message' => 'Your account cannot perform this action: :reason',
+    'rate_limit' => 'Too many requests. Please wait :seconds seconds.',
+    'empty_comment_error' => 'Comment cannot be empty.',
+    'empty_reply_error' => 'Reply cannot be empty.',
+];

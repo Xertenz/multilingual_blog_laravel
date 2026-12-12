@@ -89,7 +89,7 @@
                             </td>
 
                             <!-- Date -->
-                            <td class="px-4 py-4 whitespace-nowrap text-slate-400 font-mono" style="color: #94a3b8;">
+                            <td class="px-4 py-4 whitespace-nowrap text-slate-400" style="color: #94a3b8;">
                                 {{ $case->created_at?->diffForHumans() }}
                             </td>
 

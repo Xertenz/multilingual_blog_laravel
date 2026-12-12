@@ -10,7 +10,7 @@
             <span>📍</span>
             <span class="text-xs font-bold text-white truncate">{{ $title }}</span>
         </div>
-        <span class="text-[10px] font-mono text-slate-400 shrink-0">
+        <span class="text-[10px] text-slate-400 shrink-0">
             {{ number_format((float) $location->latitude, 4) }}, {{ number_format((float) $location->longitude, 4) }}
         </span>
     </div>

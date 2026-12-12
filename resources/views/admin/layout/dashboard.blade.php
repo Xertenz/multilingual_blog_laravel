@@ -75,7 +75,7 @@
                     <span class="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">📄</span>
                 </div>
                 <div class="mt-3 flex items-baseline justify-between">
-                    <span class="text-2xl font-bold font-mono text-slate-800">{{ number_format($articlesCount) }}</span>
+                    <span class="text-2xl font-bold text-slate-800">{{ number_format($articlesCount) }}</span>
                     @if($isAdminOrEditor && \Illuminate\Support\Facades\Route::has('admin.articles.pending'))
                         <a href="{{ route('admin.articles.pending') }}" class="text-xs font-semibold text-amber-600 hover:text-amber-700">
                             {{ $pendingArticlesCount }} {{ __('Pending') }}
@@ -92,7 +92,7 @@
                         <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-bold">🕵️</span>
                     </div>
                     <div class="mt-3 flex items-baseline justify-between">
-                        <span class="text-2xl font-bold font-mono text-slate-800">{{ number_format($communityCasesCount) }}</span>
+                        <span class="text-2xl font-bold text-slate-800">{{ number_format($communityCasesCount) }}</span>
                         @if(\Illuminate\Support\Facades\Route::has('admin.cases.moderation'))
                             <a href="{{ route('admin.cases.moderation') }}" class="text-xs font-semibold text-rose-600 hover:text-rose-700">
                                 {{ $pendingCasesCount }} {{ __('Pending') }}
@@ -128,7 +128,7 @@
                     <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ __('Media & Library') }}</span>
                     <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-sm font-bold">🎬</span>
                 </div>
-                <div class="mt-3 flex items-center justify-between text-xs font-mono text-slate-700">
+                <div class="mt-3 flex items-center justify-between text-xs text-slate-700">
                     <span>{{ __('Books') }}: <strong>{{ $booksCount }}</strong></span>
                     <span>{{ __('Games') }}: <strong>{{ $gamesCount }}</strong></span>
                     <span>{{ __('Media') }}: <strong>{{ $mediaCount }}</strong></span>
@@ -152,7 +152,7 @@
                             <div class="text-sm font-bold text-slate-800">{{ __('All Articles') }}</div>
                             <div class="text-xs text-slate-500 mt-0.5">{{ __('Translations, galleries & status') }}</div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-slate-100 text-slate-700">{{ $articlesCount }}</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-700">{{ $articlesCount }}</span>
                     </a>
                 @endif
 
@@ -162,7 +162,7 @@
                             <div class="text-sm font-bold text-slate-800">{{ __('Media Summaries') }}</div>
                             <div class="text-xs text-slate-500 mt-0.5">{{ __('Films, series & documentaries') }}</div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-slate-100 text-slate-700">{{ $mediaCount }}</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-700">{{ $mediaCount }}</span>
                     </a>
                 @endif
 
@@ -172,7 +172,7 @@
                             <div class="text-sm font-bold text-slate-800">{{ __('All Books') }}</div>
                             <div class="text-xs text-slate-500 mt-0.5">{{ __('Book summaries & categories') }}</div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-slate-100 text-slate-700">{{ $booksCount }}</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-700">{{ $booksCount }}</span>
                     </a>
                 @endif
 
@@ -182,7 +182,7 @@
                             <div class="text-sm font-bold text-slate-800">{{ __('All Games') }}</div>
                             <div class="text-xs text-slate-500 mt-0.5">{{ __('Games & multilingual summaries') }}</div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-slate-100 text-slate-700">{{ $gamesCount }}</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-700">{{ $gamesCount }}</span>
                     </a>
                 @endif
 
@@ -192,7 +192,7 @@
                             <div class="text-sm font-bold text-slate-800">{{ __('All Series') }}</div>
                             <div class="text-xs text-slate-500 mt-0.5">{{ __('Connected stories & series') }}</div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-slate-100 text-slate-700">{{ $seriesCount }}</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-700">{{ $seriesCount }}</span>
                     </a>
                 @endif
 
@@ -202,7 +202,7 @@
                             <div class="text-sm font-bold text-slate-800">{{ __('All Users') }}</div>
                             <div class="text-xs text-slate-500 mt-0.5">{{ __('Roles, permissions & members') }}</div>
                         </div>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-mono bg-slate-100 text-slate-700">{{ $usersCount }}</span>
+                        <span class="px-2.5 py-1 rounded-full text-xs bg-slate-100 text-slate-700">{{ $usersCount }}</span>
                     </a>
                 @endif
             </div>
@@ -238,7 +238,7 @@
                                         <span>•</span>
                                         <span>{{ $pCase->user?->name ?? __('Member') }}</span>
                                         <span>•</span>
-                                        <span class="font-mono">{{ $pCase->created_at?->diffForHumans() }}</span>
+                                        <span class="">{{ $pCase->created_at?->diffForHumans() }}</span>
                                     </div>
                                 </div>
                                 <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200 self-start sm:self-center shrink-0">

@@ -1,5 +1,7 @@
 @extends('layouts.main')
 
+@section('title', __('pages/categories/index.title') . ' - ' . config('app.name'))
+
 @section('content')
 <div class="container mx-auto px-4 py-8 space-y-10">
 
@@ -9,17 +11,17 @@
             <div class="flex items-center gap-2">
                 <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
                 <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
-                    {{ __('nav.categories') }}
+                    {{ __('pages/categories/index.title') }}
                 </h1>
             </div>
             <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
-                {{ __('Explore all categories grouped by section across the archive.') }}
+                {{ __('pages/categories/index.description') }}
             </p>
         </div>
 
         <div class="shrink-0 self-start sm:self-center">
-            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-md border border-slate-800">
-                {{ $totalCategoriesCount }} {{ __('Categories') }}
+            <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] rounded-md border border-slate-800">
+                {{ trans_choice('pages/categories/index.total_categories', $totalCategoriesCount, ['count' => $totalCategoriesCount]) }}
             </span>
         </div>
     </div>
@@ -44,7 +46,7 @@
                             <h2 class="text-base md:text-lg font-bold text-white">
                                 {{ $meta['label'] }}
                             </h2>
-                            <span class="px-2 py-0.5 bg-slate-900 text-gray-400 text-[11px] font-mono rounded-md border border-slate-800">
+                            <span class="px-2 py-0.5 bg-slate-900 text-gray-400 text-[11px] rounded-md border border-slate-800">
                                 {{ $sectionCategories->count() }}
                             </span>
                         </div>
@@ -52,7 +54,7 @@
                         @if(!empty($meta['index_route']))
                             <a href="{{ route($meta['index_route']) }}"
                                class="text-xs font-semibold text-red-400 hover:text-red-300 transition">
-                                {{ __('View All') }} &rarr;
+                                {{ __('pages/categories/index.view_all') }} &rarr;
                             </a>
                         @endif
                     </div>
@@ -92,7 +94,7 @@
                                         <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
 
                                         <!-- عداد العناصر -->
-                                        <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                                        <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
                                             {{ $itemsCount }} {{ $meta['count_label'] }}
                                         </span>
                                     </div>
@@ -103,19 +105,19 @@
                                             {{ $catName }}
                                         </h3>
                                         <p class="text-xs text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
-                                            {{ $catDesc ? Str::limit(strip_tags($catDesc), 120) : __('No description provided.') }}
+                                            {{ $catDesc ? Str::limit(strip_tags($catDesc), 120) : __('pages/categories/index.no_description') }}
                                         </p>
                                     </div>
                                 </div>
 
                                 <!-- الشريط السفلي — موحّد مع بقية البطاقات -->
                                 <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
-                                    <span class="font-mono truncate max-w-[130px]">
+                                    <span class="truncate max-w-[130px]">
                                         📁 {{ $meta['label'] }}
                                     </span>
 
                                     <span class="text-red-500 font-semibold flex items-center gap-1 shrink-0">
-                                        <span>{{ __('Explore Archives') }}</span>
+                                        <span>{{ __('pages/categories/index.explore_archives') }}</span>
                                         <svg class="w-4 h-4 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                                         </svg>
@@ -129,7 +131,7 @@
         @endforeach
     @else
         <div class="py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
-            <p class="text-sm text-gray-400">{{ __('No categories found.') }}</p>
+            <p class="text-sm text-gray-400">{{ __('pages/categories/index.no_categories_found') }}</p>
         </div>
     @endif
 </div>

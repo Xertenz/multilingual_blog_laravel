@@ -238,7 +238,7 @@
                                 <h4 class="text-xs font-bold text-white group-hover:text-red-400 transition uppercase tracking-wide">
                                     {{ $catTrans?->name ?? $category->label }}
                                 </h4>
-                                <span class="text-[10px] text-gray-500 font-mono">Following Category</span>
+                                <span class="text-[10px] text-gray-500">Following Category</span>
                             </div>
                         </div>
 
@@ -285,7 +285,7 @@
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                                             </svg>
                                         </a>
-                                        <span class="text-slate-500 font-mono text-[10px]">{{ $comment->created_at->diffForHumans() }}</span>
+                                        <span class="text-slate-500 text-[10px]">{{ $comment->created_at->diffForHumans() }}</span>
                                     </div>
                                 @endif
 
@@ -303,7 +303,7 @@
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                                         </svg>
                                     </a>
-                                    <span class="text-slate-500 font-mono text-[10px]">{{ $comment->created_at->diffForHumans() }}</span>
+                                    <span class="text-slate-500 text-[10px]">{{ $comment->created_at->diffForHumans() }}</span>
                                 </div>
 
                             @endif
@@ -316,7 +316,7 @@
                         </p>
 
                         <div class="text-right">
-                            <span class="text-gray-500 font-mono text-[10px]">{{ $comment->created_at->format('F j, Y - H:i') }}</span>
+                            <span class="text-gray-500 text-[10px]">{{ $comment->created_at->format('F j, Y - H:i') }}</span>
                         </div>
                     </div>
                 @empty

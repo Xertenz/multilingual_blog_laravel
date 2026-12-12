@@ -61,7 +61,7 @@
                                     <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent pointer-events-none"></div>
 
                                     <!-- شارة عدد المقالات في أعلى اليسار -->
-                                    <span class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md text-red-400 border border-slate-800 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider font-mono">
+                                    <span class="absolute top-3 left-3 bg-slate-950/80 backdrop-blur-md text-red-400 border border-slate-800 px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider">
                                         {{ $articlesCount }} {{ $articlesCount == 1 ? __('Article') : __('Articles') }}
                                     </span>
                                 </div>

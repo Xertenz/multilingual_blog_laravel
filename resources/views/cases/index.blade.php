@@ -27,17 +27,17 @@
                     @if($caseStatus)
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border {{ $caseStatus->badgeClasses() }}">
                             <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                            <span>{{ strtoupper($caseStatus->value) }}</span>
+                            <span>{{ $caseStatus->label() }}</span>
                         </span>
                     @else
                         <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold border bg-slate-800/90 text-slate-200 border-slate-700">
                             <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                            <span>ALL</span>
+                            <span>{{ __('pages/articles/cases.all') }}</span>
                         </span>
                     @endif
 
                     @if($selectedCategoryName)
-                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-mono bg-slate-900 text-red-400 border border-slate-800">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] bg-slate-900 text-red-400 border border-slate-800">
                             {{ $selectedCategoryName }}
                         </span>
                     @endif
@@ -49,13 +49,13 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2 shrink-0 self-start md:self-center">
-                <span class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-lg border border-slate-800">
-                    {{ $articles->total() }} {{ __('Cases') }}
+                <span class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 text-gray-300 text-[11px] rounded-lg border border-slate-800">
+                    {{ trans_choice('pages/articles/cases.cases_count', $articles->total(), ['count' => $articles->total()]) }}
                 </span>
 
                 <a href="{{ route('categories.index', ['section' => 'article']) }}"
                    class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 text-gray-300 text-[11px] font-medium rounded-lg border border-slate-800 transition-colors">
-                    {{ __('All Categories') }}
+                    {{ __('pages/articles/cases.all_categories') }}
                 </a>
             </div>
         </div>
@@ -65,7 +65,7 @@
             <div class="flex flex-wrap items-center gap-1.5">
                 <a href="{{ route('cases.status', array_filter(['status' => 'all', 'category_id' => $selectedCategory?->id])) }}"
                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all {{ is_null($caseStatus) ? 'bg-red-600 text-white border-red-500 shadow-sm' : 'bg-slate-900/90 text-slate-400 border-slate-800 hover:border-slate-700 hover:text-slate-200' }}">
-                    <span>{{ __('All') }}</span>
+                    <span>{{ __('pages/articles/cases.all') }}</span>
                 </a>
 
                 @foreach(\App\Enums\CaseStatus::cases() as $statusOption)
@@ -87,13 +87,13 @@
             <!-- فلتر الفئة عبر category_id -->
             <form method="GET" action="{{ route('cases.status', ['status' => $statusParam]) }}" class="flex items-center gap-2">
                 <label for="categoryFilter" class="text-xs font-semibold text-slate-400 shrink-0">
-                    {{ __('Category') }}:
+                    {{ __('pages/articles/cases.category') }}:
                 </label>
                 <select id="categoryFilter"
                         name="category_id"
                         onchange="this.form.submit()"
                         class="bg-slate-900 text-slate-200 text-xs font-medium rounded-lg border border-slate-800 focus:border-red-500 focus:ring-0 px-3 py-1.5">
-                    <option value="">{{ __('All Categories') }}</option>
+                    <option value="">{{ __('pages/articles/cases.all_categories') }}</option>
                     @foreach($categories as $cat)
                         @php
                             $catLabel = $cat->translations->first()?->name ?? $cat->label;
@@ -107,7 +107,7 @@
                 @if($selectedCategory)
                     <a href="{{ route('cases.status', ['status' => $statusParam]) }}"
                        class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-red-400 border border-slate-800 transition-colors shrink-0">
-                        {{ __('Reset') }}
+                        {{ __('pages/articles/cases.reset') }}
                     </a>
                 @endif
             </form>
@@ -148,14 +148,14 @@
 
                             <!-- شارة الفئة أعلى اليسار -->
                             @if($catTrans)
-                                <span class="absolute top-3 left-3 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg max-w-[60%] truncate">
+                                <span class="absolute top-3 left-3 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg max-w-[60%] truncate">
                                     {{ $catTrans->name }}
                                 </span>
                             @endif
 
                             <!-- شارة التاريخ أعلى اليمين -->
-                            <span class="absolute top-3 right-3 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
-                                {{ $trans->created_at->format('M j, Y') }}
+                            <span class="absolute top-3 right-3 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
+                                {{ $trans->created_at->translatedFormat('M j, Y') }}
                             </span>
 
                             <!-- شارة حالة القضية عند عرض الكل -->
@@ -175,19 +175,19 @@
                                 {{ $trans->title }}
                             </h2>
                             <p class="text-xs text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
-                                {{ $excerpt ? Str::limit(strip_tags($excerpt), 120) : __('No description provided.') }}
+                                {{ $excerpt ? Str::limit(strip_tags($excerpt), 120) : __('pages/articles/cases.no_description') }}
                             </p>
                         </div>
                     </div>
 
                     <!-- الشريط السفلي — موحّد مع بقية البطاقات -->
                     <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
-                        <span class="font-mono truncate max-w-[120px]">
-                            ✍️ {{ $trans->author->name ?? $article->author->name ?? __('Investigator Team') }}
+                        <span class="truncate max-w-[120px]">
+                            ✍️ {{ $trans->author->name ?? $article->author->name ?? __('pages/articles/cases.default_author') }}
                         </span>
 
                         <span class="text-red-500 font-semibold flex items-center gap-1 shrink-0">
-                            <span>{{ __('Read Article') }}</span>
+                            <span>{{ __('pages/articles/cases.read_article') }}</span>
                             <svg class="w-4 h-4 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                             </svg>
@@ -198,12 +198,12 @@
         @empty
             <div class="col-span-full py-12 px-4 text-center bg-[#0f1526] border border-slate-800 rounded-xl space-y-3">
                 <p class="text-sm text-gray-400">
-                    {{ $selectedCategory ? __('No published cases match this status and category.') : __('No published cases found with this status yet.') }}
+                    {{ $selectedCategory ? __('pages/articles/cases.empty_status_and_category') : __('pages/articles/cases.empty_status') }}
                 </p>
                 @if($selectedCategory)
                     <a href="{{ route('cases.status', ['status' => $statusParam]) }}"
                        class="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-red-400 border border-slate-800 transition-colors">
-                        {{ __('Show All Categories') }}
+                        {{ __('pages/articles/cases.show_all_categories') }}
                     </a>
                 @endif
             </div>

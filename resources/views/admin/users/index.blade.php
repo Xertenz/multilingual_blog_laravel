@@ -53,7 +53,7 @@
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @forelse($users as $user)
                         <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="py-3.5 px-6 font-mono text-xs text-slate-500">
+                            <td class="py-3.5 px-6 text-xs text-slate-500">
                                 #{{ $user->id }}
                             </td>
                             <td class="py-3.5 px-6 font-semibold text-slate-800">

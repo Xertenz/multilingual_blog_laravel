@@ -65,7 +65,7 @@ class MediaSummaryCategoryTranslationController extends Controller
             'mediaSummary.tags.translations' => function ($query) use ($currentLocale) {
                 $query->where('locale', $currentLocale);
             },
-            'mediaSummary.locations.translations',
+            //'mediaSummary.locations.translations',
         ])
             ->where('locale', $currentLocale)
             ->where('status', $published)

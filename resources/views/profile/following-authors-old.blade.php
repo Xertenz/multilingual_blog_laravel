@@ -46,7 +46,7 @@
                                     <a href="{{ route('authors.show', $author->id) }}" class="text-sm font-bold text-slate-200 group-hover:text-red-500 transition-colors truncate block">
                                         {{ $author->name }}
                                     </a>
-                                    <p class="text-xs text-slate-400 mt-0.5 font-mono">
+                                    <p class="text-xs text-slate-400 mt-0.5">
                                         {{ $author->authorFollowers()->count() }} {{ __('Followers') }}
                                     </p>
                                 </div>

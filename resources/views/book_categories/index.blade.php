@@ -23,7 +23,7 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0 self-start sm:self-center">
-            <span class="inline-flex items-center px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] font-mono rounded-md border border-slate-800">
+            <span class="inline-flex items-center px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] rounded-md border border-slate-800">
                 {{ $categories->count() }} {{ __('Categories') }}
             </span>
             <a href="{{ route('books.index') }}"
@@ -75,7 +75,7 @@
                         @endif
                         <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent pointer-events-none"></div>
 
-                        <span class="absolute top-3 right-3 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] font-mono px-2.5 py-1 rounded-lg">
+                        <span class="absolute top-3 right-3 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
                             {{ $booksCount }} {{ __('Books') }}
                         </span>
                     </div>

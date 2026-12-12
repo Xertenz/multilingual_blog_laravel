@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', optional($game_trans)->meta_title ?? (optional($game_trans)->title . ' - Shadow Files'))
+@section('title', optional($game_trans)->meta_title ?? (optional($game_trans)->title . ' - ' . __('pages/games/show.title_suffix')))
 
 @section('content')
 @php
@@ -15,7 +15,7 @@
 
     <div class="mb-6">
         <a href="{{ route('games.index') }}" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
-            &larr; {{ __('Back to Games') }}
+            &larr; {{ __('pages/games/show.back_to_games') }}
         </a>
     </div>
 
@@ -47,13 +47,13 @@
                             <x-follow-button
                                 type="game_category"
                                 :model="$cat"
-                                :follow-text="__('Follow Category')"
-                                :following-text="__('Following')" />
+                                :follow-text="__('pages/games/show.follow_category')"
+                                :following-text="__('pages/games/show.following')" />
                         </div>
                     @endif
 
                     <span class="text-xs text-slate-300 font-medium">
-                        {{ $gameModel?->developer ?? 'Unknown Studio' }}
+                        {{ $gameModel?->developer ?? __('pages/games/show.unknown_studio') }}
                         @if($gameModel?->published_year) • {{ $gameModel->published_year }} @endif
                     </span>
                 </div>
@@ -67,12 +67,12 @@
         <div class="px-6 py-4 bg-slate-50 dark:bg-slate-900/50 border-t border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-4">
             <div class="flex items-center gap-4">
                 <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-400 block">{{ __('Price') }}</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block">{{ __('pages/games/show.price_label') }}</span>
                     <span class="text-base font-extrabold text-slate-800 dark:text-white">
                         @if($game_trans->price > 0)
                             {{ $game_trans->price }} {{ $game_trans->currency ?? 'USD' }}
                         @else
-                            <span class="text-emerald-600">Free / Review</span>
+                            <span class="text-emerald-600">{{ __('pages/games/show.free_or_review') }}</span>
                         @endif
                     </span>
                 </div>
@@ -80,7 +80,7 @@
                 <div class="h-8 w-px bg-slate-200 dark:bg-slate-700"></div>
 
                 <div>
-                    <span class="text-[10px] uppercase font-bold text-slate-400 block">{{ __('Views') }}</span>
+                    <span class="text-[10px] uppercase font-bold text-slate-400 block">{{ __('pages/games/show.views_label') }}</span>
                     <span class="text-sm font-semibold text-slate-700 dark:text-slate-300">
                         {{ number_format($game_trans->views) }}
                     </span>
@@ -99,14 +99,14 @@
                 @if($game_trans->affiliate_url)
                     <a href="{{ $game_trans->affiliate_url }}" target="_blank" rel="nofollow noopener"
                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-5 py-2.5 rounded-md shadow-sm transition-colors flex items-center gap-2">
-                        <span>🛒 {{ __('Get / Buy Game') }}</span>
+                        <span>🛒 {{ __('pages/games/show.get_or_buy_game') }}</span>
                     </a>
                 @endif
             </div>
         </div>
     </div>
 
-    @include('partials.author-card', ['uploader' => $gameAuthor, 'label' => __('Written & Reviewed By')])
+    @include('partials.author-card', ['uploader' => $gameAuthor, 'label' => __('pages/games/show.written_reviewed_by')])
 
     <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-6 sm:p-10 shadow-sm mb-8 space-y-8">
         <div class="prose dark:prose-invert max-w-none text-slate-700 dark:text-slate-300 leading-relaxed">
@@ -117,7 +117,7 @@
             <div class="pt-6 border-t border-slate-200 dark:border-slate-700/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 @if($gameModel->tags->count() > 0)
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-xs font-bold text-slate-400 uppercase mr-1">{{ __('Tags:') }}</span>
+                        <span class="text-xs font-bold text-slate-400 uppercase mr-1">{{ __('pages/games/show.tags_label') }}</span>
                         @foreach($gameModel->tags as $tag)
                             @php
                                 $tagTrans = $tag->translations->firstWhere('locale', app()->getLocale())
@@ -136,7 +136,7 @@
                         @endforeach
                     </div>
                 @else
-                    <span class="text-xs font-semibold text-slate-400">{{ __('Did you enjoy this review?') }}</span>
+                    <span class="text-xs font-semibold text-slate-400">{{ __('pages/games/show.enjoy_review_prompt') }}</span>
                 @endif
 
                 <div class="shrink-0">

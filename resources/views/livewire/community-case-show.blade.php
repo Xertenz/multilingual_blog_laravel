@@ -50,10 +50,10 @@
             <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
             </svg>
-            <span>Back to Detective Board</span>
+            <span>{{ __('pages/community/case.back_to_board') }}</span>
         </a>
 
-        {{-- ✅ أزرار تعديل وحذف القضية --}}
+        {{-- أزرار تعديل وحذف القضية --}}
         @auth
             @if($communityCase->user_id === auth()->id() || auth()->user()->hasAnyRole(['super-admin', 'editor']))
                 <div class="flex items-center gap-2">
@@ -62,16 +62,16 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
-                        <span>{{ __('Edit Case') }}</span>
+                        <span>{{ __('pages/community/case.edit_case') }}</span>
                     </button>
 
                     <button wire:click="deleteCase"
-                            wire:confirm="{{ __('Are you sure you want to delete this case?') }}"
+                            wire:confirm="{{ __('pages/community/case.confirm_delete') }}"
                             class="inline-flex items-center gap-2 bg-rose-700 hover:bg-rose-800 text-white px-4 py-2 rounded-lg text-xs font-semibold transition shadow-lg shadow-rose-700/20">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                         </svg>
-                        <span>{{ __('Delete Case') }}</span>
+                        <span>{{ __('pages/community/case.delete_case') }}</span>
                     </button>
                 </div>
             @endif
@@ -83,31 +83,39 @@
 
         <!-- معلومات رأس القضية -->
         <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5 flex-wrap">
                 <span class="px-3 py-1 text-xs font-bold bg-red-600/20 text-red-500 border border-red-600/30 rounded-lg uppercase tracking-wider">
-                    {{ $categoryTrans->name ?? 'General' }}
+                    {{ $categoryTrans->name ?? __('pages/community/case.general') }}
                 </span>
 
-                @if($communityCase->case_status === App\Enums\CommunityCaseStatus::OPEN)
-                    <span class="px-2.5 py-1 text-[11px] font-semibold bg-emerald-950/60 text-emerald-400 border border-emerald-800/40 rounded-lg">Active Investigation</span>
-                @elseif($communityCase->case_status === App\Enums\CommunityCaseStatus::SOLVED)
-                    <span class="px-2.5 py-1 text-[11px] font-semibold bg-blue-950/60 text-blue-400 border border-blue-800/40 rounded-lg">Solved Case</span>
-                @else
-                    <span class="px-2.5 py-1 text-[11px] font-semibold bg-slate-800 text-gray-400 border border-slate-700 rounded-lg">Closed</span>
+                @php
+                    $caseStatusEnum = $communityCase->case_status instanceof \App\Enums\CommunityCaseStatus
+                        ? $communityCase->case_status
+                        : \App\Enums\CommunityCaseStatus::tryFrom((string) $communityCase->case_status);
+                @endphp
+
+                @if($caseStatusEnum)
+                    <span class="px-2.5 py-1 text-[11px] font-semibold rounded-lg border {{ $caseStatusEnum->badgeClass() }}">
+                        {{ $caseStatusEnum->label() }}
+                    </span>
                 @endif
+
+                <span class="px-2.5 py-1 text-[11px] font-bold bg-slate-900 text-slate-300 border border-slate-700 rounded-lg uppercase">
+                    {{ strtoupper($communityCase->locale ?? app()->getLocale()) }}
+                </span>
             </div>
 
-            <div class="flex items-center gap-3 text-xs text-gray-400">
+            <div class="flex items-center gap-3 text-xs text-gray-400 flex-wrap">
                 @php
                     $caseScore = $communityCase->score;
                     $caseUserVote = $communityCase->user_vote;
                 @endphp
 
-                <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs font-mono">
+                <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs">
                     <button type="button"
                             wire:click="vote(1)"
                             class="px-1.5 py-0.5 rounded transition {{ $caseUserVote === 1 ? 'bg-emerald-600/30 text-emerald-400 font-bold' : 'text-gray-400 hover:text-emerald-400' }}"
-                            title="{{ __('Upvote') }}">
+                            title="{{ __('pages/community/case.upvote') }}">
                         ▲
                     </button>
 
@@ -118,22 +126,22 @@
                     <button type="button"
                             wire:click="vote(-1)"
                             class="px-1.5 py-0.5 rounded transition {{ $caseUserVote === -1 ? 'bg-rose-600/30 text-rose-400 font-bold' : 'text-gray-400 hover:text-rose-400' }}"
-                            title="{{ __('Downvote') }}">
+                            title="{{ __('pages/community/case.downvote') }}">
                         ▼
                     </button>
                 </div>
-                <span>By <strong class="text-gray-200">{{ $communityCase->author->name }}</strong></span>
+                <span>{{ __('pages/community/case.by_author', ['name' => $communityCase->author->name]) }}</span>
                 <span>•</span>
-                <span>{{ $communityCase->created_at->format('F j, Y') }}</span>
+                <span>{{ $communityCase->created_at->translatedFormat('F j, Y') }}</span>
                 <span>•</span>
                 <span class="flex items-center gap-1">
-                    👁️ {{ $communityCase->views_count }} Views
+                    👁️ {{ trans_choice('pages/community/case.views_count', $communityCase->views_count, ['count' => $communityCase->views_count]) }}
                 </span>
                 @auth
                     @if($communityCase->user_id !== auth()->id())
                         <span>•</span>
                         <button onclick="openReportModal('{{ App\Models\CommunityCase::class }}', {{ $communityCase->id }})" class="text-rose-400 hover:text-rose-300 transition flex items-center gap-1">
-                            🚨 إبلاغ
+                            🚨 {{ __('pages/community/case.report') }}
                         </button>
                     @endif
                 @endauth
@@ -157,7 +165,7 @@
                 return [
                     'latitude'    => (float) $loc->latitude,
                     'longitude'   => (float) $loc->longitude,
-                    'title'       => $t?->title ?? __('Location'),
+                    'title'       => $t?->title ?? __('pages/community/case.default_location'),
                     'description' => $t?->description ?? '',
                 ];
             })->values();
@@ -166,7 +174,7 @@
         <div class="bg-[#0f1526] border border-slate-800 rounded-2xl p-6 mb-8 space-y-4">
             <h2 class="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
                 <span class="w-2 h-2 bg-red-600 rounded-sm"></span>
-                <span>{{ __('Case Locations') }}</span>
+                <span>{{ __('pages/community/case.case_locations') }}</span>
             </h2>
 
             <div wire:ignore class="p-[2px] rounded-xl bg-red-600/80 shadow-sm">
@@ -178,12 +186,12 @@
                     @php $locTrans = $loc->translation; @endphp
                     <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 space-y-1">
                         <div class="text-sm font-bold text-white">
-                            {{ $locTrans->title ?? __('Location') }}
+                            {{ $locTrans->title ?? __('pages/community/case.default_location') }}
                         </div>
                         @if(!empty($locTrans?->description))
                             <p class="text-xs text-gray-400 leading-relaxed">{{ $locTrans->description }}</p>
                         @endif
-                        <div class="text-[11px] font-mono text-red-400 pt-1">
+                        <div class="text-[11px] text-red-400 pt-1">
                             📍 {{ $loc->latitude }}, {{ $loc->longitude }}
                         </div>
                     </div>
@@ -195,136 +203,138 @@
     <!-- قسم التعليقات والنقاشات المجتمعية الموحد -->
     <livewire:comments-section :model="$communityCase" />
 
-    {{-- ✅ Modal تعديل القضية --}}
-    @if($showEditModal)
-        <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
-             wire:click.self="closeEditModal">
+    {{-- Modal تعديل القضية --}}
+    @auth
+        @if($showEditModal)
+            <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
+                 wire:click.self="closeEditModal">
 
-            <div class="bg-[#0f1526] border border-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl p-6 shadow-2xl relative">
+                <div class="bg-[#0f1526] border border-slate-800 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl p-6 shadow-2xl relative">
 
-                <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-800">
-                    <h3 class="text-base font-bold text-white">{{ __('Edit Case') }}</h3>
-                    <button wire:click="closeEditModal" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
-                </div>
+                    <div class="flex justify-between items-center mb-6 pb-4 border-b border-slate-800">
+                        <h3 class="text-base font-bold text-white">{{ __('pages/community/case.edit_modal_title') }}</h3>
+                        <button wire:click="closeEditModal" class="text-gray-400 hover:text-white text-xl leading-none">&times;</button>
+                    </div>
 
-                <form wire:submit.prevent="updateCase" class="space-y-4">
+                    <form wire:submit.prevent="updateCase" class="space-y-4">
 
-                    {{-- 1. الفئة --}}
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('Case Category') }}</label>
-                        <select wire:model.defer="edit_category_id"
+                        {{-- 1. الفئة --}}
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('pages/community/case.field_category') }}</label>
+                            <select wire:model.defer="edit_category_id"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-red-600">
+                                <option value="">{{ __('pages/community/case.choose_category') }}</option>
+                                @foreach($categories as $cat)
+                                    @php $t = $cat->translations->first(); @endphp
+                                    @if($t)
+                                        <option value="{{ $cat->id }}">{{ $t->name }}</option>
+                                    @endif
+                                @endforeach
+                            </select>
+                            @error('edit_category_id') <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+
+                        {{-- 2. حالة القضية --}}
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('pages/community/case.field_status') }}</label>
+                            <select wire:model.defer="edit_case_status" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-red-600">
+                                @foreach(\App\Enums\CommunityCaseStatus::cases() as $status)
+                                    <option value="{{ $status->value }}">{{ $status->label() }}</option>
+                                @endforeach
+                            </select>
+                            @error('edit_case_status') <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+
+                        {{-- 3. العنوان --}}
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('pages/community/case.field_title') }}</label>
+                            <input type="text" wire:model.defer="edit_title"
                                 class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-red-600">
-                            <option value="">{{ __('Choose a category...') }}</option>
-                            @foreach($categories as $cat)
-                                @php $t = $cat->translations->first(); @endphp
-                                @if($t)
-                                    <option value="{{ $cat->id }}">{{ $t->name }}</option>
-                                @endif
+                            @error('edit_title') <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+
+                        {{-- 4. الوصف --}}
+                        <div>
+                            <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('pages/community/case.field_body') }}</label>
+                            <textarea wire:model.defer="edit_body" rows="6"
+                                    class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-red-600"></textarea>
+                            @error('edit_body') <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+
+                        {{-- 5. المواقع الجغرافية (اختياري - متعدد) --}}
+                        <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-blue-400">📍 {{ __('pages/community/case.locations_section') }}</span>
+                                <button type="button" wire:click="addEditLocation"
+                                        class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-gray-200 px-3 py-1 rounded-lg border border-slate-700 transition">
+                                    + {{ __('pages/community/case.add_location') }}
+                                </button>
+                            </div>
+
+                            @foreach($edit_locations as $index => $loc)
+                                <div wire:key="show-edit-loc-{{ $index }}" class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3.5 space-y-2.5">
+                                    <div class="flex items-center justify-between text-xs text-gray-400">
+                                        <span class="font-semibold">{{ __('pages/community/case.location_item', ['num' => $index + 1]) }}</span>
+                                        <button type="button" wire:click="removeEditLocation({{ $index }})"
+                                                class="text-rose-400 hover:text-rose-300 text-xs">
+                                            {{ __('pages/community/case.remove_location') }}
+                                        </button>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('pages/community/case.field_location_title') }}</label>
+                                        <input type="text" wire:model.defer="edit_locations.{{ $index }}.title"
+                                               class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-sm focus:outline-none focus:border-red-600">
+                                        @error("edit_locations.$index.title") <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('pages/community/case.field_latitude') }}</label>
+                                            <input type="text" wire:model.defer="edit_locations.{{ $index }}.latitude"
+                                                   class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-sm focus:outline-none focus:border-red-600">
+                                            @error("edit_locations.$index.latitude") <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('pages/community/case.field_longitude') }}</label>
+                                            <input type="text" wire:model.defer="edit_locations.{{ $index }}.longitude"
+                                                   class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-sm focus:outline-none focus:border-red-600">
+                                            @error("edit_locations.$index.longitude") <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                        </div>
+                                    </div>
+
+                                    <div>
+                                        <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('pages/community/case.field_location_notes') }}</label>
+                                        <textarea wire:model.defer="edit_locations.{{ $index }}.description" rows="2"
+                                                  class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-sm focus:outline-none focus:border-red-600"></textarea>
+                                        @error("edit_locations.$index.description") <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
+                                    </div>
+                                </div>
                             @endforeach
-                        </select>
-                        @error('edit_category_id') <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-                    </div>
+                        </div>
 
-                    {{-- 2. حالة القضية --}}
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('Case Status') }}</label>
-                        <select wire:model.defer="edit_case_status" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-red-600">
-                            @foreach(\App\Enums\CommunityCaseStatus::cases() as $status)
-                                <option value="{{ $status->value }}">{{ $status->label() }}</option>
-                            @endforeach
-                        </select>
-                        @error('edit_case_status') <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-                    </div>
+                        @if(!auth()->user()?->hasAnyRole(['super-admin', 'editor']))
+                            <div class="bg-amber-950/40 border border-amber-800/50 rounded-xl p-3 text-xs text-amber-300">
+                                ⚠️ {{ __('pages/community/case.edit_pending_notice') }}
+                            </div>
+                        @endif
 
-                    {{-- 3. العنوان --}}
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('Case Title') }}</label>
-                        <input type="text" wire:model.defer="edit_title"
-                            class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-red-600">
-                        @error('edit_title') <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-
-                    {{-- 4. الوصف --}}
-                    <div>
-                        <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('Case Details & Evidence') }}</label>
-                        <textarea wire:model.defer="edit_body" rows="6"
-                                class="w-full bg-slate-900 border border-slate-800 rounded-xl px-4 py-2 text-white text-sm focus:outline-none focus:border-red-600"></textarea>
-                        @error('edit_body') <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-                    </div>
-
-                    {{-- 5. المواقع الجغرافية (اختياري - متعدد) --}}
-                    <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-bold text-blue-400">📍 {{ __('Case Locations (Optional)') }}</span>
-                            <button type="button" wire:click="addEditLocation"
-                                    class="text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-gray-200 px-3 py-1 rounded-lg border border-slate-700 transition">
-                                + {{ __('Add Location') }}
+                        <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+                            <button type="button" wire:click="closeEditModal"
+                                    class="px-4 py-2 bg-slate-800 text-gray-300 rounded-xl text-sm font-semibold hover:bg-slate-700 transition">
+                                {{ __('pages/community/case.cancel') }}
+                            </button>
+                            <button type="submit"
+                                    class="px-6 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition shadow-lg shadow-blue-600/20">
+                                {{ __('pages/community/case.update_case') }}
                             </button>
                         </div>
-
-                        @foreach($edit_locations as $index => $loc)
-                            <div wire:key="show-edit-loc-{{ $index }}" class="bg-slate-950/70 border border-slate-800/90 rounded-xl p-3.5 space-y-2.5">
-                                <div class="flex items-center justify-between text-xs text-gray-400">
-                                    <span class="font-semibold">{{ __('Location #:num', ['num' => $index + 1]) }}</span>
-                                    <button type="button" wire:click="removeEditLocation({{ $index }})"
-                                            class="text-rose-400 hover:text-rose-300 text-xs">
-                                        {{ __('Remove') }}
-                                    </button>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('Location Title') }}</label>
-                                    <input type="text" wire:model.defer="edit_locations.{{ $index }}.title"
-                                           class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-sm focus:outline-none focus:border-red-600">
-                                    @error("edit_locations.$index.title") <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-                                </div>
-
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                    <div>
-                                        <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('Latitude') }}</label>
-                                        <input type="text" wire:model.defer="edit_locations.{{ $index }}.latitude"
-                                               class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-sm font-mono focus:outline-none focus:border-red-600">
-                                        @error("edit_locations.$index.latitude") <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-                                    </div>
-
-                                    <div>
-                                        <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('Longitude') }}</label>
-                                        <input type="text" wire:model.defer="edit_locations.{{ $index }}.longitude"
-                                               class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-sm font-mono focus:outline-none focus:border-red-600">
-                                        @error("edit_locations.$index.longitude") <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('Location Notes') }}</label>
-                                    <textarea wire:model.defer="edit_locations.{{ $index }}.description" rows="2"
-                                              class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white text-sm focus:outline-none focus:border-red-600"></textarea>
-                                    @error("edit_locations.$index.description") <span class="text-rose-500 text-xs mt-1 block">{{ $message }}</span> @enderror
-                                </div>
-                            </div>
-                        @endforeach
-                    </div>
-
-                    @if(!auth()->user()->hasAnyRole(['super-admin', 'editor']))
-                        <div class="bg-amber-950/40 border border-amber-800/50 rounded-xl p-3 text-xs text-amber-300">
-                            ⚠️ {{ __('Your edit will be submitted for review. The case will return to "pending" status.') }}
-                        </div>
-                    @endif
-
-                    <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
-                        <button type="button" wire:click="closeEditModal"
-                                class="px-4 py-2 bg-slate-800 text-gray-300 rounded-xl text-sm font-semibold hover:bg-slate-700 transition">
-                            {{ __('Cancel') }}
-                        </button>
-                        <button type="submit"
-                                class="px-6 py-2 bg-blue-600 text-white rounded-xl text-sm font-semibold hover:bg-blue-700 transition shadow-lg shadow-blue-600/20">
-                            {{ __('Update Case') }}
-                        </button>
-                    </div>
-                </form>
+                    </form>
+                </div>
             </div>
-        </div>
-    @endif
+        @endif
+    @endauth
 
 </div>
 
@@ -334,6 +344,11 @@
         (function () {
             let caseMapInstance = null;
             let markersLayer = null;
+            const isRtl = document.documentElement.dir === 'rtl';
+            const popupAlignClass = isRtl ? 'text-right' : 'text-left';
+            const popupDirAttr = isRtl ? 'rtl' : 'ltr';
+            const popupBadgeText = @json(__('pages/community/case.popup_badge'));
+            const defaultLocationText = @json(__('pages/community/case.default_location'));
 
             function escapeHtml(str) {
                 return String(str ?? '')
@@ -380,7 +395,6 @@
 
                 if (!Array.isArray(locations) || locations.length === 0) return;
 
-                // إذا كان العنصر مهيأً من قبل لكن caseMapInstance غير موجود، نعيد تهيئته بأمان
                 if (!caseMapInstance && mapEl._leaflet_id) {
                     delete mapEl._leaflet_id;
                     mapEl.innerHTML = '';
@@ -411,15 +425,15 @@
 
                     bounds.push([lat, lng]);
 
-                    const title = escapeHtml(loc.title || 'Location');
+                    const title = escapeHtml(loc.title || defaultLocationText);
                     const desc = escapeHtml(loc.description || '');
 
                     const popupHtml = `
-                        <div class="p-2 max-w-xs space-y-1.5 text-right dir-rtl">
-                            <span class="text-[10px] font-bold text-red-600 uppercase bg-red-50 px-2 py-0.5 rounded">Case Location</span>
+                        <div dir="${popupDirAttr}" class="p-2 max-w-xs space-y-1.5 ${popupAlignClass}">
+                            <span class="text-[10px] font-bold text-red-600 uppercase bg-red-50 px-2 py-0.5 rounded">${escapeHtml(popupBadgeText)}</span>
                             <h3 class="font-bold text-sm text-slate-800 leading-snug">${title}</h3>
                             ${desc ? `<p class="text-xs text-slate-600 leading-relaxed">${desc}</p>` : ''}
-                            <div class="text-[11px] font-mono text-slate-500 pt-1">📍 ${lat}, ${lng}</div>
+                            <div class="text-[11px] text-slate-500 pt-1">📍 ${lat}, ${lng}</div>
                         </div>
                     `;
 
@@ -444,7 +458,6 @@
                             caseMapInstance.fitBounds(bounds, { padding: [40, 40], maxZoom: 13, animate: false });
                         }
                     } catch (e) {
-                        // إعادة تهيئة نظيفة إذا كان الكائن الداخلي لـ Leaflet قد فسد بعد رندر Livewire
                         destroyMapInstance();
                         renderCaseMap(locations);
                     }

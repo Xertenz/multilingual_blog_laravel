@@ -11,6 +11,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Livewire\Component;
 use Livewire\WithPagination;
+use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class CommunityBoard extends Component
 {
@@ -18,25 +19,36 @@ class CommunityBoard extends Component
 
     // متغيرات نموذج إضافة قضية جديدة
     public $category_id = '';
-    public $case_status = 'open';
+    public string $case_status = CommunityCaseStatus::OPEN->value;
     public $title = '';
     public $body = '';
 
     // متغيرات الفلترة والبحث في اللوحة
     public $selectedCategory = '';
+    public string $selectedLocale = 'all';
 
     // لتعديل القضية
     public ?int $editingCaseId = null;
     public $edit_title = '';
     public $edit_category_id = '';
     public $edit_body = '';
-    public $edit_case_status = 'open';
+    public string $edit_case_status = CommunityCaseStatus::OPEN->value;
 
     // مواقع القضية الجديدة (اختياري - متعدد)
     public array $locations = [];
 
     // مواقع القضية عند التعديل (اختياري - متعدد)
     public array $edit_locations = [];
+
+    public function updatingSelectedCategory(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSelectedLocale(): void
+    {
+        $this->resetPage();
+    }
 
     public function addLocation(): void
     {
@@ -81,16 +93,38 @@ class CommunityBoard extends Component
             ->where(fn($q) => $q->where('section', 'community_case'));
 
         return [
-            'title'                  => 'required|string|max:255',
-            'category_id'            => ['required', $caseCategoryRule],
-            'body'                   => 'required|string|min:50',
-            'case_status'            => ['required', new Enum(CommunityCaseStatus::class)],
+            'title'                   => 'required|string|max:255',
+            'category_id'             => ['required', $caseCategoryRule],
+            'body'                    => 'required|string|min:50',
+            'case_status'             => ['required', new Enum(CommunityCaseStatus::class)],
 
-            'locations'              => 'nullable|array',
-            'locations.*.title'      => 'nullable|string|max:255',
+            'locations'               => 'nullable|array',
+            'locations.*.title'       => 'nullable|string|max:255',
             'locations.*.description' => 'nullable|string|max:2000',
-            'locations.*.latitude'   => 'nullable|numeric|between:-90,90|required_with:locations.*.longitude',
-            'locations.*.longitude'  => 'nullable|numeric|between:-180,180|required_with:locations.*.latitude',
+            'locations.*.latitude'    => 'nullable|numeric|between:-90,90|required_with:locations.*.longitude',
+            'locations.*.longitude'   => 'nullable|numeric|between:-180,180|required_with:locations.*.latitude',
+        ];
+    }
+
+    protected function validationAttributes(): array
+    {
+        return [
+            'title'                        => __('pages/community/board.field_title'),
+            'category_id'                  => __('pages/community/board.field_category'),
+            'body'                         => __('pages/community/board.field_body'),
+            'case_status'                  => __('pages/community/board.field_status'),
+            'edit_title'                   => __('pages/community/board.field_title'),
+            'edit_category_id'             => __('pages/community/board.field_category'),
+            'edit_body'                    => __('pages/community/board.field_body'),
+            'edit_case_status'             => __('pages/community/board.field_status'),
+            'locations.*.title'            => __('pages/community/board.field_location_title'),
+            'locations.*.description'      => __('pages/community/board.field_location_notes'),
+            'locations.*.latitude'         => __('pages/community/board.field_latitude'),
+            'locations.*.longitude'        => __('pages/community/board.field_longitude'),
+            'edit_locations.*.title'       => __('pages/community/board.field_location_title'),
+            'edit_locations.*.description' => __('pages/community/board.field_location_notes'),
+            'edit_locations.*.latitude'    => __('pages/community/board.field_latitude'),
+            'edit_locations.*.longitude'   => __('pages/community/board.field_longitude'),
         ];
     }
 
@@ -102,7 +136,7 @@ class CommunityBoard extends Component
 
         if (Auth::user()->isBanned()) {
             $penalty = Auth::user()->activePenalty;
-            session()->flash('error', "Your account is temporarily banned because: {$penalty->reason}");
+            session()->flash('error', __('pages/community/board.account_banned_flash', ['reason' => $penalty->reason]));
             return;
         }
 
@@ -139,12 +173,12 @@ class CommunityBoard extends Component
             'case_status',
             'locations',
         ]);
-        $this->case_status = 'open';
+        $this->case_status = CommunityCaseStatus::OPEN->value;
         $this->locations = [];
 
         $message = $moderationStatus === 'approved'
-            ? __('Your case has been published successfully!')
-            : __('Your case has been submitted successfully! It will appear on the detective board once reviewed by the administration.');
+            ? __('pages/community/board.case_published_success')
+            : __('pages/community/board.case_submitted_pending');
 
         session()->flash('message', $message);
         $this->dispatch('close-case-modal');
@@ -155,11 +189,11 @@ class CommunityBoard extends Component
         $case = CommunityCase::with('locations.translations')->findOrFail($caseId);
 
         if ($case->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
-            abort(403, 'غير مسموح لك بتعديل هذه القضية.');
+            abort(403, __('pages/community/board.unauthorized_edit'));
         }
 
         if ($case->moderation_status === 'rejected') {
-            session()->flash('error', 'لا يمكن تعديل قضية مرفوضة.');
+            session()->flash('error', __('pages/community/board.cannot_edit_rejected'));
             return;
         }
 
@@ -178,7 +212,7 @@ class CommunityBoard extends Component
         $this->edit_title       = $case->title;
         $this->edit_category_id = $case->category_id;
         $this->edit_body        = $case->body;
-        $this->edit_case_status = $case->case_status?->value ?? $case->case_status ?? 'open';
+        $this->edit_case_status = $case->case_status?->value ?? $case->case_status ?? CommunityCaseStatus::OPEN->value;
 
         $this->dispatch('open-edit-case-modal');
     }
@@ -189,23 +223,23 @@ class CommunityBoard extends Component
             ->where(fn($q) => $q->where('section', 'community_case'));
 
         $this->validate([
-            'edit_title'                  => 'required|string|max:255',
-            'edit_category_id'            => ['required', $caseCategoryRule],
-            'edit_body'                   => 'required|string|min:50',
-            'edit_case_status'            => ['required', new Enum(CommunityCaseStatus::class)],
+            'edit_title'                   => 'required|string|max:255',
+            'edit_category_id'             => ['required', $caseCategoryRule],
+            'edit_body'                    => 'required|string|min:50',
+            'edit_case_status'             => ['required', new Enum(CommunityCaseStatus::class)],
 
-            'edit_locations'              => 'nullable|array',
-            'edit_locations.*.id'         => 'nullable|integer',
-            'edit_locations.*.title'      => 'nullable|string|max:255',
+            'edit_locations'               => 'nullable|array',
+            'edit_locations.*.id'          => 'nullable|integer',
+            'edit_locations.*.title'       => 'nullable|string|max:255',
             'edit_locations.*.description' => 'nullable|string|max:2000',
-            'edit_locations.*.latitude'   => 'nullable|numeric|between:-90,90|required_with:edit_locations.*.longitude',
-            'edit_locations.*.longitude'  => 'nullable|numeric|between:-180,180|required_with:edit_locations.*.latitude',
+            'edit_locations.*.latitude'    => 'nullable|numeric|between:-90,90|required_with:edit_locations.*.longitude',
+            'edit_locations.*.longitude'   => 'nullable|numeric|between:-180,180|required_with:edit_locations.*.latitude',
         ]);
 
         $case = CommunityCase::findOrFail($this->editingCaseId);
 
         if ($case->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
-            abort(403);
+            abort(403, __('pages/community/board.unauthorized_action'));
         }
 
         $newStatus = $case->moderation_status;
@@ -231,10 +265,10 @@ class CommunityBoard extends Component
             'edit_case_status',
             'edit_locations',
         ]);
-        $this->edit_case_status = 'open';
+        $this->edit_case_status = CommunityCaseStatus::OPEN->value;
         $this->edit_locations = [];
 
-        session()->flash('message', __('Your case has been updated successfully!'));
+        session()->flash('message', __('pages/community/board.case_updated_success'));
         $this->dispatch('close-edit-case-modal');
     }
 
@@ -247,7 +281,7 @@ class CommunityBoard extends Component
         $case = CommunityCase::with('locations.translations')->findOrFail($caseId);
 
         if ($case->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
-            abort(403, 'غير مسموح لك بحذف هذه القضية.');
+            abort(403, __('pages/community/board.unauthorized_delete'));
         }
 
         foreach ($case->locations as $location) {
@@ -257,7 +291,7 @@ class CommunityBoard extends Component
         $case->votes()->delete();
         $case->delete();
 
-        session()->flash('message', __('Case has been deleted successfully!'));
+        session()->flash('message', __('pages/community/board.case_deleted_success'));
     }
 
     protected function syncCaseLocations(CommunityCase $case, array $items): void
@@ -299,7 +333,7 @@ class CommunityBoard extends Component
             $location->translations()->updateOrCreate(
                 ['locale' => $locale],
                 [
-                    'title'       => $title !== '' ? $title : __('Case Location'),
+                    'title'       => $title !== '' ? $title : __('pages/community/board.default_location_title'),
                     'description' => $desc !== '' ? $desc : null,
                 ]
             );
@@ -350,9 +384,12 @@ class CommunityBoard extends Component
     {
         $query = CommunityCase::query()
             ->where('moderation_status', 'approved')
-            ->where('locale', app()->getLocale())
             ->with(['author', 'category.translations', 'votes'])
             ->latest();
+
+        if ($this->selectedLocale !== 'all') {
+            $query->where('locale', $this->selectedLocale);
+        }
 
         if ($this->selectedCategory) {
             $query->where('category_id', $this->selectedCategory);
@@ -371,6 +408,7 @@ class CommunityBoard extends Component
         return view('livewire.community-board', [
             'cases' => $cases,
             'categories' => $categories,
+            'locales' => LaravelLocalization::getSupportedLocales(),
         ]);
     }
 }

@@ -58,7 +58,7 @@
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @forelse($suggestions as $suggestion)
                         <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="py-3.5 px-6 font-mono text-xs text-slate-500 whitespace-nowrap">
+                            <td class="py-3.5 px-6 text-xs text-slate-500 whitespace-nowrap">
                                 <span class="font-bold text-slate-700">#{{ $suggestion->id }}</span>
                                 <div class="mt-1">
                                     <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 uppercase border border-slate-200">

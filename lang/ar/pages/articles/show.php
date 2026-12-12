@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'browse_status_cases' => 'تصفح جميع قضايا :status',
+    'view_all_status_cases' => 'عرض جميع قضايا :status',
+    'default_author' => 'فريق التحقيق',
+    'min_read' => ':minutes دقيقة قراءة',
+    'saved' => 'محفوظ',
+    'save' => 'حفظ',
+    'timeline' => 'التسلسل الزمني',
+    'more_in' => 'المزيد في:',
+    'follow_category' => 'متابعة الفئة',
+    'following' => 'متابَع',
+    'tags' => 'الوسوم',
+    'share' => 'مشاركة:',
+    'twitter' => 'تويتر',
+    'facebook' => 'فيسبوك',
+    'copy_link' => 'نسخ الرابط',
+    'previous_case' => 'القضية السابقة',
+    'next_case' => 'القضية التالية',
+    'related_articles' => 'مقالات ذات صلة',
+    'view_all_in' => 'عرض الكل في :category',
+    'no_image' => 'لا توجد صورة',
+    'copied_title' => 'تم النسخ',
+    'copied_text' => 'تم نسخ الرابط إلى الحافظة!',
+];
