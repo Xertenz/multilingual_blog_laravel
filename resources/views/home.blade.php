@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', __('home.title', ['default' => 'Home - Latest News & Articles']))
+@section('title', __('pages/home/index.page_title'))
 
 @section('meta_tags')
     {{-- @vite(['resources/css/home.css']) --}}
@@ -57,7 +57,7 @@
                                 </a>
                             @else
                                 <span class="px-3 py-1 text-xs font-semibold text-red-400 bg-red-600/10 border border-red-600/30 rounded-lg">
-                                    🔥 {{ __('home.featured') }}
+                                    🔥 {{ __('pages/home/index.featured') }}
                                 </span>
                             @endif
 
@@ -87,14 +87,14 @@
                         <div class="pt-2 flex items-center justify-between gap-4">
                             <a href="{{ route('articles.show', ['id' => $featuredTrans->id, 'slug' => $featuredTrans->slug]) }}"
                                class="inline-flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold text-xs md:text-sm rounded-xl transition-all shadow-md shadow-red-600/20">
-                                <span>{{ __('home.read_article') }}</span>
+                                <span>{{ __('pages/home/index.read_article') }}</span>
                                 <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
                                 </svg>
                             </a>
 
                             <span class="text-xs text-slate-400 truncate">
-                                {{ $featuredTrans->author->name ?? $featuredArticle->author->name ?? __('home.anonymous') }}
+                                {{ $featuredTrans->author->name ?? $featuredArticle->author->name ?? __('pages/home/index.anonymous') }}
                             </span>
                         </div>
                     </div>
@@ -111,12 +111,12 @@
             <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-3.5 flex items-center justify-between gap-3">
                 <h2 class="text-lg md:text-xl font-bold text-white flex items-center gap-2">
                     <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
-                    <span>{{ __('home.latest_articles') }}</span>
+                    <span>{{ __('pages/home/index.latest_articles') }}</span>
                 </h2>
 
                 <a href="{{ route('article-categories.index') }}"
                    class="text-xs font-semibold text-red-400 hover:text-red-300 transition shrink-0">
-                    {{ __('All Categories') }} &rarr;
+                    {{ __('pages/home/index.all_categories') }} &rarr;
                 </a>
             </div>
 
@@ -180,19 +180,19 @@
                                     </h3>
 
                                     <p class="text-xs text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
-                                        {{ $excerpt ? Str::limit(strip_tags($excerpt), 120) : __('No description provided.') }}
+                                        {{ $excerpt ? Str::limit(strip_tags($excerpt), 120) : __('pages/home/index.no_description') }}
                                     </p>
                                 </div>
                             </div>
 
                             <div class="p-4 pt-3 border-t border-slate-800/70 flex items-center justify-between text-xs text-slate-400">
                                 <span class="truncate max-w-[140px]">
-                                    ✍️ {{ $trans->author->name ?? $article->author->name ?? __('home.anonymous') }}
+                                    ✍️ {{ $trans->author->name ?? $article->author->name ?? __('pages/home/index.anonymous') }}
                                 </span>
 
                                 <a href="{{ route('articles.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}"
                                    class="text-red-500 font-semibold flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
-                                    <span>{{ __('home.read_more') }}</span>
+                                    <span>{{ __('pages/home/index.read_more') }}</span>
                                     <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
                                     </svg>
@@ -202,7 +202,7 @@
                     @endif
                 @empty
                     <div class="col-span-full py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
-                        <p class="text-sm text-gray-400">{{ __('home.no_articles_found') }}</p>
+                        <p class="text-sm text-gray-400">{{ __('pages/home/index.no_articles_found') }}</p>
                     </div>
                 @endforelse
             </div>
@@ -215,10 +215,10 @@
                 <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
                     <h3 class="text-base font-bold text-white flex items-center gap-2">
                         <span class="w-2 h-2 bg-red-600 rounded-sm"></span>
-                        <span>{{ __('home.categories') }}</span>
+                        <span>{{ __('pages/home/index.categories') }}</span>
                     </h3>
                     <a href="{{ route('article-categories.index') }}" class="text-xs text-red-400 hover:underline">
-                        {{ __('All') }}
+                        {{ __('pages/home/index.all') }}
                     </a>
                 </div>
 
@@ -243,24 +243,24 @@
             <div class="bg-[#0f1526] border border-slate-800 rounded-xl p-5 shadow-md space-y-2.5">
                 <h3 class="text-base font-bold text-white border-b border-slate-800 pb-3 mb-3 flex items-center gap-2">
                     <span class="w-2 h-2 bg-red-600 rounded-sm"></span>
-                    <span>{{ __('Explore Archives') }}</span>
+                    <span>{{ __('pages/home/index.explore_archives') }}</span>
                 </h3>
 
                 <a href="{{ route('media-summaries.index') }}"
                    class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800 text-xs font-semibold text-gray-200 transition">
-                    <span>🎬 {{ __('Media Summaries') }}</span>
+                    <span>🎬 {{ __('pages/home/index.media_summaries') }}</span>
                     <span class="text-red-400">&rarr;</span>
                 </a>
 
                 <a href="{{ route('books.index') }}"
                    class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800 text-xs font-semibold text-gray-200 transition">
-                    <span>📖 {{ __('Books') }}</span>
+                    <span>📖 {{ __('pages/home/index.books') }}</span>
                     <span class="text-red-400">&rarr;</span>
                 </a>
 
                 <a href="{{ route('games.index') }}"
                    class="flex items-center justify-between px-3.5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800/90 border border-slate-800 text-xs font-semibold text-gray-200 transition">
-                    <span>🎮 {{ __('Games') }}</span>
+                    <span>🎮 {{ __('pages/home/index.games') }}</span>
                     <span class="text-red-400">&rarr;</span>
                 </a>
             </div>
@@ -268,17 +268,17 @@
             <div class="bg-[#0f1526] border border-slate-800 rounded-xl p-5 shadow-md">
                 <h3 class="text-base font-bold text-white mb-1.5 flex items-center gap-2">
                     <span class="w-2 h-2 bg-red-600 rounded-sm"></span>
-                    <span>{{ __('home.newsletter.title') }}</span>
+                    <span>{{ __('pages/home/index.newsletter_title') }}</span>
                 </h3>
-                <p class="text-xs text-gray-400 mb-4 leading-relaxed">{{ __('home.newsletter.desc') }}</p>
+                <p class="text-xs text-gray-400 mb-4 leading-relaxed">{{ __('pages/home/index.newsletter_desc') }}</p>
                 <form action="#" method="POST" class="space-y-3">
                     @csrf
                     <input type="email" name="email" required
-                           placeholder="{{ __('home.newsletter.email_placeholder') }}"
+                           placeholder="{{ __('pages/home/index.newsletter_email_placeholder') }}"
                            class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:border-red-500">
                     <button type="submit"
                             class="w-full py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold text-xs rounded-lg transition-colors">
-                        {{ __('home.newsletter.subscribe') }}
+                        {{ __('pages/home/index.newsletter_subscribe') }}
                     </button>
                 </form>
             </div>

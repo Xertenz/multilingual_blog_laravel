@@ -63,7 +63,7 @@ class MyCommunityCases extends Component
             ->findOrFail($caseId);
 
         if ($case->moderation_status === 'rejected') {
-            session()->flash('error', __('You cannot edit a rejected case.'));
+            session()->flash('error', __('pages/profile/community_cases.cannot_edit_rejected'));
             return;
         }
 
@@ -117,7 +117,7 @@ class MyCommunityCases extends Component
         $case = CommunityCase::where('user_id', Auth::id())->findOrFail($this->editingCaseId);
 
         if ($case->moderation_status === 'rejected') {
-            session()->flash('error', __('You cannot edit a rejected case.'));
+            session()->flash('error', __('pages/profile/community_cases.cannot_edit_rejected'));
             $this->closeEditModal();
             return;
         }
@@ -148,7 +148,7 @@ class MyCommunityCases extends Component
         $this->edit_locations = [];
         $this->showEditModal = false;
 
-        session()->flash('message', __('Your case has been updated successfully!'));
+        session()->flash('message', __('pages/profile/community_cases.updated_success'));
     }
 
     public function deleteCase(int $caseId): void
@@ -167,7 +167,7 @@ class MyCommunityCases extends Component
             $case->delete();
         });
 
-        session()->flash('message', __('Case has been deleted successfully!'));
+        session()->flash('message', __('pages/profile/community_cases.deleted_success'));
     }
 
     protected function syncCaseLocations(CommunityCase $case, array $items): void
@@ -207,7 +207,7 @@ class MyCommunityCases extends Component
             $location->translations()->updateOrCreate(
                 ['locale' => $locale],
                 [
-                    'title'       => $title !== '' ? $title : __('Case Location'),
+                    'title'       => $title !== '' ? $title : __('pages/profile/community_cases.default_location_title'),
                     'description' => $desc !== '' ? $desc : null,
                 ]
             );

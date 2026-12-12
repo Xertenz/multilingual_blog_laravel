@@ -3,11 +3,11 @@
         $userLocale = $userLocale ?? (auth()->user()->locale ?? app()->getLocale());
         $activeType = $activeType ?? 'all';
         $filters = [
-            'all' => __('All'),
-            'article' => __('Articles'),
-            'book' => __('Books'),
-            'game' => __('Games'),
-            'media_summary' => __('Media Summaries'),
+            'all' => __('pages/profile/saved.filter_all'),
+            'article' => __('pages/profile/saved.filter_articles'),
+            'book' => __('pages/profile/saved.filter_books'),
+            'game' => __('pages/profile/saved.filter_games'),
+            'media_summary' => __('pages/profile/saved.filter_media_summaries'),
         ];
     @endphp
 
@@ -22,10 +22,10 @@
                 <div class="p-6 sm:p-8 border-b border-slate-800 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                     <div>
                         <h3 class="text-lg font-bold text-white">
-                            {{ __('Saved Items') }}
+                            {{ __('pages/profile/saved.heading') }}
                         </h3>
                         <p class="mt-1 text-xs text-slate-400">
-                            {{ __('All articles, books, games, and media summaries you have bookmarked.') }}
+                            {{ __('pages/profile/saved.subtitle') }}
                         </p>
                     </div>
 
@@ -60,7 +60,7 @@
                                     $trans = $model->translations->firstWhere('locale', $userLocale)
                                         ?? $model->translations->first();
 
-                                    $title = $trans->title ?? ($model->title ?? ($model->name ?? __('Untitled')));
+                                    $title = $trans->title ?? ($model->title ?? ($model->name ?? __('pages/profile/saved.untitled')));
                                     $excerpt = $trans->description
                                         ?? ($trans->summary
                                         ?? ($trans->content
@@ -86,10 +86,10 @@
                                     };
 
                                     $typeBadge = match($type) {
-                                        'article' => __('Article'),
-                                        'book' => __('Book'),
-                                        'game' => __('Game'),
-                                        'media_summary' => __('Media'),
+                                        'article' => __('pages/profile/saved.badge_article'),
+                                        'book' => __('pages/profile/saved.badge_book'),
+                                        'game' => __('pages/profile/saved.badge_game'),
+                                        'media_summary' => __('pages/profile/saved.badge_media'),
                                         default => $type,
                                     };
 
@@ -133,14 +133,14 @@
 
                                     <div class="px-4 pb-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
                                         <a href="{{ $detailUrl }}" class="text-red-500 hover:text-red-400 font-semibold flex items-center gap-1">
-                                            <span>{{ __('Open') }}</span>
+                                            <span>{{ __('pages/profile/saved.open') }}</span>
                                             <span>&rarr;</span>
                                         </a>
 
                                         <button type="button"
                                                 onclick="removeSavedItem(event, '{{ $type }}', {{ $model->id }})"
                                                 class="text-xs text-rose-400 hover:text-rose-300 bg-rose-950/40 hover:bg-rose-900/40 border border-rose-900/50 font-semibold px-3 py-1.5 rounded-lg transition-colors duration-150">
-                                            {{ __('Remove') }}
+                                            {{ __('pages/profile/saved.remove') }}
                                         </button>
                                     </div>
                                 </div>
@@ -153,7 +153,7 @@
                     @else
                         <div class="text-center py-12 bg-slate-900/40 rounded-xl border border-dashed border-slate-800" id="empty-saved-message">
                             <span class="text-3xl mb-2 block">🔖</span>
-                            <p class="text-sm font-medium text-slate-400">{{ __('No saved items found.') }}</p>
+                            <p class="text-sm font-medium text-slate-400">{{ __('pages/profile/saved.empty') }}</p>
                         </div>
                     @endif
                 </div>
@@ -199,7 +199,7 @@
                             document.getElementById('saved-items-wrapper').innerHTML = `
                                 <div class="text-center py-12 bg-slate-900/40 rounded-xl border border-dashed border-slate-800" id="empty-saved-message">
                                     <span class="text-3xl mb-2 block">🔖</span>
-                                    <p class="text-sm font-medium text-slate-400">{{ __('No saved items found.') }}</p>
+                                    <p class="text-sm font-medium text-slate-400">@json(__('pages/profile/saved.empty'))</p>
                                 </div>
                             `;
                         }
@@ -209,16 +209,16 @@
                 if (typeof window.showToast === 'function') {
                     window.showToast({
                         icon: 'success',
-                        title: @json(__('Success')),
-                        text: @json(__('Removed from saved items.')),
+                        title: @json(__('pages/profile/saved.toast_success_title')),
+                        text: @json(__('pages/profile/saved.toast_removed_text')),
                     });
                 }
             } catch (error) {
                 if (typeof window.showToast === 'function') {
                     window.showToast({
                         icon: 'error',
-                        title: @json(__('Error')),
-                        text: @json(__('Failed to remove item.')),
+                        title: @json(__('pages/profile/saved.toast_error_title')),
+                        text: @json(__('pages/profile/saved.toast_error_text')),
                     });
                 }
             }

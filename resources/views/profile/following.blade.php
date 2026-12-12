@@ -3,16 +3,16 @@
         $userLocale = $userLocale ?? (auth()->user()->locale ?? app()->getLocale());
         $activeType = $activeType ?? 'all';
         $filters = [
-            'all' => __('All'),
-            'author' => __('Authors'),
-            'article_category' => __('Article Categories'),
-            'article_tag' => __('Article Tags'),
-            'book_category' => __('Book Categories'),
-            'book_tag' => __('Book Tags'),
-            'game_category' => __('Game Categories'),
-            'game_tag' => __('Game Tags'),
-            'media_summary_category' => __('Media Categories'),
-            'media_summary_tag' => __('Media Tags'),
+            'all' => __('pages/profile/following.filter_all'),
+            'author' => __('pages/profile/following.filter_authors'),
+            'article_category' => __('pages/profile/following.filter_article_categories'),
+            'article_tag' => __('pages/profile/following.filter_article_tags'),
+            'book_category' => __('pages/profile/following.filter_book_categories'),
+            'book_tag' => __('pages/profile/following.filter_book_tags'),
+            'game_category' => __('pages/profile/following.filter_game_categories'),
+            'game_tag' => __('pages/profile/following.filter_game_tags'),
+            'media_summary_category' => __('pages/profile/following.filter_media_categories'),
+            'media_summary_tag' => __('pages/profile/following.filter_media_tags'),
         ];
     @endphp
 
@@ -27,10 +27,10 @@
                 <div class="p-6 sm:p-8 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                     <div>
                         <h3 class="text-lg font-bold text-white">
-                            {{ __('Following') }}
+                            {{ __('pages/profile/following.heading') }}
                         </h3>
                         <p class="mt-1 text-xs text-slate-400">
-                            {{ __('Manage the authors, categories, and tags you follow across all sections.') }}
+                            {{ __('pages/profile/following.subtitle') }}
                         </p>
                     </div>
 
@@ -68,19 +68,19 @@
                                         : null;
 
                                     $title = $isAuthor
-                                        ? ($model->name ?? __('Author'))
-                                        : ($trans->name ?? ($trans->title ?? ($model->label ?? __('Untitled'))));
+                                        ? ($model->name ?? __('pages/profile/following.type_author'))
+                                        : ($trans->name ?? ($trans->title ?? ($model->label ?? __('pages/profile/following.untitled'))));
 
                                     $subtitle = match($type) {
-                                        'author' => __('Author'),
-                                        'article_category' => __('Article Category'),
-                                        'article_tag' => __('Article Tag'),
-                                        'book_category' => __('Book Category'),
-                                        'book_tag' => __('Book Tag'),
-                                        'game_category' => __('Game Category'),
-                                        'game_tag' => __('Game Tag'),
-                                        'media_summary_category' => __('Media Category'),
-                                        'media_summary_tag' => __('Media Tag'),
+                                        'author' => __('pages/profile/following.type_author'),
+                                        'article_category' => __('pages/profile/following.type_article_category'),
+                                        'article_tag' => __('pages/profile/following.type_article_tag'),
+                                        'book_category' => __('pages/profile/following.type_book_category'),
+                                        'book_tag' => __('pages/profile/following.type_book_tag'),
+                                        'game_category' => __('pages/profile/following.type_game_category'),
+                                        'game_tag' => __('pages/profile/following.type_game_tag'),
+                                        'media_summary_category' => __('pages/profile/following.type_media_category'),
+                                        'media_summary_tag' => __('pages/profile/following.type_media_tag'),
                                         default => $type,
                                     };
 
@@ -142,13 +142,13 @@
 
                                     <div class="flex items-center justify-between border-t border-slate-800/80 pt-4 mt-4 text-xs">
                                         <a href="{{ $detailUrl }}" class="text-slate-400 hover:text-white font-semibold transition">
-                                            {{ __('View') }} &rarr;
+                                            {{ __('pages/profile/following.view') }} &rarr;
                                         </a>
 
                                         <button type="button"
                                                 onclick="removeFollowItem(event, '{{ $type }}', {{ $model->id }})"
                                                 class="text-xs text-rose-400 hover:text-rose-300 bg-rose-950/40 hover:bg-rose-900/40 border border-rose-900/50 font-semibold px-3 py-1.5 rounded-lg transition-colors duration-150">
-                                            {{ __('Unfollow') }}
+                                            {{ __('pages/profile/following.unfollow') }}
                                         </button>
                                     </div>
                                 </div>
@@ -161,7 +161,7 @@
                     @else
                         <div class="text-center py-12 bg-slate-900/40 rounded-xl border border-dashed border-slate-800" id="empty-following-message">
                             <span class="text-3xl mb-2 block">✨</span>
-                            <p class="text-sm font-medium text-slate-400">{{ __('You are not following anything yet.') }}</p>
+                            <p class="text-sm font-medium text-slate-400">{{ __('pages/profile/following.empty') }}</p>
                         </div>
                     @endif
                 </div>
@@ -207,7 +207,7 @@
                             document.getElementById('following-items-wrapper').innerHTML = `
                                 <div class="text-center py-12 bg-slate-900/40 rounded-xl border border-dashed border-slate-800" id="empty-following-message">
                                     <span class="text-3xl mb-2 block">✨</span>
-                                    <p class="text-sm font-medium text-slate-400">{{ __('You are not following anything yet.') }}</p>
+                                    <p class="text-sm font-medium text-slate-400">@json(__('pages/profile/following.empty'))</p>
                                 </div>
                             `;
                         }
@@ -217,16 +217,16 @@
                 if (typeof window.showToast === 'function') {
                     window.showToast({
                         icon: 'success',
-                        title: @json(__('Success')),
-                        text: @json(__('Unfollowed successfully.')),
+                        title: @json(__('pages/profile/following.toast_success_title')),
+                        text: @json(__('pages/profile/following.toast_unfollowed_text')),
                     });
                 }
             } catch (error) {
                 if (typeof window.showToast === 'function') {
                     window.showToast({
                         icon: 'error',
-                        title: @json(__('Error')),
-                        text: @json(__('Failed to unfollow item.')),
+                        title: @json(__('pages/profile/following.toast_error_title')),
+                        text: @json(__('pages/profile/following.toast_error_text')),
                     });
                 }
             }

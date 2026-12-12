@@ -30,14 +30,14 @@
         isAuth: @js((bool) $user),
         toggleUrl: @js($toggleUrl),
         loginUrl: @js($loginUrl),
-        savedLabel: @js($savedText ?? __('Saved')),
-        saveLabel: @js($saveText ?? __('Save')),
-        toastSavedTitle: @js(__('Saved')),
-        toastSavedText: @js(__('Item saved successfully.')),
-        toastRemovedTitle: @js(__('Removed')),
-        toastRemovedText: @js(__('Item removed from saved items.')),
-        toastErrorTitle: @js(__('Error')),
-        toastErrorText: @js(__('Failed to update saved status.')),
+        savedLabel: @js($savedText ?? __('components/save_button.saved')),
+        saveLabel: @js($saveText ?? __('components/save_button.save')),
+        toastSavedTitle: @js(__('components/save_button.toast_saved_title')),
+        toastSavedText: @js(__('components/save_button.toast_saved_text')),
+        toastRemovedTitle: @js(__('components/save_button.toast_removed_title')),
+        toastRemovedText: @js(__('components/save_button.toast_removed_text')),
+        toastErrorTitle: @js(__('components/save_button.toast_error_title')),
+        toastErrorText: @js(__('components/save_button.toast_error_text')),
     })"
     class="inline-flex items-center"
 >

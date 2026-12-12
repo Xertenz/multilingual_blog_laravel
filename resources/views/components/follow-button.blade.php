@@ -1,14 +1,21 @@
 @props([
     'type', // 'author' | 'article_category' | 'article_tag' | ...
     'model',
-    'followText' => __('Follow'),
-    'followingText' => __('Following'),
+    'followText' => null,
+    'followingText' => null,
 ])
 
 @php
+    if (!$model) {
+        return;
+    }
+
     $user = auth()->user();
     $morphType = $model->getMorphClass();
     $morphId = $model->getKey();
+
+    $resolvedFollowText = $followText ?? __('components/follow_button.follow');
+    $resolvedFollowingText = $followingText ?? __('components/follow_button.following');
 
     $isFollowed = $user
         ? \App\Models\Follow::query()
@@ -24,17 +31,17 @@
         ->count();
 
     $followedToastText = match ($type) {
-        'author' => __('You are now following this author.'),
-        'article_category', 'book_category', 'game_category', 'media_summary_category' => __('You are now following this category.'),
-        'article_tag', 'book_tag', 'game_tag', 'media_summary_tag' => __('You are now following this tag.'),
-        default => __('You are now following this item.'),
+        'author' => __('components/follow_button.followed_author'),
+        'article_category', 'book_category', 'game_category', 'media_summary_category' => __('components/follow_button.followed_category'),
+        'article_tag', 'book_tag', 'game_tag', 'media_summary_tag' => __('components/follow_button.followed_tag'),
+        default => __('components/follow_button.followed_default'),
     };
 
     $unfollowedToastText = match ($type) {
-        'author' => __('You unfollowed this author.'),
-        'article_category', 'book_category', 'game_category', 'media_summary_category' => __('You unfollowed this category.'),
-        'article_tag', 'book_tag', 'game_tag', 'media_summary_tag' => __('You unfollowed this tag.'),
-        default => __('You unfollowed this item.'),
+        'author' => __('components/follow_button.unfollowed_author'),
+        'article_category', 'book_category', 'game_category', 'media_summary_category' => __('components/follow_button.unfollowed_category'),
+        'article_tag', 'book_tag', 'game_tag', 'media_summary_tag' => __('components/follow_button.unfollowed_tag'),
+        default => __('components/follow_button.unfollowed_default'),
     };
 
     $toggleUrl = route('follows.toggle', ['type' => $type, 'id' => $morphId]);
@@ -50,14 +57,14 @@
         modelId: @js($morphId),
         toggleUrl: @js($toggleUrl),
         loginUrl: @js($loginUrl),
-        followText: @js($followText),
-        followingText: @js($followingText),
-        toastFollowedTitle: @js(__('Followed')),
+        followText: @js($resolvedFollowText),
+        followingText: @js($resolvedFollowingText),
+        toastFollowedTitle: @js(__('components/follow_button.toast_followed_title')),
         toastFollowedText: @js($followedToastText),
-        toastUnfollowedTitle: @js(__('Unfollowed')),
+        toastUnfollowedTitle: @js(__('components/follow_button.toast_unfollowed_title')),
         toastUnfollowedText: @js($unfollowedToastText),
-        toastErrorTitle: @js(__('Error')),
-        toastErrorText: @js(__('Failed to update follow status.')),
+        toastErrorTitle: @js(__('components/follow_button.toast_error_title')),
+        toastErrorText: @js(__('components/follow_button.toast_error_text')),
     })"
     class="inline-flex items-center"
 >

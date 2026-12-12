@@ -11,10 +11,10 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h2 class="text-lg font-bold text-white">
-                    {{ __('Additional Profile Information') }}
+                    {{ __('pages/profile/edit.additional_heading') }}
                 </h2>
                 <p class="mt-1 text-xs text-slate-400">
-                    {{ __('Add your bio, location, website, and social links to enrich your public profile.') }}
+                    {{ __('pages/profile/edit.additional_subtitle') }}
                 </p>
             </div>
 
@@ -33,7 +33,6 @@
         </div>
     </header>
 
-    {{-- ملاحظة: في edit.blade.php يفضّل أن يكون الفورم شاملاً أو مستقلاً؛ إذا كان لكل بطاقة فورم مستقل فاستخدم form action="{{ route('profile.update') }}" method="POST" مع @csrf و @method('patch') --}}
     <form method="post" action="{{ route('profile.update') }}" class="mt-6 space-y-5">
         @csrf
         @method('patch')
@@ -41,13 +40,13 @@
         {{-- نبذة تعريفية (Bio) --}}
         <div>
             <label for="bio" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                {{ __('Bio') }}
+                {{ __('pages/profile/edit.bio') }}
             </label>
             <textarea
                 id="bio"
                 name="bio"
                 rows="4"
-                placeholder="{{ __('Write a short bio about yourself or your interest in mysteries and investigations...') }}"
+                placeholder="{{ __('pages/profile/edit.bio_placeholder') }}"
                 class="w-full rounded-xl bg-[#0a0f1f] border border-slate-800 focus:border-red-600/70 focus:ring-1 focus:ring-red-600/60 text-sm text-slate-200 placeholder-slate-500 px-3.5 py-2.5 transition"
             >{{ old('bio', $profile->bio) }}</textarea>
             @error('bio')
@@ -59,14 +58,14 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
                 <label for="location" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                    {{ __('Location') }}
+                    {{ __('pages/profile/edit.location') }}
                 </label>
                 <input
                     id="location"
                     name="location"
                     type="text"
                     value="{{ old('location', $profile->location) }}"
-                    placeholder="{{ __('e.g., Cairo, Egypt / Berlin, Germany') }}"
+                    placeholder="{{ __('pages/profile/edit.location_placeholder') }}"
                     class="w-full rounded-xl bg-[#0a0f1f] border border-slate-800 focus:border-red-600/70 focus:ring-1 focus:ring-red-600/60 text-sm text-slate-200 placeholder-slate-500 px-3.5 py-2 transition"
                 />
                 @error('location')
@@ -76,7 +75,7 @@
 
             <div>
                 <label for="website" class="block text-xs font-semibold text-slate-300 mb-1.5">
-                    {{ __('Website') }}
+                    {{ __('pages/profile/edit.website') }}
                 </label>
                 <input
                     id="website"
@@ -95,7 +94,7 @@
         {{-- روابط مواقع التواصل الاجتماعي (Social Links) --}}
         <div class="pt-2 border-t border-slate-800/80">
             <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider mb-3">
-                {{ __('Social Links') }}
+                {{ __('pages/profile/edit.social_links') }}
             </h3>
 
             @php
@@ -136,12 +135,12 @@
                 type="submit"
                 class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-lg shadow-red-950/40 transition cursor-pointer"
             >
-                {{ __('Save Additional Info') }}
+                {{ __('pages/profile/edit.save_additional_info') }}
             </button>
 
             @if (session('status') === 'profile-updated')
                 <p class="text-xs font-medium text-emerald-400">
-                    {{ __('Saved.') }}
+                    {{ __('pages/profile/edit.saved') }}
                 </p>
             @endif
         </div>
