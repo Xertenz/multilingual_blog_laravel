@@ -66,16 +66,32 @@
                                         ?? ($trans->content
                                         ?? ($trans->synopsis ?? '')));
 
-                                    $mediaCollection = $type === 'game' ? 'cover_imgs' : 'featured_imgs';
-                                    $media = $model->hasMedia($mediaCollection)
-                                        ? $model->getFirstMedia($mediaCollection)
-                                        : ($model->hasMedia('featured_imgs')
-                                            ? $model->getFirstMedia('featured_imgs')
-                                            : ($model->hasMedia('cover_imgs') ? $model->getFirstMedia('cover_imgs') : null));
+                                    $media = null;
+
+                                    if ($type === 'book') {
+                                        if ($trans && method_exists($trans, 'hasMedia') && $trans->hasMedia('cover_imgs')) {
+                                            $media = $trans->getFirstMedia('cover_imgs');
+                                        } elseif ($model->hasMedia('cover_imgs')) {
+                                            $media = $model->getFirstMedia('cover_imgs');
+                                        } elseif ($model->hasMedia('featured_imgs')) {
+                                            $media = $model->getFirstMedia('featured_imgs');
+                                        }
+                                    } else {
+                                        $mediaCollection = $type === 'game' ? 'cover_imgs' : 'featured_imgs';
+                                        $media = $model->hasMedia($mediaCollection)
+                                            ? $model->getFirstMedia($mediaCollection)
+                                            : ($model->hasMedia('featured_imgs')
+                                                ? $model->getFirstMedia('featured_imgs')
+                                                : ($model->hasMedia('cover_imgs') ? $model->getFirstMedia('cover_imgs') : null));
+                                    }
+
+                                    $fallbackImage = $type === 'book'
+                                        ? asset('images/default-book.jpg')
+                                        : asset('images/default-article.jpg');
 
                                     $imageUrl = $media
                                         ? ($media->hasGeneratedConversion('medium') ? $media->getUrl('medium') : $media->getUrl())
-                                        : asset('images/default-article.jpg');
+                                        : $fallbackImage;
 
                                     $detailUrl = match($type) {
                                         'article' => $trans ? route('articles.show', ['id' => $trans->id, 'slug' => $trans->slug]) : '#',

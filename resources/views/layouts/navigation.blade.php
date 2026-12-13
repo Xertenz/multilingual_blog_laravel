@@ -2,7 +2,9 @@
     $isStaff = Auth::check() && Auth::user()->hasAnyRole(['super-admin', 'editor']);
     $homeUrl = \Illuminate\Support\Facades\Route::has('home') ? route('home') : url('/');
     $primaryRouteUrl = ($isStaff && \Illuminate\Support\Facades\Route::has('dashboard')) ? route('dashboard') : $homeUrl;
-    $primaryRouteLabel = ($isStaff && \Illuminate\Support\Facades\Route::has('dashboard')) ? __('Dashboard') : __('Home');
+    $primaryRouteLabel = ($isStaff && \Illuminate\Support\Facades\Route::has('dashboard'))
+        ? __('pages/profile/navigation.dashboard')
+        : __('pages/profile/navigation.home');
     $isPrimaryActive = ($isStaff && \Illuminate\Support\Facades\Route::has('dashboard'))
         ? request()->routeIs('dashboard')
         : ((\Illuminate\Support\Facades\Route::has('home') && request()->routeIs('home')) || request()->is('/'));
@@ -31,25 +33,25 @@
                     <x-nav-link :href="route('profile.saved')"
                                 :active="request()->routeIs('profile.saved')"
                                 class="text-xs font-semibold whitespace-nowrap {{ request()->routeIs('profile.saved') ? 'text-white border-red-600' : 'text-slate-400 hover:text-white hover:border-slate-700' }}">
-                        {{ __('Saved Items') }}
+                        {{ __('pages/profile/navigation.saved_items') }}
                     </x-nav-link>
 
                     <x-nav-link :href="route('profile.following')"
                                 :active="request()->routeIs('profile.following')"
                                 class="text-xs font-semibold whitespace-nowrap {{ request()->routeIs('profile.following') ? 'text-white border-red-600' : 'text-slate-400 hover:text-white hover:border-slate-700' }}">
-                        {{ __('Following') }}
+                        {{ __('pages/profile/navigation.following') }}
                     </x-nav-link>
 
                     <x-nav-link :href="route('profile.cases')"
                                 :active="request()->routeIs('profile.cases')"
                                 class="text-xs font-semibold whitespace-nowrap {{ request()->routeIs('profile.cases') ? 'text-white border-red-600' : 'text-slate-400 hover:text-white hover:border-slate-700' }}">
-                        {{ __('My Cases') }}
+                        {{ __('pages/profile/navigation.my_cases') }}
                     </x-nav-link>
 
                     <x-nav-link :href="route('profile.edit')"
                                 :active="request()->routeIs('profile.edit')"
                                 class="text-xs font-semibold whitespace-nowrap {{ request()->routeIs('profile.edit') ? 'text-white border-red-600' : 'text-slate-400 hover:text-white hover:border-slate-700' }}">
-                        {{ __('Account Settings') }}
+                        {{ __('pages/profile/navigation.account_settings') }}
                     </x-nav-link>
                 </div>
             </div>
@@ -72,7 +74,7 @@
                     <x-slot name="content">
                         <x-dropdown-link :href="route('profile.edit')"
                                          class="text-xs font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white">
-                            {{ __('Profile') }}
+                            {{ __('pages/profile/navigation.profile') }}
                         </x-dropdown-link>
 
                         <!-- Authentication -->
@@ -83,7 +85,7 @@
                                              class="text-xs font-medium text-rose-400 hover:bg-rose-950/50 hover:text-rose-300"
                                              onclick="event.preventDefault();
                                                          this.closest('form').submit();">
-                                {{ __('Log Out') }}
+                                {{ __('pages/profile/navigation.log_out') }}
                             </x-dropdown-link>
                         </form>
                     </x-slot>
@@ -115,25 +117,25 @@
             <x-responsive-nav-link :href="route('profile.saved')"
                                    :active="request()->routeIs('profile.saved')"
                                    class="rounded-lg text-xs font-semibold {{ request()->routeIs('profile.saved') ? 'bg-red-950/60 text-red-400 border-red-600' : 'text-slate-300 hover:text-white hover:bg-slate-800/70' }}">
-                {{ __('Saved Items') }}
+                {{ __('pages/profile/navigation.saved_items') }}
             </x-responsive-nav-link>
 
             <x-responsive-nav-link :href="route('profile.following')"
                                    :active="request()->routeIs('profile.following')"
                                    class="rounded-lg text-xs font-semibold {{ request()->routeIs('profile.following') ? 'bg-red-950/60 text-red-400 border-red-600' : 'text-slate-300 hover:text-white hover:bg-slate-800/70' }}">
-                {{ __('Following') }}
+                {{ __('pages/profile/navigation.following') }}
             </x-responsive-nav-link>
 
             <x-responsive-nav-link :href="route('profile.cases')"
                                    :active="request()->routeIs('profile.cases')"
                                    class="rounded-lg text-xs font-semibold {{ request()->routeIs('profile.cases') ? 'bg-red-950/60 text-red-400 border-red-600' : 'text-slate-300 hover:text-white hover:bg-slate-800/70' }}">
-                {{ __('My Cases') }}
-            </x-responsive-nav-link>
+                {{ __('pages/profile/navigation.my_cases') }}
+            </x-nav-link>
 
             <x-responsive-nav-link :href="route('profile.edit')"
                                    :active="request()->routeIs('profile.edit')"
                                    class="rounded-lg text-xs font-semibold {{ request()->routeIs('profile.edit') ? 'bg-red-950/60 text-red-400 border-red-600' : 'text-slate-300 hover:text-white hover:bg-slate-800/70' }}">
-                {{ __('Account Settings') }}
+                {{ __('pages/profile/navigation.account_settings') }}
             </x-responsive-nav-link>
         </div>
 
@@ -153,7 +155,7 @@
                                            class="rounded-lg text-xs text-rose-400 hover:text-rose-300 hover:bg-rose-950/40"
                                            onclick="event.preventDefault();
                                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
+                        {{ __('pages/profile/navigation.log_out') }}
                     </x-responsive-nav-link>
                 </form>
             </div>

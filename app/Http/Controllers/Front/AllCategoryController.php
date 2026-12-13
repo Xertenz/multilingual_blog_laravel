@@ -16,26 +16,26 @@ class AllCategoryController extends Controller
 
         $sectionsMeta = [
             'article' => [
-                'label' => __('Articles'),
-                'count_label' => __('Articles'),
+                'label' => __('pages/categories/index.sections.article.label'),
+                'count_label' => __('pages/categories/index.sections.article.count_label'),
                 'show_route' => 'article-categories.show',
                 'index_route' => 'article-categories.index',
             ],
             'book' => [
-                'label' => __('Books'),
-                'count_label' => __('Books'),
+                'label' => __('pages/categories/index.sections.book.label'),
+                'count_label' => __('pages/categories/index.sections.book.count_label'),
                 'show_route' => 'book-categories.show',
                 'index_route' => 'book-categories.index',
             ],
             'game' => [
-                'label' => __('Games'),
-                'count_label' => __('Games'),
+                'label' => __('pages/categories/index.sections.game.label'),
+                'count_label' => __('pages/categories/index.sections.game.count_label'),
                 'show_route' => 'game-categories.show',
                 'index_route' => 'game-categories.index',
             ],
             'media_summary' => [
-                'label' => __('Media Summaries'),
-                'count_label' => __('Summaries'),
+                'label' => __('pages/categories/index.sections.media_summary.label'),
+                'count_label' => __('pages/categories/index.sections.media_summary.count_label'),
                 'show_route' => 'media-summary-categories.show',
                 'index_route' => 'media-summary-categories.index',
             ],

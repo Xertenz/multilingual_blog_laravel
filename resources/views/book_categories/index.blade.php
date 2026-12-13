@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', __('Book Categories') . ' - ' . config('app.name'))
+@section('title', __('pages/book_categories/index.page_title') . ' - ' . config('app.name'))
 
 @section('content')
 @php
@@ -14,21 +14,21 @@
             <div class="flex items-center gap-2">
                 <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
                 <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
-                    {{ __('Book Categories') }}
+                    {{ __('pages/book_categories/index.heading') }}
                 </h1>
             </div>
             <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
-                {{ __('Explore book categories and follow your favorite topics.') }}
+                {{ __('pages/book_categories/index.subtitle') }}
             </p>
         </div>
 
         <div class="flex items-center gap-2 shrink-0 self-start sm:self-center">
             <span class="inline-flex items-center px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] rounded-md border border-slate-800">
-                {{ $categories->count() }} {{ __('Categories') }}
+                {{ trans_choice('pages/book_categories/index.categories_count', $categories->count(), ['count' => $categories->count()]) }}
             </span>
             <a href="{{ route('books.index') }}"
                class="inline-flex items-center px-2.5 py-1 bg-slate-900 hover:bg-slate-800 text-gray-300 text-[11px] font-medium rounded-md border border-slate-800 transition-colors">
-                {{ __('All Books') }}
+                {{ __('pages/book_categories/index.all_books') }}
             </a>
         </div>
     </div>
@@ -76,7 +76,7 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent pointer-events-none"></div>
 
                         <span class="absolute top-3 right-3 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
-                            {{ $booksCount }} {{ __('Books') }}
+                            {{ trans_choice('pages/book_categories/index.books_count', $booksCount, ['count' => $booksCount]) }}
                         </span>
                     </div>
 
@@ -92,7 +92,7 @@
                         </h2>
 
                         <p class="text-xs text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
-                            {{ $desc ?: __('Explore books in this category.') }}
+                            {{ $desc ?: __('pages/book_categories/index.no_description') }}
                         </p>
                     </div>
                 </div>
@@ -103,7 +103,7 @@
                     @if($trans)
                         <a href="{{ route('book-categories.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}"
                            class="text-xs font-semibold text-red-500 hover:text-red-400 flex items-center gap-1 shrink-0 transition">
-                            <span>{{ __('Browse') }}</span>
+                            <span>{{ __('pages/book_categories/index.browse') }}</span>
                             <span class="rtl:rotate-180">&rarr;</span>
                         </a>
                     @endif
@@ -111,7 +111,7 @@
             </div>
         @empty
             <div class="col-span-full py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
-                <p class="text-sm text-gray-400">{{ __('No book categories found.') }}</p>
+                <p class="text-sm text-gray-400">{{ __('pages/book_categories/index.no_categories') }}</p>
             </div>
         @endforelse
     </div>

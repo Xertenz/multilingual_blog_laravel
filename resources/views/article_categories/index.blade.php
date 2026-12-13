@@ -1,6 +1,6 @@
 @extends('layouts.main')
 
-@section('title', __('categories.page_title') . ' - ' . config('app.name', 'Shadow Files'))
+@section('title', __('pages/article_categories/index.page_title') . ' - ' . config('app.name', 'Shadow Files'))
 
 @section('content')
 <div class="container mx-auto px-4 py-8">
@@ -11,17 +11,17 @@
             <div class="flex items-center gap-2">
                 <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
                 <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
-                    {{ __('nav.categories') }}
+                    {{ __('pages/article_categories/index.heading') }}
                 </h1>
             </div>
             <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
-                {{ __('categories.subtitle') }}
+                {{ __('pages/article_categories/index.subtitle') }}
             </p>
         </div>
 
         <div class="shrink-0 self-start sm:self-center">
             <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] rounded-md border border-slate-800">
-                {{ trans_choice('categories.categories_count', $categories->count(), ['count' => $categories->count()]) }}
+                {{ trans_choice('pages/article_categories/index.categories_count', $categories->count(), ['count' => $categories->count()]) }}
             </span>
         </div>
     </div>
@@ -30,7 +30,8 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         @forelse($categories as $cat)
             @php
-                $cat_trans = $cat->translations->first();
+                $cat_trans = $cat->translations->firstWhere('locale', app()->getLocale())
+                    ?? $cat->translations->first();
                 $catName = $cat_trans ? $cat_trans->name : $cat->label;
                 $catDesc = $cat_trans ? $cat_trans->description : '';
                 $catSlug = $cat_trans ? $cat_trans->slug : $cat->label;
@@ -52,7 +53,7 @@
 
                         <!-- عداد المقالات -->
                         <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
-                            {{ trans_choice('categories.articles_count', $articlesCount, ['count' => $articlesCount]) }}
+                            {{ trans_choice('pages/article_categories/index.articles_count', $articlesCount, ['count' => $articlesCount]) }}
                         </span>
                     </div>
 
@@ -62,7 +63,7 @@
                             {{ $catName }}
                         </h2>
                         <p class="text-xs text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
-                            {{ $catDesc ? Str::limit(strip_tags($catDesc), 120) : __('categories.no_description') }}
+                            {{ $catDesc ? Str::limit(strip_tags($catDesc), 120) : __('pages/article_categories/index.no_description') }}
                         </p>
                     </div>
                 </div>
@@ -70,11 +71,11 @@
                 <!-- الشريط السفلي — موحّد مع بقية البطاقات -->
                 <div class="p-4 pt-3 border-t border-slate-850 flex items-center justify-between text-xs text-slate-400">
                     <span class="truncate max-w-[120px]">
-                        📁 {{ __('categories.category_badge') }}
+                        📁 {{ __('pages/article_categories/index.category_badge') }}
                     </span>
 
                     <span class="text-red-500 font-semibold flex items-center gap-1 shrink-0">
-                        <span>{{ __('categories.explore_archives') }}</span>
+                        <span>{{ __('pages/article_categories/index.explore_archives') }}</span>
                         <svg class="w-4 h-4 transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
                         </svg>
@@ -83,7 +84,7 @@
             </a>
         @empty
             <div class="col-span-full py-12 text-center bg-[#0f1526] border border-slate-800 rounded-xl">
-                <p class="text-sm text-gray-400">{{ __('categories.no_categories') }}</p>
+                <p class="text-sm text-gray-400">{{ __('pages/article_categories/index.no_categories') }}</p>
             </div>
         @endforelse
     </div>

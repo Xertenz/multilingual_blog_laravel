@@ -8,4 +8,23 @@ return [
     'no_description' => 'لا يوجد وصف متاح.',
     'explore_archives' => 'استكشف الأرشيف',
     'no_categories_found' => 'لا توجد فئات.',
+
+    'sections' => [
+        'article' => [
+            'label' => 'المقالات',
+            'count_label' => 'مقالات',
+        ],
+        'book' => [
+            'label' => 'الكتب',
+            'count_label' => 'كتب',
+        ],
+        'game' => [
+            'label' => 'الألعاب',
+            'count_label' => 'ألعاب',
+        ],
+        'media_summary' => [
+            'label' => 'ملخصات الميديا',
+            'count_label' => 'ملخصات',
+        ],
+    ],
 ];
