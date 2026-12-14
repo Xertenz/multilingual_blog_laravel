@@ -1,5 +1,5 @@
 @extends("layouts.admin.master")
-@section('title', 'Create New Article Translation')
+@section('title', __('pages/admin/articles.create_translation_title'))
 
 @push('styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,14 +77,14 @@
     <!-- Compact Header -->
     <div class="flex items-center justify-between mb-4">
         <div>
-            <h1 class="text-xl font-bold text-slate-900">Add Article Translation</h1>
+            <h1 class="text-xl font-bold text-slate-900">{{ __('pages/admin/articles.create_translation_heading') }}</h1>
             <p class="text-xs text-slate-500">
-                Create a new localized version for:
+                {{ __('pages/admin/articles.create_translation_subtitle', ['label' => '']) }}
                 <span class="font-semibold text-slate-700">{{ $article->label }}</span>
             </p>
         </div>
         <a href="{{ route('admin.articles.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs">
-            &larr; Back to Articles
+            &larr; {{ __('pages/admin/articles.back_to_articles') }}
         </a>
     </div>
 
@@ -109,18 +109,18 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                     <div>
                         <label for="locale" class="input-label">
-                            Language <span class="required">*</span>
+                            {{ __('pages/admin/articles.language') }} <span class="required">*</span>
                         </label>
                         <div class="relative">
                             <select name="locale" id="locale" class="input-field cursor-pointer pr-10 @error('locale') error @enderror">
-                                <option value="">— Select a language —</option>
+                                <option value="">{{ __('pages/admin/articles.select_language_placeholder') }}</option>
                                 @foreach ($supportedLocales as $code => $props)
                                     @php $isTaken = in_array($code, $existingLocales); @endphp
                                     <option value="{{ $code }}"
                                             {{ old('locale', $selectedLocale ?? '') === $code ? 'selected' : '' }}
                                             {{ $isTaken ? 'disabled' : '' }}>
                                         {{ $props['native'] }}
-                                        @if($isTaken) — (already exists) @endif
+                                        @if($isTaken) — {{ __('pages/admin/articles.language_already_exists') }} @endif
                                     </option>
                                 @endforeach
                             </select>
@@ -137,11 +137,11 @@
 
                     <div>
                         <label for="slug" class="input-label">
-                            Slug <span class="required">*</span>
+                            {{ __('pages/admin/articles.slug') }} <span class="required">*</span>
                         </label>
                         <input type="text" name="slug" value="{{ old('slug') }}"
                                class="input-field @error('slug') error @enderror"
-                               placeholder="my-awesome-article" autocomplete="off">
+                               placeholder="{{ __('pages/admin/articles.slug_placeholder') }}" autocomplete="off">
                         @error('slug')
                             <div class="error-message">{{ $message }}</div>
                         @enderror
@@ -154,17 +154,17 @@
                         <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
-                        <span>Publication Status</span>
+                        <span>{{ __('pages/admin/articles.publication_status') }}</span>
                     </div>
 
                     @can('publish-articles')
                         <div>
-                            <label for="status" class="input-label">Translation Status <span class="required">*</span></label>
+                            <label for="status" class="input-label">{{ __('pages/admin/articles.translation_status') }} <span class="required">*</span></label>
                             <div class="relative">
                                 <select name="status" id="status" class="input-field cursor-pointer pr-10">
-                                    <option value="draft" {{ old('status', 'draft') == 'draft' ? 'selected' : '' }}>Draft</option>
-                                    <option value="pending" {{ old('status', 'pending') == 'pending' ? 'selected' : '' }}>Pending</option>
-                                    <option value="published" {{ old('status') == 'published' ? 'selected' : '' }}>Published</option>
+                                    <option value="draft" {{ old('status', 'draft') == 'draft' ? 'selected' : '' }}>{{ __('pages/admin/articles.status_draft') }}</option>
+                                    <option value="pending" {{ old('status', 'pending') == 'pending' ? 'selected' : '' }}>{{ __('pages/admin/articles.status_pending') }}</option>
+                                    <option value="published" {{ old('status') == 'published' ? 'selected' : '' }}>{{ __('pages/admin/articles.status_published') }}</option>
                                 </select>
                                 <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
                                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -183,8 +183,8 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
                             </svg>
                             <div>
-                                <span class="text-xs font-semibold text-amber-800 block">Status: Pending Review (قيد المراجعة)</span>
-                                <span class="text-[11px] text-amber-600">Your translation will be submitted for review by an editor before publishing.</span>
+                                <span class="text-xs font-semibold text-amber-800 block">{{ __('pages/admin/articles.pending_review_notice_title') }}</span>
+                                <span class="text-[11px] text-amber-600">{{ __('pages/admin/articles.pending_review_create_trans_notice') }}</span>
                             </div>
                         </div>
                     @endcan
@@ -196,25 +196,25 @@
                         <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
                         </svg>
-                        <span>SEO Meta Data</span>
+                        <span>{{ __('pages/admin/articles.seo_meta_data') }}</span>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <div>
-                            <label for="meta_title" class="input-label">Meta Title <span class="required">*</span></label>
+                            <label for="meta_title" class="input-label">{{ __('pages/admin/articles.meta_title') }} <span class="required">*</span></label>
                             <input type="text" name="meta_title" value="{{ old('meta_title') }}"
                                    class="input-field @error('meta_title') error @enderror"
-                                   placeholder="Enter meta title" autocomplete="off">
+                                   placeholder="{{ __('pages/admin/articles.meta_title_placeholder') }}" autocomplete="off">
                             @error('meta_title')
                                 <div class="error-message">{{ $message }}</div>
                             @enderror
                         </div>
 
                         <div>
-                            <label for="meta_description" class="input-label">Meta Description <span class="required">*</span></label>
+                            <label for="meta_description" class="input-label">{{ __('pages/admin/articles.meta_description') }} <span class="required">*</span></label>
                             <textarea name="meta_description" id="meta_description" rows="3"
                                       class="input-field resize-none @error('meta_description') error @enderror"
-                                      placeholder="Brief description for search engines">{{ old('meta_description') }}</textarea>
+                                      placeholder="{{ __('pages/admin/articles.meta_description_placeholder') }}">{{ old('meta_description') }}</textarea>
                             @error('meta_description')
                                 <div class="error-message">{{ $message }}</div>
                             @enderror
@@ -224,7 +224,7 @@
 
                 <!-- Article Gallery -->
                 <div class="flex items-center justify-between mb-2">
-                    <span class="text-xs font-semibold text-slate-600">Article Gallery</span>
+                    <span class="text-xs font-semibold text-slate-600">{{ __('pages/admin/articles.article_gallery') }}</span>
                     <livewire:admin.content-gallery
                         :model-type="\App\Models\Article::class"
                         :model-id="$article->id"
@@ -239,16 +239,16 @@
                         <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                         </svg>
-                        <span>Content</span>
+                        <span>{{ __('pages/admin/articles.content') }}</span>
                     </div>
 
                     <div class="mb-3">
                         <label for="title" class="input-label">
-                            Article Title <span class="required">*</span>
+                            {{ __('pages/admin/articles.article_title') }} <span class="required">*</span>
                         </label>
                         <input type="text" name="title" value="{{ old('title') }}"
                                class="input-field @error('title') error @enderror"
-                               placeholder="Enter your article title" autocomplete="off">
+                               placeholder="{{ __('pages/admin/articles.article_title_placeholder') }}" autocomplete="off">
                         @error('title')
                             <div class="error-message">{{ $message }}</div>
                         @enderror
@@ -258,11 +258,11 @@
 
                     <div>
                         <label for="description" class="input-label">
-                            Content <span class="required">*</span>
+                            {{ __('pages/admin/articles.content') }} <span class="required">*</span>
                         </label>
                         <textarea name="description" id="description" rows="8"
                                   class="input-field resize-y @error('description') error @enderror"
-                                  placeholder="Write your article content here...">{{ old('description') }}</textarea>
+                                  placeholder="{{ __('pages/admin/articles.content_placeholder') }}">{{ old('description') }}</textarea>
                         @error('description')
                             <div class="error-message">{{ $message }}</div>
                         @enderror
@@ -274,10 +274,10 @@
                 <!-- Form Actions -->
                 <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
                     <a href="{{ route('admin.articles.index') }}" class="btn-secondary">
-                        Cancel
+                        {{ __('pages/admin/articles.cancel') }}
                     </a>
                     <button type="submit" class="btn-primary">
-                        Create Translation &rarr;
+                        {{ __('pages/admin/articles.create_translation') }} &rarr;
                     </button>
                 </div>
             </form>
@@ -287,51 +287,33 @@
 @endsection
 
 @push('scripts')
-    {{--
-    <script src="{{ asset('js/tinymce/tinymce.min.js') }}"></script>
-    <script>
-        @php
-            $article_content_imgs_info = [];
-            $i = 0;
-            foreach ($article_content_imgs as $article_content_img) {
-                $article_content_imgs_info[$i]['id'] = $article_content_img->id;
-                $article_content_imgs_info[$i]['src'] = $article_content_img->original_url;
-                $i++;
-            }
-        @endphp
-        const article_content_imgs_info = @json($article_content_imgs_info); 
-    </script>
-    @vite(['resources/js/components/article-trans-add-edit.js'])
-    --}}
-
     <x-tinymce-gallery-editor
         selector="#description"
         :images="$article_content_imgs"
-        modal-title="Article Photo Gallery"
-        default-alt="Article image"
+        :modal-title="__('pages/admin/articles.article_gallery')"
+        :default-alt="__('pages/admin/articles.article_image_alt')"
         wrapper-class="article-image-wrapper"
     />
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            // Show Sweet Alert Toast
             if (typeof window.showToast === 'function') {
                 @if(session('error'))
                     window.showToast({
                         icon: 'error',
-                        title: 'Error',
+                        title: @json(__('pages/admin/articles.toast_error')),
                         text: @json(session('error')),
                     });
                 @elseif(session('warning'))
                     window.showToast({
                         icon: 'warning',
-                        title: 'Warning',
+                        title: @json(__('pages/admin/articles.toast_warning')),
                         text: @json(session('warning')),
                     });
                 @elseif($errors->any())
                     window.showToast({
                         icon: 'error',
-                        title: 'Validation Error',
+                        title: @json(__('pages/admin/articles.toast_validation_error')),
                         text: @json($errors->first()),
                     });
                 @endif

@@ -20,11 +20,10 @@ class CaseModeration extends Component
     {
         $case = CommunityCase::findOrFail($caseId);
         $case->update([
-            //'moderation_status' => 'approved',
             'moderation_status' => ModerationStatus::APPROVED,
         ]);
 
-        session()->flash('message', __('تم قبول القضية ونشرها بنجاح.'));
+        session()->flash('message', __('pages/admin/case_moderation.case_approved_message'));
     }
 
     /**
@@ -34,11 +33,10 @@ class CaseModeration extends Component
     {
         $case = CommunityCase::findOrFail($caseId);
         $case->update([
-            //'moderation_status' => 'rejected',
             'moderation_status' => ModerationStatus::REJECTED,
         ]);
 
-        session()->flash('message', __('تم رفض القضية.'));
+        session()->flash('message', __('pages/admin/case_moderation.case_rejected_message'));
     }
 
     public function render()
@@ -51,7 +49,6 @@ class CaseModeration extends Component
 
         return view('livewire.admin.case-moderation', [
             'cases' => $cases,
-            //])->layout('layouts.app'); // أو layouts.admin إن كان لديك لعيّنة الإدارة
-        ])->layout('layouts.admin.master'); // أو layouts.admin إن كان لديك لعيّنة الإدارة
+        ])->layout('layouts.admin.master');
     }
 }

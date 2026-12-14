@@ -1,5 +1,5 @@
 @extends('layouts.admin.master')
-@section('title', 'Media Categories')
+@section('title', __('pages/admin/categories.page_title_media'))
 
 @section('content')
     <livewire:admin.category-manager
@@ -7,5 +7,5 @@
         :translation-type="\App\Models\MediaSummaryCategoryTranslation::class"
         foreign-key="media_summary_category_id"
         count-relation="mediaSummaries"
-        page-title="Media Categories" />
+        :page-title="__('pages/admin/categories.page_title_media')" />
 @endsection

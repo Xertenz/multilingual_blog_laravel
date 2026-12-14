@@ -1,5 +1,5 @@
 @extends('layouts.admin.master')
-@section('title', 'Article Categories')
+@section('title', __('pages/admin/categories.page_title_article'))
 
 @section('content')
     <livewire:admin.category-manager
@@ -7,5 +7,5 @@
         :translation-type="\App\Models\ArticleCategoryTranslation::class"
         foreign-key="article_category_id"
         count-relation="articles"
-        page-title="Article Categories" />
+        :page-title="__('pages/admin/categories.page_title_article')" />
 @endsection

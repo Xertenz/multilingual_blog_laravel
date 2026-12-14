@@ -1,14 +1,18 @@
+@php
+    $isRtl = in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);
+@endphp
+
 <div>
     {{-- Header --}}
-    <div class="flex justify-between items-center mb-6">
+    <div class="flex justify-between items-center gap-4 mb-6">
         <div>
             <h2 class="text-xl font-bold text-slate-800">{{ $pageTitle }}</h2>
-            <p class="text-sm text-slate-500">Manage, edit, and organize {{ strtolower($pageTitle) }} across all sections</p>
+            <p class="text-sm text-slate-500">{{ __('pages/admin/tags.page_subtitle', ['title' => $pageTitle]) }}</p>
         </div>
         <button wire:click="openCreateModal"
                 type="button"
-                class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-4 py-2 rounded-lg shadow-sm flex items-center gap-2 cursor-pointer">
-            <span>+ Add New</span>
+                class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-4 py-2 rounded-lg shadow-sm flex items-center gap-2 whitespace-nowrap cursor-pointer">
+            <span>{{ __('pages/admin/tags.add_new') }}</span>
         </button>
     </div>
 
@@ -18,7 +22,7 @@
             <button type="button"
                     wire:click="$set('sectionFilter', '')"
                     class="px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer {{ $sectionFilter === '' ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100' }}">
-                All Sections
+                {{ __('pages/admin/tags.all_sections') }}
             </button>
             @foreach($this->sections as $secKey => $secLabel)
                 <button type="button"
@@ -32,7 +36,7 @@
         <div class="w-full md:w-64">
             <input type="text"
                    wire:model.live.debounce.300ms="search"
-                   placeholder="Search label or name..."
+                   placeholder="{{ __('pages/admin/tags.search_placeholder') }}"
                    class="w-full rounded-lg border border-slate-300 text-xs py-2 px-3 outline-none transition focus:border-indigo-500">
         </div>
     </div>
@@ -40,33 +44,33 @@
     {{-- Table --}}
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
+            <table class="w-full text-start border-collapse">
                 <thead>
-                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
-                        <th class="py-3 px-4 w-16">ID</th>
-                        <th class="py-3 px-4">Section</th>
-                        <th class="py-3 px-4">Label</th>
-                        <th class="py-3 px-4">Translations</th>
-                        <th class="py-3 px-4 w-32">Status</th>
-                        <th class="py-3 px-4 text-right w-44">Actions</th>
+                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase whitespace-nowrap">
+                        <th class="py-3 px-4 w-16 text-start">{{ __('pages/admin/tags.col_id') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('pages/admin/tags.col_section') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('pages/admin/tags.col_label') }}</th>
+                        <th class="py-3 px-4 text-start">{{ __('pages/admin/tags.col_translations') }}</th>
+                        <th class="py-3 px-4 w-32 text-start">{{ __('pages/admin/tags.col_status') }}</th>
+                        <th class="py-3 px-4 text-end w-44">{{ __('pages/admin/tags.col_actions') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @forelse($items as $item)
                         <tr class="hover:bg-slate-50/70 transition-colors" wire:key="tag-row-{{ $item->id }}">
-                            <td class="py-3 px-4 text-xs text-slate-500">#{{ $item->id }}</td>
+                            <td class="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">#{{ $item->id }}</td>
 
                             {{-- Section Badge --}}
-                            <td class="py-3 px-4">
+                            <td class="py-3 px-4 whitespace-nowrap">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
                                     {{ $this->sections[$item->section] ?? $item->section }}
                                 </span>
                             </td>
 
-                            <td class="py-3 px-4 font-medium text-slate-800">{{ $item->label }}</td>
+                            <td class="py-3 px-4 font-medium text-slate-800 whitespace-nowrap">{{ $item->label }}</td>
 
                             {{-- Translations --}}
-                            <td class="py-3 px-4">
+                            <td class="py-3 px-4 whitespace-nowrap">
                                 <div class="flex items-center gap-1.5 flex-nowrap">
                                     @foreach($supportedLocales as $code => $props)
                                         @php $trans = $item->translations->firstWhere('locale', $code); @endphp
@@ -77,7 +81,7 @@
                                             </span>
                                         @else
                                             <span class="inline-flex items-center gap-1 px-2 py-1 text-xs bg-red-50 text-red-400 border border-dashed border-red-200 rounded-lg"
-                                                  title="{{ __('Missing translation') }}">
+                                                  title="{{ __('pages/admin/tags.missing_translation') }}">
                                                 {{ strtoupper($code) }}
                                             </span>
                                         @endif
@@ -86,32 +90,32 @@
                             </td>
 
                             {{-- Status --}}
-                            <td class="py-3 px-4">
+                            <td class="py-3 px-4 whitespace-nowrap">
                                 <button wire:click="toggleActive({{ $item->id }})"
                                         type="button"
                                         class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border transition-colors cursor-pointer
                                         {{ $item->is_active
                                             ? 'bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100'
                                             : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200' }}"
-                                        title="{{ $item->is_active ? 'Click to deactivate' : 'Click to activate' }}">
+                                        title="{{ $item->is_active ? __('pages/admin/tags.click_to_deactivate') : __('pages/admin/tags.click_to_activate') }}">
                                     <span class="w-1.5 h-1.5 rounded-full {{ $item->is_active ? 'bg-emerald-500' : 'bg-slate-400' }}"></span>
-                                    {{ $item->is_active ? 'Active' : 'Inactive' }}
+                                    {{ $item->is_active ? __('pages/admin/tags.status_active') : __('pages/admin/tags.status_inactive') }}
                                 </button>
                             </td>
 
                             {{-- Actions --}}
-                            <td class="py-3 px-4 text-right">
+                            <td class="py-3 px-4 text-end whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-2">
                                     <button wire:click="openEditModal({{ $item->id }})"
                                             type="button"
                                             class="bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">
-                                        Edit
+                                        {{ __('pages/admin/tags.edit') }}
                                     </button>
                                     <button wire:click="delete({{ $item->id }})"
-                                            wire:confirm="{{ __('Are you sure you want to delete this item?') }}"
+                                            wire:confirm="{{ __('pages/admin/tags.confirm_delete') }}"
                                             type="button"
                                             class="bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">
-                                        Delete
+                                        {{ __('pages/admin/tags.delete') }}
                                     </button>
                                 </div>
                             </td>
@@ -121,10 +125,10 @@
                             <td colspan="6" class="text-center py-12 text-slate-400 text-sm">
                                 <div class="flex flex-col items-center justify-center">
                                     <span class="text-3xl mb-2">🏷️</span>
-                                    <p class="font-medium text-slate-600">No {{ strtolower($pageTitle) }} found.</p>
+                                    <p class="font-medium text-slate-600">{{ __('pages/admin/tags.empty_title', ['title' => $pageTitle]) }}</p>
                                     <button wire:click="openCreateModal" type="button"
                                             class="text-indigo-600 hover:underline text-xs font-medium mt-2 cursor-pointer">
-                                        Create your first one &rarr;
+                                        {{ __('pages/admin/tags.create_first') }} {!! $isRtl ? '&larr;' : '&rarr;' !!}
                                     </button>
                                 </div>
                             </td>
@@ -150,7 +154,7 @@
                 {{-- Modal Header --}}
                 <div class="flex justify-between items-center px-6 py-4 bg-slate-50 border-b border-slate-200">
                     <h3 class="text-base font-bold text-slate-800">
-                        {{ $editingId ? __('Edit') : __('Create') }} {{ $pageTitle }}
+                        {{ $editingId ? __('pages/admin/tags.modal_edit_title', ['title' => $pageTitle]) : __('pages/admin/tags.modal_create_title', ['title' => $pageTitle]) }}
                     </h3>
                     <button wire:click="$set('showModal', false)"
                             type="button"
@@ -168,11 +172,11 @@
                             {{-- Section Select --}}
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">
-                                    Section <span class="text-red-500">*</span>
+                                    {{ __('pages/admin/tags.section') }} <span class="text-red-500">*</span>
                                 </label>
                                 <select wire:model="section"
                                         class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none transition focus:border-indigo-500 focus:ring-indigo-500 bg-white @error('section') border-red-500 bg-red-50/50 @enderror">
-                                    <option value="">-- Choose Section --</option>
+                                    <option value="">{{ __('pages/admin/tags.choose_section_placeholder') }}</option>
                                     @foreach($this->sections as $secKey => $secLabel)
                                         <option value="{{ $secKey }}">{{ $secLabel }}</option>
                                     @endforeach
@@ -183,11 +187,11 @@
                             {{-- System Label --}}
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1.5">
-                                    System Label (Slug) <span class="text-red-500">*</span>
+                                    {{ __('pages/admin/tags.system_label_slug') }} <span class="text-red-500">*</span>
                                 </label>
                                 <input type="text" wire:model="label"
                                        class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none transition focus:border-indigo-500 focus:ring-indigo-500 @error('label') border-red-500 bg-red-50/50 @enderror"
-                                       placeholder="e.g., true-crime" autocomplete="off">
+                                       placeholder="{{ __('pages/admin/tags.label_placeholder') }}" autocomplete="off">
                                 @error('label') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                             </div>
                         </div>
@@ -196,9 +200,9 @@
                             <label class="flex items-center gap-2 cursor-pointer">
                                 <input type="checkbox" wire:model="is_active"
                                        class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 w-4 h-4">
-                                <span class="text-sm font-medium text-slate-700">Active (visible to visitors)</span>
+                                <span class="text-sm font-medium text-slate-700">{{ __('pages/admin/tags.active_visible_to_visitors') }}</span>
                             </label>
-                            <p class="text-[11px] text-slate-400 mt-1">Inactive tags won't appear in public dropdowns.</p>
+                            <p class="text-[11px] text-slate-400 mt-1">{{ __('pages/admin/tags.inactive_hint') }}</p>
                         </div>
                     </div>
 
@@ -215,52 +219,52 @@
                                     </h4>
                                 </div>
                                 @if($code === config('app.locale') || $code === 'en')
-                                    <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full text-[10px] font-medium">Required</span>
+                                    <span class="bg-indigo-100 text-indigo-700 px-2 py-0.5 rounded-full text-[10px] font-medium">{{ __('pages/admin/tags.required') }}</span>
                                 @else
-                                    <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-[10px] font-medium">Optional</span>
+                                    <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-[10px] font-medium">{{ __('pages/admin/tags.optional_badge') }}</span>
                                 @endif
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Name</label>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/tags.name') }}</label>
                                     <input type="text" wire:model="translations.{{ $code }}.name"
                                            dir="{{ $code === 'ar' ? 'rtl' : 'ltr' }}"
                                            class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none transition focus:border-indigo-500 focus:ring-indigo-500 @error("translations.{$code}.name") border-red-500 bg-red-50/50 @enderror"
-                                           placeholder="e.g., {{ $code === 'ar' ? 'جرائم حقيقية' : 'True Crime' }}">
+                                           placeholder="{{ $code === 'ar' ? __('pages/admin/tags.name_placeholder_ar') : __('pages/admin/tags.name_placeholder_en') }}">
                                     @error("translations.{$code}.name") <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Slug (Optional)</label>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/tags.slug_optional') }}</label>
                                     <input type="text" wire:model="translations.{{ $code }}.slug"
                                            dir="{{ $code === 'ar' ? 'rtl' : 'ltr' }}"
                                            class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none transition focus:border-indigo-500 focus:ring-indigo-500"
-                                           placeholder="Auto-generated">
+                                           placeholder="{{ __('pages/admin/tags.auto_generated_placeholder') }}">
                                 </div>
                             </div>
 
                             <div class="mb-3">
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Description</label>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/tags.description') }}</label>
                                 <textarea wire:model="translations.{{ $code }}.description" rows="2"
                                           dir="{{ $code === 'ar' ? 'rtl' : 'ltr' }}"
                                           class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none transition focus:border-indigo-500 focus:ring-indigo-500 resize-y min-h-[70px]"
-                                          placeholder="Brief description of this tag..."></textarea>
+                                          placeholder="{{ __('pages/admin/tags.description_placeholder') }}"></textarea>
                             </div>
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Meta Title</label>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/tags.meta_title') }}</label>
                                     <input type="text" wire:model="translations.{{ $code }}.meta_title"
                                            dir="{{ $code === 'ar' ? 'rtl' : 'ltr' }}"
                                            class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none transition focus:border-indigo-500 focus:ring-indigo-500"
-                                           placeholder="SEO Title">
+                                           placeholder="{{ __('pages/admin/tags.meta_title_placeholder') }}">
                                 </div>
                                 <div>
-                                    <label class="block text-xs font-semibold text-slate-600 mb-1">Meta Description</label>
+                                    <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/tags.meta_description') }}</label>
                                     <textarea wire:model="translations.{{ $code }}.meta_description" rows="1"
                                               dir="{{ $code === 'ar' ? 'rtl' : 'ltr' }}"
                                               class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none transition focus:border-indigo-500 focus:ring-indigo-500 resize-y min-h-[50px]"
-                                              placeholder="SEO Description"></textarea>
+                                              placeholder="{{ __('pages/admin/tags.meta_description_placeholder') }}"></textarea>
                                 </div>
                             </div>
                         </div>
@@ -272,12 +276,12 @@
                     <button wire:click="$set('showModal', false)"
                             type="button"
                             class="px-4 py-2 bg-white text-slate-700 border border-slate-300 rounded-lg text-sm font-medium hover:bg-slate-50 transition cursor-pointer">
-                        {{ __('Cancel') }}
+                        {{ __('pages/admin/tags.cancel') }}
                     </button>
                     <button wire:click="save"
                             type="button"
                             class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm transition cursor-pointer">
-                        {{ $editingId ? __('Update') : __('Create') }}
+                        {{ $editingId ? __('pages/admin/tags.update') : __('pages/admin/tags.create') }}
                     </button>
                 </div>
             </div>

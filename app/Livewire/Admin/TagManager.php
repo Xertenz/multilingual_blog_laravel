@@ -13,7 +13,7 @@ class TagManager extends Component
 {
     use WithPagination;
 
-    public string $pageTitle = 'Unified Tags';
+    public string $pageTitle = '';
 
     // ✅ الفلترة
     public string $sectionFilter = '';
@@ -30,17 +30,17 @@ class TagManager extends Component
     public function getSectionsProperty(): array
     {
         return [
-            'article'        => 'Articles',
-            'book'           => 'Books',
-            'community_case' => 'Community Cases',
-            'game'           => 'Games',
-            'media_summary'  => 'Media Summaries',
+            'article'        => __('pages/admin/tags.section_article'),
+            'book'           => __('pages/admin/tags.section_book'),
+            'community_case' => __('pages/admin/tags.section_community_case'),
+            'game'           => __('pages/admin/tags.section_game'),
+            'media_summary'  => __('pages/admin/tags.section_media_summary'),
         ];
     }
 
-    public function mount(string $pageTitle = 'Unified Tags', string $defaultSection = '')
+    public function mount(string $pageTitle = '', string $defaultSection = '')
     {
-        $this->pageTitle = $pageTitle;
+        $this->pageTitle = $pageTitle !== '' ? $pageTitle : __('pages/admin/tags.default_page_title');
         $this->sectionFilter = $defaultSection;
         $this->translations = $this->emptyTranslations();
     }
@@ -174,8 +174,8 @@ class TagManager extends Component
 
         $this->dispatch('toast', [
             'icon'  => 'success',
-            'title' => $isUpdate ? __('Updated!') : __('Saved!'),
-            'text'  => $isUpdate ? __('Updated successfully') : __('Saved successfully'),
+            'title' => $isUpdate ? __('pages/admin/tags.toast_updated_title') : __('pages/admin/tags.toast_saved_title'),
+            'text'  => $isUpdate ? __('pages/admin/tags.toast_updated_text') : __('pages/admin/tags.toast_saved_text'),
         ]);
     }
 
@@ -187,8 +187,8 @@ class TagManager extends Component
 
         $this->dispatch('toast', [
             'icon'  => 'success',
-            'title' => __('Deleted!'),
-            'text'  => __('Deleted successfully'),
+            'title' => __('pages/admin/tags.toast_deleted_title'),
+            'text'  => __('pages/admin/tags.toast_deleted_text'),
         ]);
     }
 
@@ -199,8 +199,8 @@ class TagManager extends Component
 
         $this->dispatch('toast', [
             'icon'  => 'info',
-            'title' => __('Status Updated'),
-            'text'  => $model->is_active ? __('Tag activated') : __('Tag deactivated'),
+            'title' => __('pages/admin/tags.toast_status_title'),
+            'text'  => $model->is_active ? __('pages/admin/tags.toast_activated') : __('pages/admin/tags.toast_deactivated'),
         ]);
     }
 

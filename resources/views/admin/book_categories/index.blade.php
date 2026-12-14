@@ -1,5 +1,5 @@
 @extends('layouts.admin.master')
-@section('title', 'Book Categories')
+@section('title', __('pages/admin/categories.page_title_book'))
 
 @section('content')
     <livewire:admin.category-manager
@@ -7,5 +7,5 @@
         :translation-type="\App\Models\BookCategoryTranslation::class"
         foreign-key="book_category_id"
         count-relation="books"
-        page-title="Book Categories" />
+        :page-title="__('pages/admin/categories.page_title_book')" />
 @endsection

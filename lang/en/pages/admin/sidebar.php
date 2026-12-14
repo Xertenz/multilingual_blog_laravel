@@ -1,0 +1,49 @@
+<?php
+
+return [
+    'admin_panel' => 'Admin Panel',
+    'content_management' => 'Content Management',
+    'view_website' => 'View Website',
+    'default_initials' => 'JD',
+    'default_user_name' => 'John Doe',
+    'default_role' => 'User',
+    'main_menu' => 'Main Menu',
+    'dashboard' => 'Dashboard',
+
+    // Language Switcher
+    'language_section' => 'Language',
+    'switch_language_to' => 'Switch to :language',
+
+    'taxonomy' => 'Taxonomy',
+    'all_categories' => 'All Categories',
+    'all_tags' => 'All Tags',
+
+    'articles' => 'Articles',
+    'all_articles' => 'All Articles',
+    'map_locations' => 'Map Locations',
+    'timeline' => 'Timeline',
+    'pending_articles' => 'Pending Articles',
+
+    'books' => 'Books',
+    'all_books' => 'All Books',
+
+    'media_summaries' => 'Media Summaries',
+    'all_media_summaries' => 'All Media Summaries',
+
+    'games' => 'Games',
+    'all_games' => 'All Games',
+
+    'community_cases' => 'Community Cases',
+    'all_community_cases' => 'All Community Cases',
+    'case_suggestions' => 'Case Suggestions',
+    'case_moderation' => 'Case Moderation',
+    'reports_moderation' => 'Reports Moderation',
+
+    'series' => 'Series',
+    'all_series' => 'All Series',
+
+    'users' => 'Users',
+    'all_users' => 'All Users',
+
+    'logout' => 'Logout',
+];

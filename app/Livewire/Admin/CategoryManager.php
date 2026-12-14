@@ -15,7 +15,7 @@ class CategoryManager extends Component
     use WithPagination;
     use WithFileUploads;
 
-    public string $pageTitle = 'Unified Categories';
+    public string $pageTitle = '';
 
     // ✅ الفلترة
     public string $sectionFilter = '';
@@ -38,17 +38,17 @@ class CategoryManager extends Component
     public function getSectionsProperty(): array
     {
         return [
-            'article'        => 'Articles',
-            'book'           => 'Books',
-            'community_case' => 'Community Cases',
-            'game'           => 'Games',
-            'media_summary'  => 'Media Summaries',
+            'article'        => __('pages/admin/categories.section_article'),
+            'book'           => __('pages/admin/categories.section_book'),
+            'community_case' => __('pages/admin/categories.section_community_case'),
+            'game'           => __('pages/admin/categories.section_game'),
+            'media_summary'  => __('pages/admin/categories.section_media_summary'),
         ];
     }
 
-    public function mount(string $pageTitle = 'Unified Categories', string $defaultSection = '')
+    public function mount(string $pageTitle = '', string $defaultSection = '')
     {
-        $this->pageTitle = $pageTitle;
+        $this->pageTitle = $pageTitle !== '' ? $pageTitle : __('pages/admin/categories.default_page_title');
         $this->sectionFilter = $defaultSection;
         $this->translations = $this->emptyTranslations();
     }
@@ -211,8 +211,8 @@ class CategoryManager extends Component
 
         $this->dispatch('toast', [
             'icon'  => 'success',
-            'title' => $isUpdate ? __('Updated!') : __('Saved!'),
-            'text'  => $isUpdate ? __('Updated successfully') : __('Saved successfully'),
+            'title' => $isUpdate ? __('pages/admin/categories.toast_updated_title') : __('pages/admin/categories.toast_saved_title'),
+            'text'  => $isUpdate ? __('pages/admin/categories.toast_updated_text') : __('pages/admin/categories.toast_saved_text'),
         ]);
 
         $this->reset(['section', 'label', 'sort_order', 'is_active', 'translations', 'editingId', 'featured_img', 'currentImageUrl', 'removeCurrentImage']);
@@ -228,8 +228,8 @@ class CategoryManager extends Component
 
         $this->dispatch('toast', [
             'icon'  => 'success',
-            'title' => __('Deleted!'),
-            'text'  => __('Deleted successfully'),
+            'title' => __('pages/admin/categories.toast_deleted_title'),
+            'text'  => __('pages/admin/categories.toast_deleted_text'),
         ]);
     }
 
@@ -240,8 +240,8 @@ class CategoryManager extends Component
 
         $this->dispatch('toast', [
             'icon'  => 'info',
-            'title' => __('Status Updated'),
-            'text'  => $model->is_active ? __('Category activated') : __('Category deactivated'),
+            'title' => __('pages/admin/categories.toast_status_title'),
+            'text'  => $model->is_active ? __('pages/admin/categories.toast_activated') : __('pages/admin/categories.toast_deactivated'),
         ]);
     }
 

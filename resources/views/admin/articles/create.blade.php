@@ -1,5 +1,5 @@
 @extends("layouts.admin.master")
-@section('title', 'Create New Article')
+@section('title', __('pages/admin/articles.create_article'))
 
 @section('content')
 <div class="container mx-auto pb-8 px-4 max-w-2xl">
@@ -7,11 +7,11 @@
     <!-- Compact Header -->
     <div class="flex items-center justify-between mb-4">
         <div>
-            <h1 class="text-xl font-bold text-slate-900">Create New Article</h1>
-            <p class="text-xs text-slate-500">Fill out the basic information to start your article</p>
+            <h1 class="text-xl font-bold text-slate-900">{{ __('pages/admin/articles.create_article') }}</h1>
+            <p class="text-xs text-slate-500">{{ __('pages/admin/articles.create_article_subtitle') }}</p>
         </div>
         <a href="{{ route('admin.articles.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs">
-            &larr; Back to Articles
+            &larr; {{ __('pages/admin/articles.back_to_articles') }}
         </a>
     </div>
 
@@ -24,12 +24,12 @@
                 <!-- Category Selection (Unified) -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
                     <label for="category_id" class="block text-xs font-semibold text-slate-600 mb-1.5">
-                        Choose Category <span class="text-red-500">*</span>
+                        {{ __('pages/admin/articles.choose_category') }} <span class="text-red-500">*</span>
                     </label>
                     <div class="relative">
                         <select name="category_id" id="category_id"
                                 class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 pr-10 outline-none transition bg-white cursor-pointer @error('category_id') border-red-500 bg-red-50/50 @enderror">
-                            <option value="" disabled selected>-- Select a category --</option>
+                            <option value="" disabled selected>{{ __('pages/admin/articles.select_category_placeholder') }}</option>
                             @foreach ($cats as $cat)
                                 @php
                                     $catTitle = $cat->currentTranslation?->name
@@ -50,39 +50,39 @@
                 <!-- Article Internal Title Section -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
                     <label for="label" class="block text-xs font-semibold text-slate-600 mb-1.5">
-                        Internal Title <span class="text-red-500">*</span>
+                        {{ __('pages/admin/articles.internal_title') }} <span class="text-red-500">*</span>
                     </label>
                     <input type="text"
                            name="label"
                            id="label"
                            value="{{ old('label') }}"
                            class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition @error('label') border-red-500 bg-red-50/50 @enderror"
-                           placeholder="e.g., roswell-mystery"
+                           placeholder="{{ __('pages/admin/articles.internal_title_placeholder') }}"
                            autocomplete="off">
                     @error('label')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
                     @enderror
-                    <p class="text-[11px] text-slate-400 mt-1">Unique internal reference identifier (not shown to visitors).</p>
+                    <p class="text-[11px] text-slate-400 mt-1">{{ __('pages/admin/articles.internal_title_hint') }}</p>
                 </div>
 
                 <!-- Publication Status Section -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Publication Status</label>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">{{ __('pages/admin/articles.publication_status') }}</label>
 
                     @can('publish-articles')
                         <div class="relative">
                             <select name="status" id="status"
                                     class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 pr-10 outline-none transition bg-white cursor-pointer">
-                                <option value="draft" {{ old('status', 'draft') == 'draft' ? 'selected' : '' }}>Draft</option>
-                                <option value="pending" {{ old('status') == 'pending' ? 'selected' : '' }}>Pending</option>
-                                <option value="published" {{ old('status') == 'published' ? 'selected' : '' }}>Published</option>
+                                <option value="draft" {{ old('status', 'draft') == 'draft' ? 'selected' : '' }}>{{ __('pages/admin/articles.status_draft') }}</option>
+                                <option value="pending" {{ old('status') == 'pending' ? 'selected' : '' }}>{{ __('pages/admin/articles.status_pending') }}</option>
+                                <option value="published" {{ old('status') == 'published' ? 'selected' : '' }}>{{ __('pages/admin/articles.status_published') }}</option>
                             </select>
                         </div>
                     @else
                         <div class="flex items-center justify-between bg-amber-50 p-3 rounded-xl border border-amber-200">
                             <input type="hidden" name="status" value="pending">
-                            <span class="text-xs font-semibold text-amber-800">Status: Pending Review (قيد المراجعة)</span>
-                            <span class="text-[11px] text-amber-600">Your article will be reviewed by an editor before publishing.</span>
+                            <span class="text-xs font-semibold text-amber-800">{{ __('pages/admin/articles.pending_review_notice_title') }}</span>
+                            <span class="text-[11px] text-amber-600">{{ __('pages/admin/articles.pending_review_create_article_notice') }}</span>
                         </div>
                     @endcan
                 </div>
@@ -90,7 +90,7 @@
                 <!-- Case Status -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
                     <label for="case_status" class="block text-xs font-semibold text-slate-600 mb-1.5">
-                        Case Status <span class="text-red-500">*</span>
+                        {{ __('pages/admin/articles.case_status') }} <span class="text-red-500">*</span>
                     </label>
                     <select name="case_status" id="case_status"
                             class="w-full rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-indigo-500 text-sm py-2 px-3 outline-none transition bg-white cursor-pointer @error('case_status') border-red-500 bg-red-50/50 @enderror">
@@ -108,13 +108,13 @@
                 <!-- Featured Image Upload (Required) -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">
-                        Featured Image <span class="text-red-500">*</span>
+                        {{ __('pages/admin/articles.featured_image') }} <span class="text-red-500">*</span>
                     </label>
                     <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-indigo-500 transition cursor-pointer bg-slate-50" id="uploadArea">
                         <input type="file" name="featured_img" id="featured_img" class="hidden" accept="image/*">
-                        <p class="text-slate-600 text-xs font-medium">Click to upload or drag & drop</p>
-                        <p class="text-slate-400 text-[11px] mt-0.5">PNG, JPG, WebP up to 5MB</p>
-                        <img id="imagePreview" class="max-w-[140px] max-h-[100px] mx-auto mt-2 rounded-lg shadow-2xs hidden" src="#" alt="Preview">
+                        <p class="text-slate-600 text-xs font-medium">{{ __('pages/admin/articles.upload_click_or_drag') }}</p>
+                        <p class="text-slate-400 text-[11px] mt-0.5">{{ __('pages/admin/articles.upload_image_requirements') }}</p>
+                        <img id="imagePreview" class="max-w-[140px] max-h-[100px] mx-auto mt-2 rounded-lg shadow-2xs hidden" src="#" alt="{{ __('pages/admin/articles.image_preview') }}">
                     </div>
                     @error('featured_img')
                         <p class="text-red-500 text-xs mt-1">{{ $message }}</p>
@@ -124,7 +124,7 @@
                 <!-- Article Tags (Unified) -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">
-                        Article Tags <span class="text-slate-400 font-normal">(Optional)</span>
+                        {{ __('pages/admin/articles.tags') }} <span class="text-slate-400 font-normal">({{ __('pages/admin/articles.optional') }})</span>
                     </label>
                     <div class="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-lg border border-slate-200 max-h-44 overflow-y-auto">
                         @forelse ($tags as $tag)
@@ -143,7 +143,7 @@
                                 <span class="text-[10px] text-slate-400">({{ $tag->label }})</span>
                             </label>
                         @empty
-                            <span class="text-xs text-slate-400">No tags available.</span>
+                            <span class="text-xs text-slate-400">{{ __('pages/admin/articles.no_tags_available') }}</span>
                         @endforelse
                     </div>
                     @error('tags')
@@ -157,10 +157,10 @@
                 <!-- Form Actions -->
                 <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                     <a href="{{ route('admin.articles.index') }}" class="bg-white text-slate-700 font-semibold px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 transition text-sm">
-                        Cancel
+                        {{ __('pages/admin/articles.cancel') }}
                     </a>
                     <button type="submit" class="bg-indigo-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-indigo-700 transition text-sm shadow-2xs">
-                        Save & Continue &rarr;
+                        {{ __('pages/admin/articles.save_and_continue') }} &rarr;
                     </button>
                 </div>
             </form>
@@ -219,19 +219,19 @@
             @if(session('error'))
                 window.showToast({
                     icon: 'error',
-                    title: 'Error',
+                    title: @json(__('pages/admin/articles.toast_error')),
                     text: @json(session('error')),
                 });
             @elseif(session('warning'))
                 window.showToast({
                     icon: 'warning',
-                    title: 'Warning',
+                    title: @json(__('pages/admin/articles.toast_warning')),
                     text: @json(session('warning')),
                 });
             @elseif($errors->any())
                 window.showToast({
                     icon: 'error',
-                    title: 'Validation Error',
+                    title: @json(__('pages/admin/articles.toast_validation_error')),
                     text: @json($errors->first()),
                 });
             @endif

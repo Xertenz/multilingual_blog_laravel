@@ -1,5 +1,5 @@
 @extends('layouts.admin.master')
-@section('title', 'Game Categories')
+@section('title', __('pages/admin/categories.page_title_game'))
 
 @section('content')
     <livewire:admin.category-manager
@@ -7,5 +7,5 @@
         :translation-type="\App\Models\GameCategoryTranslation::class"
         foreign-key="game_category_id"
         count-relation="games"
-        page-title="Game Categories" />
+        :page-title="__('pages/admin/categories.page_title_game')" />
 @endsection

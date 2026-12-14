@@ -92,7 +92,7 @@ class ContentGallery extends Component
 
         $model = $this->getModel();
         if (!$model) {
-            $this->addError('newImage', 'Model not found.');
+            $this->addError('newImage', __('pages/admin/content_gallery.model_not_found'));
             return;
         }
 
@@ -109,7 +109,7 @@ class ContentGallery extends Component
             $this->dispatch('image-uploaded');
         } catch (\Throwable $e) {
             \Log::error('Gallery upload failed: ' . $e->getMessage());
-            $this->addError('newImage', 'Upload failed: ' . $e->getMessage());
+            $this->addError('newImage', __('pages/admin/content_gallery.upload_failed', ['error' => $e->getMessage()]));
         }
     }
 
@@ -123,7 +123,7 @@ class ContentGallery extends Component
 
         $media = Media::find((int) $mediaId);
         if (!$media) {
-            $this->addError('deleteError', 'Media item not found.');
+            $this->addError('deleteError', __('pages/admin/content_gallery.media_not_found'));
             return;
         }
 
@@ -138,7 +138,12 @@ class ContentGallery extends Component
         if (!$matchesModelId || !$matchesModelType) {
             $this->addError(
                 'deleteError',
-                "Mismatch: media model ({$actualMorphType}#{$media->model_id}) vs component ({$expectedMorphType}#{$this->modelId})."
+                __('pages/admin/content_gallery.model_mismatch', [
+                    'actual' => $actualMorphType,
+                    'media_id' => $media->model_id,
+                    'expected' => $expectedMorphType,
+                    'model_id' => $this->modelId,
+                ])
             );
             return;
         }
@@ -149,7 +154,7 @@ class ContentGallery extends Component
             $this->dispatchGalleryUpdated();
         } catch (\Throwable $e) {
             \Log::error('Gallery delete failed: ' . $e->getMessage());
-            $this->addError('deleteError', 'Failed to delete image: ' . $e->getMessage());
+            $this->addError('deleteError', __('pages/admin/content_gallery.delete_failed', ['error' => $e->getMessage()]));
         }
     }
 

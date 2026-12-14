@@ -1,11 +1,11 @@
 @extends('layouts.admin.master')
 
-@section('title', 'Game Tags - Shadow Files')
+@section('title', __('pages/admin/tags.page_title_game'))
 
 @section('content')
     <livewire:admin.tag-manager
         :model-type="\App\Models\GameTag::class"
         :translation-type="\App\Models\GameTagTranslation::class"
-        page-title="Game Tags" />
-
+        default-section="game"
+        :page-title="__('pages/admin/tags.page_title_game')" />
 @endsection

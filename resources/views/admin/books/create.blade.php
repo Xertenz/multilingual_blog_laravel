@@ -1,17 +1,21 @@
 @extends("layouts.admin.master")
-@section('title', 'Add New Book Summary')
+@section('title', __('pages/admin/books.page_title_create'))
 
 @section('content')
+@php
+    $isRtl = in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);
+@endphp
+
 <div class="container mx-auto pb-8 px-4 max-w-4xl">
 
     <!-- Header -->
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center justify-between gap-4 mb-4">
         <div>
-            <h1 class="text-xl font-bold text-slate-900">Add New Book Summary</h1>
-            <p class="text-xs text-slate-500">Create a multi-language book summary with affiliate support and language-specific covers.</p>
+            <h1 class="text-xl font-bold text-slate-900">{{ __('pages/admin/books.page_title_create') }}</h1>
+            <p class="text-xs text-slate-500">{{ __('pages/admin/books.page_subtitle_create') }}</p>
         </div>
-        <a href="{{ route('admin.books.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs">
-            &larr; Back to Books
+        <a href="{{ route('admin.books.index') }}" class="text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs whitespace-nowrap">
+            {!! $isRtl ? '&rarr;' : '&larr;' !!} {{ __('pages/admin/books.back_to_books') }}
         </a>
     </div>
 
@@ -20,12 +24,12 @@
         <form action="{{ route('admin.books.store') }}" method="POST" enctype="multipart/form-data" class="p-6 space-y-8">
             @csrf
 
-            <!-- Global Book Attributes (بدون غلاف عام) -->
+            <!-- Global Book Attributes -->
             <!-- Book Category Selection (Unified) -->
             <div class="md:col-span-2">
-                <label for="category_id" class="block text-xs font-semibold text-slate-600 mb-1">Book Category</label>
+                <label for="category_id" class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.book_category') }}</label>
                 <select name="category_id" id="category_id" class="w-full rounded-lg border @error('category_id') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
-                    <option value="" disabled selected>-- Select Category --</option>
+                    <option value="" disabled selected>{{ __('pages/admin/books.select_category_placeholder') }}</option>
                     @foreach($bookCategories as $cat)
                         @php
                             $catName = $cat->currentTranslation?->name
@@ -44,7 +48,7 @@
 
             <!-- Book Tags Checkboxes (Unified) -->
             <div class="md:col-span-2">
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Book Tags</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.book_tags') }}</label>
                 <div class="flex flex-wrap gap-2 p-3 bg-white rounded-lg border border-slate-200">
                     @forelse($tags as $tag)
                         @php
@@ -57,7 +61,7 @@
                             <span>{{ $tagName }}</span>
                         </label>
                     @empty
-                        <span class="text-xs text-slate-400">No tags available.</span>
+                        <span class="text-xs text-slate-400">{{ __('pages/admin/books.no_tags_available') }}</span>
                     @endforelse
                 </div>
                 @error('tags')
@@ -66,40 +70,47 @@
             </div>
 
             <div>
-                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">General Information</h3>
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">{{ __('pages/admin/books.general_information') }}</h3>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 bg-slate-50 rounded-xl border border-slate-200">
 
                     <div class="md:col-span-3">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Internal Title <span class="text-red-500">*</span></label>
-                        <input type="text" name="label" value="{{ old('label') }}" class="w-full rounded-lg border @error('label') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="e.g., atomic-habits-summary" autocomplete="off">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.internal_title') }} <span class="text-red-500">*</span></label>
+                        <input type="text" name="label" value="{{ old('label') }}" class="w-full rounded-lg border @error('label') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="{{ __('pages/admin/books.internal_title_placeholder') }}" autocomplete="off">
                         @error('label')
                             <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                         @enderror
-                        <p class="text-[11px] text-slate-400 mt-1">Unique internal reference identifier (not shown to visitors).</p>
+                        <p class="text-[11px] text-slate-400 mt-1">{{ __('pages/admin/books.internal_title_hint') }}</p>
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Published Year</label>
-                        <input type="number" name="published_year" value="{{ old('published_year') }}" class="w-full rounded-lg border @error('published_year') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="e.g. 2023">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.published_year') }}</label>
+                        <input type="number" name="published_year" value="{{ old('published_year') }}" class="w-full rounded-lg border @error('published_year') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="{{ __('pages/admin/books.published_year_placeholder') }}">
                         @error('published_year')
                             <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                         @enderror
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Pages Count</label>
-                        <input type="number" name="pages_count" value="{{ old('pages_count') }}" class="w-full rounded-lg border @error('pages_count') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="e.g. 320">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.pages_count') }}</label>
+                        <input type="number" name="pages_count" value="{{ old('pages_count') }}" class="w-full rounded-lg border @error('pages_count') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="{{ __('pages/admin/books.pages_count_placeholder') }}">
                         @error('pages_count')
                             <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                         @enderror
                     </div>
 
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Book Status</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.book_status') }}</label>
                         <select name="status" class="w-full rounded-lg border @error('status') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
                             @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                                @php
+                                    $statusText = match($statusCase->value) {
+                                        'published' => __('pages/admin/books.status_published'),
+                                        'pending'   => __('pages/admin/books.status_pending'),
+                                        default     => __('pages/admin/books.status_draft'),
+                                    };
+                                @endphp
                                 <option value="{{ $statusCase->value }}" {{ old('status', \App\Enums\ContentStatus::DRAFT->value) === $statusCase->value ? 'selected' : '' }}>
-                                    {{ ucfirst($statusCase->value) }}
+                                    {{ $statusText }}
                                 </option>
                             @endforeach
                         </select>
@@ -109,26 +120,29 @@
                     </div>
 
                     <div class="md:col-span-3">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Main Cover Image (Fallback)</label>
-                        <input type="file" name="cover_image" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 cursor-pointer">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.main_cover_fallback') }}</label>
+                        <input type="file" name="cover_image" class="w-full text-xs text-slate-500 file:me-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 cursor-pointer">
                         @error('cover_image')
                             <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                         @enderror
-                        <p class="text-[11px] text-slate-400 mt-1">Used if a language-specific cover is not provided.</p>
+                        <p class="text-[11px] text-slate-400 mt-1">{{ __('pages/admin/books.main_cover_fallback_hint') }}</p>
                     </div>
                 </div>
             </div>
 
             <!-- Vertical Translations Sections -->
             @foreach($locales as $localeCode => $properties)
+                @php
+                    $upperLocale = strtoupper($localeCode);
+                @endphp
                 <div class="border-t border-slate-200 pt-6">
                     <!-- Section Title for Language -->
-                    <div class="flex items-center space-x-2 rtl:space-x-reverse mb-4">
+                    <div class="flex items-center gap-2 mb-4">
                         <span class="px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-bold rounded-md border border-indigo-100">
-                            {{ strtoupper($localeCode) }}
+                            {{ $upperLocale }}
                         </span>
                         <h2 class="text-sm font-bold text-slate-800">
-                            {{ $properties['native'] }} Translation
+                            {{ __('pages/admin/books.language_translation', ['lang' => $properties['native']]) }}
                         </h2>
                     </div>
 
@@ -136,15 +150,15 @@
                         <!-- Title & Author -->
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Book Title ({{ strtoupper($localeCode) }}) <span class="text-red-500">*</span></label>
-                                <input type="text" name="translations[{{ $localeCode }}][title]" value="{{ old("translations.{$localeCode}.title") }}" class="w-full rounded-lg border @error("translations.{$localeCode}.title") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="Enter book title">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.book_title_lang', ['lang' => $upperLocale]) }} <span class="text-red-500">*</span></label>
+                                <input type="text" name="translations[{{ $localeCode }}][title]" value="{{ old("translations.{$localeCode}.title") }}" class="w-full rounded-lg border @error("translations.{$localeCode}.title") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="{{ __('pages/admin/books.book_title_placeholder') }}">
                                 @error("translations.{$localeCode}.title")
                                     <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                                 @enderror
                             </div>
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Author Name ({{ strtoupper($localeCode) }}) <span class="text-red-500">*</span></label>
-                                <input type="text" name="translations[{{ $localeCode }}][author]" value="{{ old("translations.{$localeCode}.author") }}" class="w-full rounded-lg border @error("translations.{$localeCode}.author") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="Enter author name">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.author_name_lang', ['lang' => $upperLocale]) }} <span class="text-red-500">*</span></label>
+                                <input type="text" name="translations[{{ $localeCode }}][author]" value="{{ old("translations.{$localeCode}.author") }}" class="w-full rounded-lg border @error("translations.{$localeCode}.author") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="{{ __('pages/admin/books.author_name_placeholder') }}">
                                 @error("translations.{$localeCode}.author")
                                     <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                                 @enderror
@@ -153,8 +167,8 @@
 
                         <!-- Cover Image for this specific language -->
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Cover Image ({{ strtoupper($localeCode) }})</label>
-                            <input type="file" name="translations[{{ $localeCode }}][cover_image]" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 cursor-pointer">
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.cover_image_lang', ['lang' => $upperLocale]) }}</label>
+                            <input type="file" name="translations[{{ $localeCode }}][cover_image]" class="w-full text-xs text-slate-500 file:me-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-200 file:text-slate-700 hover:file:bg-slate-300 cursor-pointer">
                             @error("translations.{$localeCode}.cover_image")
                                 <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                             @enderror
@@ -163,8 +177,8 @@
                         <!-- Affiliate URL & Pricing -->
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Affiliate URL ({{ strtoupper($localeCode) }})</label>
-                                <input type="url" name="translations[{{ $localeCode }}][affiliate_url]" value="{{ old("translations.{$localeCode}.affiliate_url") }}" placeholder="https://amazon.com/..." class="w-full rounded-lg border @error("translations.{$localeCode}.affiliate_url") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.affiliate_url_lang', ['lang' => $upperLocale]) }}</label>
+                                <input type="url" name="translations[{{ $localeCode }}][affiliate_url]" value="{{ old("translations.{$localeCode}.affiliate_url") }}" placeholder="{{ __('pages/admin/books.affiliate_url_placeholder') }}" class="w-full rounded-lg border @error("translations.{$localeCode}.affiliate_url") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
                                 @error("translations.{$localeCode}.affiliate_url")
                                     <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                                 @enderror
@@ -172,15 +186,15 @@
                             <div>
                                 <div class="grid grid-cols-2 gap-2">
                                     <div>
-                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Price</label>
-                                        <input type="number" step="0.01" name="translations[{{ $localeCode }}][price]" value="{{ old("translations.{$localeCode}.price") }}" class="w-full rounded-lg border @error("translations.{$localeCode}.price") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="19.99">
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.price') }}</label>
+                                        <input type="number" step="0.01" name="translations[{{ $localeCode }}][price]" value="{{ old("translations.{$localeCode}.price") }}" class="w-full rounded-lg border @error("translations.{$localeCode}.price") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="{{ __('pages/admin/books.price_placeholder') }}">
                                         @error("translations.{$localeCode}.price")
                                             <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                                         @enderror
                                     </div>
                                     <div>
-                                        <label class="block text-xs font-semibold text-slate-600 mb-1">Currency</label>
-                                        <input type="text" name="translations[{{ $localeCode }}][currency]" value="{{ old("translations.{$localeCode}.currency", 'USD') }}" class="w-full rounded-lg border @error("translations.{$localeCode}.currency") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="USD">
+                                        <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.currency') }}</label>
+                                        <input type="text" name="translations[{{ $localeCode }}][currency]" value="{{ old("translations.{$localeCode}.currency", 'USD') }}" class="w-full rounded-lg border @error("translations.{$localeCode}.currency") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white" placeholder="{{ __('pages/admin/books.currency_placeholder') }}">
                                         @error("translations.{$localeCode}.currency")
                                             <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                                         @enderror
@@ -192,19 +206,26 @@
                         <!-- Slug & Translation Status -->
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div class="md:col-span-2">
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Slug ({{ strtoupper($localeCode) }})</label>
-                                <input type="text" name="translations[{{ $localeCode }}][slug]" value="{{ old("translations.{$localeCode}.slug") }}" placeholder="Leave blank to auto-generate from title" class="w-full rounded-lg border @error("translations.{$localeCode}.slug") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.slug_lang', ['lang' => $upperLocale]) }}</label>
+                                <input type="text" name="translations[{{ $localeCode }}][slug]" value="{{ old("translations.{$localeCode}.slug") }}" placeholder="{{ __('pages/admin/books.slug_placeholder') }}" class="w-full rounded-lg border @error("translations.{$localeCode}.slug") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
                                 @error("translations.{$localeCode}.slug")
                                     <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                                 @enderror
                             </div>
 
                             <div>
-                                <label class="block text-xs font-semibold text-slate-600 mb-1">Status ({{ strtoupper($localeCode) }})</label>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.status_lang', ['lang' => $upperLocale]) }}</label>
                                 <select name="translations[{{ $localeCode }}][status]" class="w-full rounded-lg border @error("translations.{$localeCode}.status") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
                                     @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                                        @php
+                                            $statusText = match($statusCase->value) {
+                                                'published' => __('pages/admin/books.status_published'),
+                                                'pending'   => __('pages/admin/books.status_pending'),
+                                                default     => __('pages/admin/books.status_draft'),
+                                            };
+                                        @endphp
                                         <option value="{{ $statusCase->value }}" {{ old("translations.{$localeCode}.status", \App\Enums\ContentStatus::DRAFT->value) === $statusCase->value ? 'selected' : '' }}>
-                                            {{ ucfirst($statusCase->value) }}
+                                            {{ $statusText }}
                                         </option>
                                     @endforeach
                                 </select>
@@ -216,8 +237,8 @@
 
                         <!-- Summary -->
                         <div>
-                            <label class="block text-xs font-semibold text-slate-600 mb-1">Book Summary / Review ({{ strtoupper($localeCode) }})</label>
-                            <textarea name="translations[{{ $localeCode }}][summary]" rows="5" class="w-full rounded-lg border @error("translations.{$localeCode}.summary") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm p-3 outline-none transition bg-white" placeholder="Write comprehensive book summary here...">{{ old("translations.{$localeCode}.summary") }}</textarea>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.summary_lang', ['lang' => $upperLocale]) }}</label>
+                            <textarea name="translations[{{ $localeCode }}][summary]" rows="5" class="w-full rounded-lg border @error("translations.{$localeCode}.summary") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm p-3 outline-none transition bg-white" placeholder="{{ __('pages/admin/books.summary_placeholder') }}">{{ old("translations.{$localeCode}.summary") }}</textarea>
                             @error("translations.{$localeCode}.summary")
                                 <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                             @enderror
@@ -227,12 +248,12 @@
             @endforeach
 
             <!-- Actions -->
-            <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-200">
+            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-200">
                 <a href="{{ route('admin.books.index') }}" class="bg-white text-slate-700 font-semibold px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 transition text-sm">
-                    Cancel
+                    {{ __('pages/admin/books.cancel') }}
                 </a>
-                <button type="submit" class="bg-indigo-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-indigo-700 transition text-sm shadow-2xs">
-                    Save Book &rarr;
+                <button type="submit" class="bg-indigo-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-indigo-700 transition text-sm shadow-2xs cursor-pointer">
+                    {{ __('pages/admin/books.save_book') }} {!! $isRtl ? '&larr;' : '&rarr;' !!}
                 </button>
             </div>
 

@@ -1,23 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() === 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <title>All Articles Translations</title>
+    <title>{{ __('pages/admin/articles.all_articles_translations') }}</title>
 </head>
 <body>
     <table border="1">
         <thead>
             <tr>
-                <th>#id</th>
-                <th>#articleId</th>
-                <th>slug</th>
-                <th>language code</th>
-                <th>title</th>
-                <th>description</th>
-                <th>meta title</th>
-                <th>meta description</th>
+                <th>#{{ __('pages/admin/articles.id') }}</th>
+                <th>#{{ __('pages/admin/articles.article_id') }}</th>
+                <th>{{ __('pages/admin/articles.slug') }}</th>
+                <th>{{ __('pages/admin/articles.language_code') }}</th>
+                <th>{{ __('pages/admin/articles.title') }}</th>
+                <th>{{ __('pages/admin/articles.description') }}</th>
+                <th>{{ __('pages/admin/articles.meta_title') }}</th>
+                <th>{{ __('pages/admin/articles.meta_description') }}</th>
             </tr>
         </thead>
         <tbody>

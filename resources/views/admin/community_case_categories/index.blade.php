@@ -1,5 +1,5 @@
 @extends('layouts.admin.master')
-@section('title', 'Community Case Categories')
+@section('title', __('pages/admin/categories.page_title_community_case'))
 
 @section('content')
     <livewire:admin.category-manager
@@ -7,5 +7,5 @@
         :translation-type="\App\Models\CommunityCaseCategoryTranslation::class"
         foreign-key="community_case_category_id"
         count-relation="communityCases"
-        page-title="Community Case Categories" />
+        :page-title="__('pages/admin/categories.page_title_community_case')" />
 @endsection

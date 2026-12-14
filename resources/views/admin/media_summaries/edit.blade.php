@@ -1,14 +1,20 @@
 @extends('layouts.admin.master')
-@section('title', 'Edit Media Summary')
+@section('title', __('pages/admin/media_summaries.page_title_edit'))
 
 @section('content')
+@php
+    $isRtl = in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);
+@endphp
+
 <div class="container mx-auto pb-8 px-4 max-w-2xl">
-    <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center justify-between gap-4 mb-4">
         <div>
-            <h1 class="text-xl font-bold text-slate-900">Edit Media Summary</h1>
-            <p class="text-xs text-slate-500">ID: {{ $mediaSummary->id }}</p>
+            <h1 class="text-xl font-bold text-slate-900">{{ __('pages/admin/media_summaries.page_heading_edit') }}</h1>
+            <p class="text-xs text-slate-500">{{ __('pages/admin/media_summaries.page_subtitle_edit', ['id' => $mediaSummary->id]) }}</p>
         </div>
-        <a href="{{ route('admin.media-summaries.index') }}" class="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs">&larr; Back</a>
+        <a href="{{ route('admin.media-summaries.index') }}" class="text-xs font-semibold text-slate-600 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-2xs whitespace-nowrap">
+            {!! $isRtl ? '&rarr;' : '&larr;' !!} {{ __('pages/admin/media_summaries.back') }}
+        </a>
     </div>
 
     <div class="bg-white shadow rounded-2xl border border-slate-200 overflow-hidden">
@@ -17,7 +23,7 @@
                 @csrf @method('PUT')
 
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Label <span class="text-red-500">*</span></label>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">{{ __('pages/admin/media_summaries.label') }} <span class="text-red-500">*</span></label>
                     <input type="text" name="label" value="{{ old('label', $mediaSummary->label) }}"
                            class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 @error('label') border-red-500 @enderror">
                     @error('label') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
@@ -26,11 +32,11 @@
                 <div class="grid grid-cols-1 gap-4">
                     <div class="bg-white rounded-xl p-4 border border-slate-200">
                         <label class="block text-xs font-semibold text-slate-600 mb-1.5">
-                            Category <span class="text-red-500">*</span>
+                            {{ __('pages/admin/media_summaries.category') }} <span class="text-red-500">*</span>
                         </label>
                         <select name="category_id"
                                 class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 bg-white @error('category_id') border-red-500 @enderror">
-                            <option value="">-- Select Category --</option>
+                            <option value="">{{ __('pages/admin/media_summaries.select_category_placeholder') }}</option>
                             @foreach($categories as $category)
                                 @php
                                     $catName = $category->translations->firstWhere('locale', app()->getLocale())?->name
@@ -48,12 +54,12 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div class="bg-white rounded-xl p-4 border border-slate-200">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Release Year</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">{{ __('pages/admin/media_summaries.release_year') }}</label>
                         <input type="number" name="release_year" value="{{ old('release_year', $mediaSummary->release_year) }}" min="1880" max="2100"
                                class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3">
                     </div>
                     <div class="bg-white rounded-xl p-4 border border-slate-200">
-                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">IMDb Rating</label>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">{{ __('pages/admin/media_summaries.imdb_rating') }}</label>
                         <input type="number" step="0.1" name="imdb_rating" value="{{ old('imdb_rating', $mediaSummary->imdb_rating) }}" min="0" max="10"
                                class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3">
                     </div>
@@ -66,7 +72,7 @@
                 @endphp
                 <!-- Tags Checkboxes -->
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Tags</label>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">{{ __('pages/admin/media_summaries.tags') }}</label>
                     <div class="flex flex-wrap gap-2 p-3 bg-slate-50 rounded-lg border border-slate-200 max-h-44 overflow-y-auto">
                         @forelse($tags as $tag)
                             @php
@@ -83,7 +89,7 @@
                                 <span>{{ $tagName }}</span>
                             </label>
                         @empty
-                            <span class="text-xs text-slate-400">No tags available.</span>
+                            <span class="text-xs text-slate-400">{{ __('pages/admin/media_summaries.no_tags_available') }}</span>
                         @endforelse
                     </div>
                     @error('tags')
@@ -95,41 +101,41 @@
                 </div>
 
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Publication Status</label>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">{{ __('pages/admin/media_summaries.publication_status') }}</label>
                     @can('publish-articles')
                         @php $statusVal = old('status', $mediaSummary->status?->value ?? $mediaSummary->status); @endphp
                         <select name="status" class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 bg-white">
-                            <option value="draft" {{ $statusVal === 'draft' ? 'selected' : '' }}>Draft</option>
-                            <option value="pending" {{ $statusVal === 'pending' ? 'selected' : '' }}>Pending</option>
-                            <option value="published" {{ $statusVal === 'published' ? 'selected' : '' }}>Published</option>
+                            <option value="draft" {{ $statusVal === 'draft' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_draft') }}</option>
+                            <option value="pending" {{ $statusVal === 'pending' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_pending') }}</option>
+                            <option value="published" {{ $statusVal === 'published' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_published') }}</option>
                         </select>
                     @else
                         <input type="hidden" name="status" value="pending">
                         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
-                            Status: Pending Review on update.
+                            {{ __('pages/admin/media_summaries.pending_review_update_notice') }}
                         </div>
                     @endcan
                 </div>
 
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Featured Image (Optional)</label>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">{{ __('pages/admin/media_summaries.featured_image') }} <span class="text-slate-400 font-normal">{{ __('pages/admin/media_summaries.optional') }}</span></label>
                     @if($mediaSummary->hasMedia('featured_imgs'))
                         <div class="mb-2 flex items-center gap-3">
-                            <img src="{{ $mediaSummary->getFirstMediaUrl('featured_imgs', 'thumb') }}" class="w-14 h-14 object-cover rounded-lg border">
-                            <span class="text-xs text-slate-500">Current Cover</span>
+                            <img src="{{ $mediaSummary->getFirstMediaUrl('featured_imgs', 'thumb') }}" class="w-14 h-14 object-cover rounded-lg border" alt="{{ __('pages/admin/media_summaries.current_cover') }}">
+                            <span class="text-xs text-slate-500">{{ __('pages/admin/media_summaries.current_cover') }}</span>
                         </div>
                     @endif
                     <div class="border-2 border-dashed border-slate-300 rounded-xl p-4 text-center hover:border-indigo-500 transition cursor-pointer bg-slate-50" id="uploadArea">
                         <input type="file" name="featured_img" id="featured_img" class="hidden" accept="image/*">
-                        <p class="text-slate-600 text-xs font-medium">Click to upload new image or drag & drop</p>
-                        <img id="imagePreview" class="max-w-[140px] max-h-[100px] mx-auto mt-2 rounded-lg hidden" src="#" alt="Preview">
+                        <p class="text-slate-600 text-xs font-medium">{{ __('pages/admin/media_summaries.upload_click_new_or_drag') }}</p>
+                        <img id="imagePreview" class="max-w-[140px] max-h-[100px] mx-auto mt-2 rounded-lg hidden" src="#" alt="{{ __('pages/admin/media_summaries.preview_alt') }}">
                     </div>
                     @error('featured_img') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                 </div>
 
-                <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-100">
-                    <a href="{{ route('admin.media-summaries.index') }}" class="bg-white text-slate-700 font-semibold px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm">Cancel</a>
-                    <button type="submit" class="bg-indigo-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-indigo-700 text-sm">Update Media Summary &rarr;</button>
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    <a href="{{ route('admin.media-summaries.index') }}" class="bg-white text-slate-700 font-semibold px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-50 text-sm">{{ __('pages/admin/media_summaries.cancel') }}</a>
+                    <button type="submit" class="bg-indigo-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-indigo-700 text-sm cursor-pointer">{{ __('pages/admin/media_summaries.update_media_summary') }} {!! $isRtl ? '&larr;' : '&rarr;' !!}</button>
                 </div>
             </form>
         </div>
@@ -161,13 +167,13 @@
             @if(session('error'))
                 window.showToast({
                     icon: 'error',
-                    title: 'Error',
+                    title: @json(__('pages/admin/media_summaries.toast_error')),
                     text: @json(session('error')),
                 });
             @elseif($errors->any())
                 window.showToast({
                     icon: 'error',
-                    title: 'Validation Error',
+                    title: @json(__('pages/admin/media_summaries.toast_validation_error')),
                     text: @json($errors->first()),
                 });
             @endif

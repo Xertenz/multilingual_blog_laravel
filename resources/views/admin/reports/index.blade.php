@@ -1,7 +1,7 @@
 {{-- resources/views/admin/reports/index.blade.php --}}
 @extends('layouts.admin.master')
 
-@section('title', 'Reports Moderation')
+@section('title', __('pages/admin/reports.page_title'))
 
 @push('styles')
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,8 +36,8 @@
     {{-- Header --}}
     <div class="flex justify-between items-center mb-6">
         <div>
-            <h1 class="text-xl font-bold text-slate-800">Reports Moderation</h1>
-            <p class="text-sm text-slate-500">Review user reports, change status, remove violating content, or issue penalties</p>
+            <h1 class="text-xl font-bold text-slate-800">{{ __('pages/admin/reports.page_heading') }}</h1>
+            <p class="text-sm text-slate-500">{{ __('pages/admin/reports.page_subtitle') }}</p>
         </div>
     </div>
 
@@ -54,16 +54,16 @@
     {{-- Reports Table Container --}}
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
         <div class="overflow-x-auto custom-scrollbar">
-            <table class="w-full text-left border-collapse min-w-[920px]">
+            <table class="w-full text-start border-collapse min-w-[920px]">
                 <thead>
                     <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                        <th class="py-3 px-6 w-44">Reporter</th>
-                        <th class="py-3 px-6 w-36">Target Type</th>
-                        <th class="py-3 px-6">Reason & Details</th>
-                        <th class="py-3 px-6 text-center w-32">Status</th>
-                        <th class="py-3 px-6 w-36">Date</th>
-                        <th class="py-3 px-6 text-right w-56">Actions</th>
-                        <th class="py-3 px-6 text-right w-36">Penalty</th>
+                        <th class="py-3 px-6 w-44 text-start">{{ __('pages/admin/reports.col_reporter') }}</th>
+                        <th class="py-3 px-6 w-36 text-start">{{ __('pages/admin/reports.col_target_type') }}</th>
+                        <th class="py-3 px-6 text-start">{{ __('pages/admin/reports.col_reason_details') }}</th>
+                        <th class="py-3 px-6 text-center w-32">{{ __('pages/admin/reports.col_status') }}</th>
+                        <th class="py-3 px-6 w-36 text-start">{{ __('pages/admin/reports.col_date') }}</th>
+                        <th class="py-3 px-6 text-end w-56">{{ __('pages/admin/reports.col_actions') }}</th>
+                        <th class="py-3 px-6 text-end w-36">{{ __('pages/admin/reports.col_penalty') }}</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100 text-sm">
@@ -82,7 +82,7 @@
                         <tr class="hover:bg-slate-50/70 transition-colors">
                             <td class="py-3.5 px-6 text-xs whitespace-nowrap">
                                 <span class="font-semibold text-slate-700 block truncate max-w-[150px]">
-                                    {{ $report->reporter?->name ?? 'Deleted User' }}
+                                    {{ $report->reporter?->name ?? __('pages/admin/reports.deleted_user') }}
                                 </span>
                             </td>
                             <td class="py-3.5 px-6 whitespace-nowrap">
@@ -93,7 +93,7 @@
                             <td class="py-3.5 px-6 text-xs max-w-xs">
                                 <span class="font-semibold text-slate-800">{{ $reasonLabel }}</span>
                                 <p class="text-slate-500 line-clamp-1 mt-0.5" title="{{ $report->details }}">
-                                    {{ $report->details ?? 'No additional details' }}
+                                    {{ $report->details ?? __('pages/admin/reports.no_additional_details') }}
                                 </p>
                             </td>
                             <td class="py-3.5 px-6 text-center whitespace-nowrap">
@@ -107,7 +107,7 @@
                             <td class="py-3.5 px-6 text-xs text-slate-500 whitespace-nowrap">
                                 {{ $report->created_at?->diffForHumans() }}
                             </td>
-                            <td class="py-3.5 px-6 text-right whitespace-nowrap">
+                            <td class="py-3.5 px-6 text-end whitespace-nowrap">
                                 <div class="flex items-center justify-end gap-2">
                                     {{-- Update Report Status --}}
                                     <form action="{{ route('admin.reports.update-status', $report->id) }}" method="POST" class="inline-flex items-center">
@@ -124,27 +124,27 @@
 
                                     {{-- Delete Reported Content --}}
                                     @if($report->reportable)
-                                        <form action="{{ route('admin.reports.destroy-content', $report->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this reported content?');" class="inline">
+                                        <form action="{{ route('admin.reports.destroy-content', $report->id) }}" method="POST" onsubmit="return confirm('{{ addslashes(__('pages/admin/reports.confirm_delete_content')) }}');" class="inline">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">
-                                                Delete Content
+                                            <button type="submit" class="bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+                                                {{ __('pages/admin/reports.delete_content_btn') }}
                                             </button>
                                         </form>
                                     @endif
                                 </div>
                             </td>
-                            <td class="py-3.5 px-6 text-right whitespace-nowrap">
+                            <td class="py-3.5 px-6 text-end whitespace-nowrap">
                                 @if($targetUser)
                                     <button type="button"
                                             data-user-id="{{ $targetUser->id }}"
                                             data-user-name="{{ $targetUser->name }}"
                                             onclick="openPenaltyModalFromButton(this)"
-                                            class="bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">
-                                        Issue Penalty
+                                            class="bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors cursor-pointer">
+                                        {{ __('pages/admin/reports.issue_penalty_btn') }}
                                     </button>
                                 @else
-                                    <span class="text-xs text-slate-400">N/A</span>
+                                    <span class="text-xs text-slate-400">{{ __('pages/admin/reports.not_available') }}</span>
                                 @endif
                             </td>
                         </tr>
@@ -152,8 +152,8 @@
                         <tr>
                             <td colspan="7" class="px-6 py-12 text-center text-slate-400">
                                 <div class="flex flex-col items-center justify-center">
-                                    <span class="text-3xl mb-2">🛡️</span>
-                                    <p class="text-sm font-medium text-slate-600">No reports found.</p>
+                                    <span class="text-3xl mb-2">&#128737;</span>
+                                    <p class="text-sm font-medium text-slate-600">{{ __('pages/admin/reports.empty_reports_title') }}</p>
                                 </div>
                             </td>
                         </tr>
@@ -171,39 +171,39 @@
 
 {{-- Penalty Modal --}}
 <div id="penalty-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white border border-slate-200 w-full max-w-lg rounded-2xl p-6 shadow-xl relative text-left">
+    <div class="bg-white border border-slate-200 w-full max-w-lg rounded-2xl p-6 shadow-xl relative text-start">
         <div class="flex justify-between items-center mb-4 pb-3 border-b border-slate-100">
             <h3 class="text-base font-bold text-slate-800">
-                Issue Penalty to User: <span id="penalty-username" class="text-rose-600"></span>
+                {{ __('pages/admin/reports.penalty_modal_title') }} <span id="penalty-username" class="text-rose-600"></span>
             </h3>
-            <button type="button" onclick="closePenaltyModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none">&times;</button>
+            <button type="button" onclick="closePenaltyModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer">&times;</button>
         </div>
 
         <form id="penalty-form" method="POST" class="space-y-4">
             @csrf
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Penalty Level</label>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/reports.penalty_level_label') }}</label>
                 <select name="level" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 text-xs focus:outline-none focus:border-indigo-500" required>
-                    <option value="1">Level 1: Warning (No temporary ban)</option>
-                    <option value="2">Level 2: Temporary Ban (24 hours)</option>
-                    <option value="3">Level 3: Temporary Ban (7 days)</option>
-                    <option value="4">Level 4: Temporary Ban (30 days)</option>
-                    <option value="5">Level 5: Permanent Ban</option>
+                    <option value="1">{{ __('pages/admin/reports.penalty_level_1') }}</option>
+                    <option value="2">{{ __('pages/admin/reports.penalty_level_2') }}</option>
+                    <option value="3">{{ __('pages/admin/reports.penalty_level_3') }}</option>
+                    <option value="4">{{ __('pages/admin/reports.penalty_level_4') }}</option>
+                    <option value="5">{{ __('pages/admin/reports.penalty_level_5') }}</option>
                 </select>
             </div>
 
             <div>
-                <label class="block text-xs font-semibold text-slate-600 mb-1">Reason / Violation Details</label>
-                <textarea name="reason" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 text-xs focus:outline-none focus:border-indigo-500" placeholder="Enter a clear reason for this penalty..." required></textarea>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/reports.penalty_reason_label') }}</label>
+                <textarea name="reason" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-700 text-xs focus:outline-none focus:border-indigo-500" placeholder="{{ __('pages/admin/reports.penalty_reason_placeholder') }}" required></textarea>
             </div>
 
             <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="closePenaltyModal()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200 transition-colors">
-                    Cancel
+                <button type="button" onclick="closePenaltyModal()" class="px-4 py-2 bg-slate-100 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-200 transition-colors cursor-pointer">
+                    {{ __('pages/admin/reports.cancel_btn') }}
                 </button>
-                <button type="submit" class="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-semibold hover:bg-rose-700 transition-colors">
-                    Confirm Penalty
+                <button type="submit" class="px-4 py-2 bg-rose-600 text-white rounded-xl text-xs font-semibold hover:bg-rose-700 transition-colors cursor-pointer">
+                    {{ __('pages/admin/reports.confirm_penalty_btn') }}
                 </button>
             </div>
         </form>
