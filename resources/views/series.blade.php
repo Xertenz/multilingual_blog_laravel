@@ -34,7 +34,7 @@
                                 {{ $articleTrans->title ?? 'مقال غير مترجم' }}
                             </a>
                         </h3>
-                        <p class="text-xs text-slate-500 mt-0.5">تاريخ النشر: {{ $article->created_at->format('Y-m-d') }}</p>
+                        <p class="text-xs text-slate-500 mt-0.5">تاريخ النشر: {{ $article->created_at->translatedFormat('Y-m-d') }}</p>
                     </div>
                 </div>
 

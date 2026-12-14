@@ -72,7 +72,7 @@
                             
                             <!-- تاريخ النشر في أعلى الزاوية كشارة تكتيكية -->
                             <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
-                                {{ $trans->created_at->format('M d, Y') }}
+                                {{ $trans->created_at->translatedFormat('M d, Y') }}
                             </span>
                         </div>
 

@@ -123,7 +123,7 @@
                                                         <label class="block text-[11px] text-slate-600 font-semibold mb-1">{{ __('pages/admin/timelines.full_event_date') }}</label>
                                                         <input type="date"
                                                                name="event_date"
-                                                               value="{{ optional($item->event_date)->format('Y-m-d') }}"
+                                                               value="{{ optional($item->event_date)->translatedFormat('Y-m-d') }}"
                                                                class="w-full rounded-lg border border-slate-300 text-xs py-1.5 px-2.5">
                                                     </div>
                                                     <div>

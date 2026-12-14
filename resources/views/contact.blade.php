@@ -1,138 +1,150 @@
-    @extends('layouts.main')
+@extends('layouts.main')
+
 @section('title', __('pages/static/contact.title'))
 
-@section('meta_tags')
-    @vite(['resources/css/contact.css'])
-@endsection
-
 @section('content')
-<div class="container mx-auto px-4 py-16 max-w-4xl">
+<div class="container mx-auto px-4 py-12 md:py-16 max-w-5xl">
+    {{-- Header --}}
+    <section class="rounded-3xl bg-slate-900 border border-slate-800 px-6 py-10 md:px-12 md:py-14 mb-12 text-center shadow-xl">
+        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 mb-5">
+            {{ __('pages/static/contact.badge') }}
+        </span>
+        <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-4">
+            {{ __('pages/static/contact.title') }}
+        </h1>
+        <p class="text-base md:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
+            {{ __('pages/static/contact.subtitle') }}
+        </p>
+    </section>
 
-    <!-- Header -->
-    <div class="text-center mb-12">
-        <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">{{ __('pages/static/contact.title') }}</h1>
-        <p class="text-xl text-gray-400">{{ __('pages/static/contact.subtitle') }}</p>
-    </div>
-
-    <!-- Contact Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
-        <div class="contact-card">
-            <div class="w-12 h-12 bg-red-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-                </svg>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10">
+        {{-- Info Column --}}
+        <div class="lg:col-span-5 space-y-6">
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 md:p-7">
+                <div class="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                </div>
+                <h2 class="text-lg font-bold text-white mb-2">{{ __('pages/static/contact.cards.email.title') }}</h2>
+                <p class="text-sm text-indigo-300 font-medium mb-2" dir="ltr">{{ __('pages/static/contact.cards.email.value') }}</p>
+                <p class="text-xs text-slate-400 leading-relaxed">{{ __('pages/static/contact.cards.email.response') }}</p>
             </div>
-            <h3 class="text-white font-bold mb-2">{{ __('pages/static/contact.cards.email.title') }}</h3>
-            <p class="text-gray-400 text-sm">{{ __('pages/static/contact.cards.email.value') }}</p>
-            <p class="text-gray-500 text-xs mt-2">{{ __('pages/static/contact.cards.email.response') }}</p>
+
+            <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 md:p-7">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center mb-4">
+                    <svg class="w-5 h-5 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h2 class="text-lg font-bold text-white mb-2">{{ __('pages/static/contact.cards.editorial.title') }}</h2>
+                <p class="text-sm text-slate-400 leading-relaxed">{{ __('pages/static/contact.cards.editorial.description') }}</p>
+            </div>
+
+            <div class="rounded-2xl bg-slate-950/70 border border-slate-800/80 p-5 text-xs text-slate-400 leading-relaxed space-y-2">
+                <p>{{ __('pages/static/contact.disclaimer') }}</p>
+                <p>{{ __('pages/static/contact.privacy_note') }}</p>
+            </div>
         </div>
 
-        <div class="contact-card">
-            <div class="w-12 h-12 bg-red-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
-                </svg>
-            </div>
-            <h3 class="text-white font-bold mb-2">{{ __('pages/static/contact.cards.tip_line.title') }}</h3>
-            <p class="text-gray-400 text-sm">{{ __('pages/static/contact.cards.tip_line.value') }}</p>
-            <p class="text-gray-500 text-xs mt-2">{{ __('pages/static/contact.cards.tip_line.response') }}</p>
-        </div>
+        {{-- Form Column --}}
+        <div class="lg:col-span-7 rounded-2xl bg-slate-900/90 border border-slate-800 p-6 md:p-8">
+            <h2 class="text-2xl font-bold text-white mb-6">{{ __('pages/static/contact.form.title') }}</h2>
 
-        <div class="contact-card">
-            <div class="w-12 h-12 bg-red-600/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                <svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2v4l-4-4H9a1.994 1.994 0 01-1.414-.586m0 0L11 14h4a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2v4l.586-.586z"/>
-                </svg>
-            </div>
-            <h3 class="text-white font-bold mb-2">{{ __('pages/static/contact.cards.live_chat.title') }}</h3>
-            <p class="text-gray-400 text-sm">{{ __('pages/static/contact.cards.live_chat.value') }}</p>
-            <p class="text-gray-500 text-xs mt-2">{{ __('pages/static/contact.cards.live_chat.response') }}</p>
-        </div>
-    </div>
+            @if(session('success'))
+                <div class="mb-6 rounded-xl bg-emerald-500/15 border border-emerald-500/30 px-4 py-3.5 text-sm text-emerald-300">
+                    {{ session('success') }}
+                </div>
+            @endif
 
-    <!-- Contact Form -->
-    <div class="contact-form">
-        <h2 class="text-2xl font-bold text-white mb-6">{{ __('pages/static/contact.form.title') }}</h2>
+            @if($errors->any())
+                <div class="mb-6 rounded-xl bg-rose-500/15 border border-rose-500/30 px-4 py-3.5 text-sm text-rose-300">
+                    {{ __('pages/static/contact.error_message') }}
+                </div>
+            @endif
 
-        @if(session('success'))
-            <div class="success-message">
-                {{ session('success') }}
-            </div>
-        @endif
+            <form action="{{ route('contact.submit') }}" method="POST" class="space-y-5">
+                @csrf
 
-        @if($errors->any())
-            <div class="error-message">
-                {{ __('pages/static/contact.error_message') }}
-            </div>
-        @endif
+                {{-- Honeypot field (hidden from real users) --}}
+                <div class="hidden" aria-hidden="true">
+                    <input type="text" name="website" tabindex="-1" autocomplete="off">
+                </div>
 
-        <form action="{{ route('contact.submit') }}" method="POST">
-            @csrf
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div>
+                        <label for="contact-name" class="block text-sm font-medium text-slate-300 mb-2">
+                            {{ __('pages/static/contact.form.name') }}
+                        </label>
+                        <input id="contact-name" type="text" name="name"
+                               value="{{ old('name', auth()->user()->name ?? '') }}"
+                               class="w-full rounded-xl bg-slate-950 border @error('name') border-rose-500 @else border-slate-800 @enderror px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                               placeholder="{{ __('pages/static/contact.form.name_placeholder') }}">
+                        @error('name')
+                            <p class="text-rose-400 text-xs mt-1.5">{{ $message }}</p>
+                        @enderror
+                    </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label for="contact-email" class="block text-sm font-medium text-slate-300 mb-2">
+                            {{ __('pages/static/contact.form.email') }}
+                        </label>
+                        <input id="contact-email" type="email" name="email"
+                               value="{{ old('email', auth()->user()->email ?? '') }}"
+                               class="w-full rounded-xl bg-slate-950 border @error('email') border-rose-500 @else border-slate-800 @enderror px-4 py-2.5 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                               placeholder="{{ __('pages/static/contact.form.email_placeholder') }}">
+                        @error('email')
+                            <p class="text-rose-400 text-xs mt-1.5">{{ $message }}</p>
+                        @enderror
+                    </div>
+                </div>
+
                 <div>
-                    <label class="contact-label">{{ __('pages/static/contact.form.name') }}</label>
-                    <input type="text" name="name" value="{{ old('name') }}"
-                           class="contact-input @error('name') border-red-500 @enderror"
-                           placeholder="{{ __('pages/static/contact.form.name') }}">
-                    @error('name')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    <label for="contact-subject" class="block text-sm font-medium text-slate-300 mb-2">
+                        {{ __('pages/static/contact.form.subject') }}
+                    </label>
+                    <select id="contact-subject" name="subject"
+                            class="w-full rounded-xl bg-slate-950 border @error('subject') border-rose-500 @else border-slate-800 @enderror px-4 py-2.5 text-sm text-white focus:border-indigo-500 focus:outline-none">
+                        <option value="">{{ __('pages/static/contact.form.subjects.select') }}</option>
+                        <option value="general" {{ old('subject') === 'general' ? 'selected' : '' }}>{{ __('pages/static/contact.form.subjects.general') }}</option>
+                        <option value="correction" {{ old('subject') === 'correction' ? 'selected' : '' }}>{{ __('pages/static/contact.form.subjects.correction') }}</option>
+                        <option value="suggestion" {{ old('subject') === 'suggestion' ? 'selected' : '' }}>{{ __('pages/static/contact.form.subjects.suggestion') }}</option>
+                        <option value="collaboration" {{ old('subject') === 'collaboration' ? 'selected' : '' }}>{{ __('pages/static/contact.form.subjects.collaboration') }}</option>
+                        <option value="other" {{ old('subject') === 'other' ? 'selected' : '' }}>{{ __('pages/static/contact.form.subjects.other') }}</option>
+                    </select>
+                    @error('subject')
+                        <p class="text-rose-400 text-xs mt-1.5">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label class="contact-label">{{ __('pages/static/contact.form.email') }}</label>
-                    <input type="email" name="email" value="{{ old('email') }}"
-                           class="contact-input @error('email') border-red-500 @enderror"
-                           placeholder="{{ __('pages/static/contact.form.email') }}">
-                    @error('email')
-                        <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
+                    <label for="contact-message" class="block text-sm font-medium text-slate-300 mb-2">
+                        {{ __('pages/static/contact.form.message') }}
+                    </label>
+                    <textarea id="contact-message" name="message" rows="6"
+                              class="w-full rounded-xl bg-slate-950 border @error('message') border-rose-500 @else border-slate-800 @enderror px-4 py-3 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+                              placeholder="{{ __('pages/static/contact.form.message_placeholder') }}">{{ old('message') }}</textarea>
+                    @error('message')
+                        <p class="text-rose-400 text-xs mt-1.5">{{ $message }}</p>
                     @enderror
                 </div>
-            </div>
 
-            <div class="mb-6">
-                <label class="contact-label">{{ __('pages/static/contact.form.subject') }}</label>
-                <select name="subject" class="contact-input @error('subject') border-red-500 @enderror">
-                    <option value="">{{ __('pages/static/contact.form.subjects.select') }}</option>
-                    <option value="case-tip" {{ old('subject') == 'case-tip' ? 'selected' : '' }}>{{ __('pages/static/contact.form.subjects.case_tip') }}</option>
-                    <option value="collaboration" {{ old('subject') == 'collaboration' ? 'selected' : '' }}>{{ __('pages/static/contact.form.subjects.collaboration') }}</option>
-                    <option value="press" {{ old('subject') == 'press' ? 'selected' : '' }}>{{ __('pages/static/contact.form.subjects.press') }}</option>
-                    <option value="other" {{ old('subject') == 'other' ? 'selected' : '' }}>{{ __('pages/static/contact.form.subjects.other') }}</option>
-                </select>
-                @error('subject')
-                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                @enderror
-            </div>
+                @auth
+                <div>
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer">
+                        <input type="checkbox" name="anonymous" value="1" {{ old('anonymous') ? 'checked' : '' }}
+                               class="rounded bg-slate-950 border-slate-700 text-indigo-500 focus:ring-indigo-500">
+                        <span class="text-sm text-slate-400">{{ __('pages/static/contact.form.anonymous') }}</span>
+                    </label>
+                </div>
+                @endauth
 
-            <div class="mb-6">
-                <label class="contact-label">{{ __('pages/static/contact.form.message') }}</label>
-                <textarea name="message" rows="6"
-                          class="contact-input @error('message') border-red-500 @enderror"
-                          placeholder="{{ __('pages/static/contact.form.message_placeholder') }}">{{ old('message') }}</textarea>
-                @error('message')
-                    <p class="text-red-500 text-sm mt-1">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <div class="mb-6">
-                <label class="flex items-center gap-2 cursor-pointer">
-                    <input type="checkbox" name="anonymous" value="1" {{ old('anonymous') ? 'checked' : '' }}
-                           class="form-checkbox bg-[#1e293b] border-gray-700 text-red-500">
-                    <span class="text-sm text-gray-400">{{ __('pages/static/contact.form.anonymous') }}</span>
-                </label>
-            </div>
-
-            <button type="submit" class="submit-btn">
-                {{ __('pages/static/contact.form.submit') }}
-            </button>
-        </form>
-    </div>
-
-    <!-- Disclaimer -->
-    <div class="mt-8 text-center text-gray-500 text-sm">
-        <p>{{ __('pages/static/contact.disclaimer') }}</p>
-        <p class="mt-2">{{ __('pages/static/contact.encryption_note') }}</p>
+                <button type="submit"
+                        class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors cursor-pointer">
+                    {{ __('pages/static/contact.form.submit') }}
+                </button>
+            </form>
+        </div>
     </div>
 </div>
 @endsection

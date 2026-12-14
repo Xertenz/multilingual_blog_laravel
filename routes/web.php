@@ -72,6 +72,8 @@ use App\Http\Controllers\Admin\PenaltyController;
 use App\Http\Controllers\Admin\TimelineController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\ContactMessageController;
+use App\Http\Controllers\Front\ContactController;
 use App\Livewire\Profile\MyCommunityCases;
 
 Route::group([
@@ -173,8 +175,11 @@ Route::group([
     Route::view('/privacy', 'privacy')->name('privacy');
     Route::view('/terms', 'terms')->name('terms');
     Route::view('/about', 'about')->name('about');
-    Route::view('/contact', 'contact')->name('contact');
-    Route::post('/contact', function () {})->name('contact.submit');
+
+    Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+    Route::post('/contact', [ContactController::class, 'store'])
+        ->middleware('throttle:5,1')
+        ->name('contact.submit');
 
     // تسجيل الدخول الاجتماعي (Social Auth)
     Route::get('auth/{provider}', [SocialController::class, 'redirect'])->name('social.redirect');
@@ -287,7 +292,13 @@ Route::group([
         // ---------------------------------------------------------------------
         Route::group(['middleware' => ['role:super-admin|editor']], function () {
 
+            // Contact Messages
+            Route::get('/contact-messages', [ContactMessageController::class, 'index'])->name('admin.contact-messages.index');
+            Route::get('/contact-messages/{contactMessage}', [ContactMessageController::class, 'show'])->name('admin.contact-messages.show');
+            Route::patch('/contact-messages/{contactMessage}/status', [ContactMessageController::class, 'updateStatus'])->name('admin.contact-messages.status');
+            Route::delete('/contact-messages/{contactMessage}', [ContactMessageController::class, 'destroy'])->name('admin.contact-messages.destroy');
 
+            // Timeline
             Route::get('/timelines', [TimelineController::class, 'index'])->name('admin.timelines.index');
             Route::post('/articles/{article}/timelines', [TimelineController::class, 'store'])->name('admin.timelines.store');
             Route::put('/timelines/{timeline}', [TimelineController::class, 'update'])->name('admin.timelines.update');
@@ -334,8 +345,8 @@ Route::group([
             Route::put('/books/{book}', [BookController::class, 'update'])->name('admin.books.update');
             Route::delete('/books/{book}', [BookController::class, 'destroy'])->name('admin.books.destroy');
 
-            Route::view('/book-categories', 'admin.book_categories.index')->name('admin.book-categories.index');
-            Route::view('/book-tags', 'admin.book_tags.index')->name('admin.book-tags.index');
+            //Route::view('/book-categories', 'admin.book_categories.index')->name('admin.book-categories.index');
+            //Route::view('/book-tags', 'admin.book_tags.index')->name('admin.book-tags.index');
 
             // الألعاب وفئاتها ووسومها وترجماتها
             Route::get('/games', [GameController::class, 'index'])->name('admin.games.index');
@@ -359,8 +370,8 @@ Route::group([
             Route::post('/games/get-content-imgs', [GameController::class, 'getGameContentImgs'])->name('admin.games.get.content');
             Route::post('/games/delete-image', [GameController::class, 'deleteContentImg'])->name('admin.games.delete.content_img');
 
-            Route::view('/game-categories', 'admin.game_categories.index')->name('admin.game-categories.index');
-            Route::view('/game-tags', 'admin.game_tags.index')->name('admin.game-tags.index');
+            //Route::view('/game-categories', 'admin.game_categories.index')->name('admin.game-categories.index');
+            //Route::view('/game-tags', 'admin.game_tags.index')->name('admin.game-tags.index');
 
             // ملخصات الوسائط الأساسية وفئاتها ووسومها
             Route::get('/media-summaries/create', [MediaSummaryController::class, 'create'])->name('admin.media-summaries.create');
@@ -373,12 +384,12 @@ Route::group([
             Route::post('/media-summaries/{id}/approve', [MediaSummaryController::class, 'approve'])->name('admin.media-summaries.approve');
             Route::post('/media-summaries/{id}/reject', [MediaSummaryController::class, 'reject'])->name('admin.media-summaries.reject');
 
-            Route::view('/media-summary-categories', 'admin.media_summary_categories.index')->name('admin.media-summary-categories.index');
-            Route::view('/media-summary-tags', 'admin.media_summary_tags.index')->name('admin.media-summary-tags.index');
+            //Route::view('/media-summary-categories', 'admin.media_summary_categories.index')->name('admin.media-summary-categories.index');
+            //Route::view('/media-summary-tags', 'admin.media_summary_tags.index')->name('admin.media-summary-tags.index');
 
             // قضايا المجتمع (Community Cases)
-            Route::view('/community-case-categories', 'admin.community_case_categories.index')->name('admin.community-case-categories.index');
-            Route::view('/community-case-tags', 'admin.community_case_tags.index')->name('admin.community-case-tags.index');
+            //Route::view('/community-case-categories', 'admin.community_case_categories.index')->name('admin.community-case-categories.index');
+            //Route::view('/community-case-tags', 'admin.community_case_tags.index')->name('admin.community-case-tags.index');
             Route::get('/cases/moderation', CaseModeration::class)->name('admin.cases.moderation');
 
             Route::get('/community-cases', [CommunityCaseController::class, 'index'])->name('admin.community-cases.index');

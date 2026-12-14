@@ -81,7 +81,7 @@
                 @endif
 
                 <div class="flex flex-wrap justify-center md:justify-start gap-4 text-xs text-gray-500 pt-1">
-                    <span>{{ __('Joined') }}: {{ $user->created_at->format('F Y') }}</span>
+                    <span>{{ __('Joined') }}: {{ $user->created_at->translatedFormat('F Y') }}</span>
                     <span>•</span>
                     <span>{{ __('Saved Articles') }}: {{ $user->savedArticles->count() }}</span>
                     <span>•</span>
@@ -316,7 +316,7 @@
                         </p>
 
                         <div class="text-right">
-                            <span class="text-gray-500 text-[10px]">{{ $comment->created_at->format('F j, Y - H:i') }}</span>
+                            <span class="text-gray-500 text-[10px]">{{ $comment->created_at->translatedFormat('F j, Y - H:i') }}</span>
                         </div>
                     </div>
                 @empty

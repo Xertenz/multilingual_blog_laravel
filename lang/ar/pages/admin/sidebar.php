@@ -42,6 +42,9 @@ return [
     'series' => 'السلاسل',
     'all_series' => 'جميع السلاسل',
 
+    'support' => 'إتصل بنا',
+    'contact_messages' => 'الرسائل',
+
     'users' => 'المستخدمون',
     'all_users' => 'جميع المستخدمين',
 

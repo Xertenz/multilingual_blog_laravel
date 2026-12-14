@@ -167,7 +167,7 @@
                                         @endif
 
                                         <span class="px-2.5 py-1 text-[10px] text-gray-300 bg-slate-950/85 backdrop-blur-md rounded-lg border border-slate-800">
-                                            {{ $trans->created_at->format('M j, Y') }}
+                                            {{ $trans->created_at->translatedFormat('M j, Y') }}
                                         </span>
                                     </div>
                                 </div>

@@ -113,7 +113,7 @@
                         <svg class="w-4 h-4 mr-1.5 text-red-600 rtl:ml-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
                         </svg>
-                        <span>{{ __('pages/media-summaries/show.added_date', ['date' => $media_trans->created_at->format('F j, Y')]) }}</span>
+                        <span>{{ __('pages/media-summaries/show.added_date', ['date' => $media_trans->created_at->translatedFormat('F j, Y')]) }}</span>
                     </div>
 
                     <div class="flex items-center">

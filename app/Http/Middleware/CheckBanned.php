@@ -17,7 +17,7 @@ class CheckBanned
                 // إذا كان ينتمي للدرجات التقييدية (2 إلى 5)
                 if ($penalty->level > 1) {
                     $message = match ($penalty->level) {
-                        2, 3, 4 => "حسابك مقيد مؤقتاً حتى {$penalty->expires_at->format('Y-m-d H:i')}. السبب: {$penalty->reason}",
+                        2, 3, 4 => "حسابك مقيد مؤقتاً حتى {$penalty->expires_at->translatedFormat('Y-m-d H:i')}. السبب: {$penalty->reason}",
                         5       => "تم حظر حسابك نهائياً بسب: {$penalty->reason}",
                         default => "حسابك مقيد حالياً.",
                     };

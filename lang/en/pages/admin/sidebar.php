@@ -42,6 +42,9 @@ return [
     'series' => 'Series',
     'all_series' => 'All Series',
 
+    'support' =>  'Contact Us',
+    'contact_messages' => 'Messages',
+
     'users' => 'Users',
     'all_users' => 'All Users',
 

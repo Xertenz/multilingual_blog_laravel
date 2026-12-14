@@ -468,6 +468,41 @@
         @endhasanyrole
 
         {{-- =====================================================================
+             CONTACT MESSAGES SECTION
+             ===================================================================== --}}
+        @hasanyrole('super-admin|editor')
+        <div class="border-t border-slate-700 my-4"></div>
+        <div class="mb-6">
+            <div class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-2 px-3">
+                {{ __('pages/admin/sidebar.support') }}
+            </div>
+
+            <ul class="space-y-1">
+                <li>
+                    <a href="{{ route('admin.contact-messages.index') }}"
+                       class="flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
+                              {{ request()->routeIs('admin.contact-messages.*')
+                                 ? 'bg-gradient-to-r from-indigo-600/20 to-blue-600/20 text-white'
+                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
+                        <div class="w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center me-3 shrink-0">
+                            <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <span class="flex-1 text-sm font-medium">{{ __('pages/admin/sidebar.contact_messages') }}</span>
+                        @php $unreadContactCount = \App\Models\ContactMessage::where('status', 'unread')->count(); @endphp
+                        @if($unreadContactCount > 0)
+                            <span class="bg-amber-500/20 text-amber-400 text-xs px-2 py-0.5 rounded-full font-semibold">
+                                {{ $unreadContactCount }}
+                            </span>
+                        @endif
+                    </a>
+                </li>
+            </ul>
+        </div>
+        @endhasanyrole
+
+        {{-- =====================================================================
              USERS SECTION
              ===================================================================== --}}
         @role('super-admin')

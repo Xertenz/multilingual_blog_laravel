@@ -1,49 +1,45 @@
 <?php
 
 return [
-    'title' => 'Contact the Investigation Team',
-    'subtitle' => 'Have information about a case? Want to collaborate? Reach out to us.',
-    'confidential_stamp' => 'CONFIDENTIAL',
+    'title' => 'Contact Us',
+    'badge' => 'Communication & Support',
+    'subtitle' => 'We welcome your questions, editorial feedback, and suggestions to help improve the platform.',
 
     'cards' => [
         'email' => [
-            'title' => 'Email',
-            'value' => 'contact@crimechronicles.com',
-            'response' => 'Response within 24-48 hours',
+            'title' => 'Email Address',
+            'value' => 'contact@example.com',
+            'response' => 'We review incoming messages and typically respond within 24 to 48 business hours.',
         ],
-        'tip_line' => [
-            'title' => 'Tip Line',
-            'value' => '1-800-CRIME-TIP',
-            'response' => 'Anonymous tips accepted',
-        ],
-        'live_chat' => [
-            'title' => 'Live Chat',
-            'value' => 'Mon-Fri, 9AM-6PM EST',
-            'response' => 'Click the chat icon below',
+        'editorial' => [
+            'title' => 'Editorial Feedback & Corrections',
+            'description' => 'If you notice an inaccurate detail or a broken reference in any article or summary, let us know and our team will review and update it.',
         ],
     ],
 
     'form' => [
-        'title' => 'Send a Secure Message',
-        'name' => 'Full Name',
+        'title' => 'Send a Message',
+        'name' => 'Name',
+        'name_placeholder' => 'Enter your name',
         'email' => 'Email Address',
+        'email_placeholder' => 'name@example.com',
         'subject' => 'Subject',
-        'message' => 'Message',
-        'message_placeholder' => 'Please provide as much detail as possible about your case, including dates, locations, and any relevant information...',
-        'anonymous' => 'Submit anonymously (no personal information stored)',
-        'submit' => 'Send Secure Message',
         'subjects' => [
-            'select' => 'Select a topic',
-            'case_tip' => 'Case Tip / Information',
-            'collaboration' => 'Collaboration Request',
-            'press' => 'Press Inquiry',
+            'select' => 'Select a subject...',
+            'general' => 'General Inquiry',
+            'correction' => 'Correction or Broken Link',
+            'suggestion' => 'Topic or Content Suggestion',
+            'collaboration' => 'Editorial or Media Collaboration',
             'other' => 'Other',
         ],
+        'message' => 'Message',
+        'message_placeholder' => 'Write the details of your message clearly...',
+        'anonymous' => 'Do not link this message to my signed-in account',
+        'submit' => 'Send Message',
     ],
 
-    'disclaimer' => '⚠️ For emergencies, please contact your local law enforcement immediately.',
-    'encryption_note' => 'All messages are encrypted and handled confidentially.',
-
-    'success_message' => 'Your message has been sent securely. We\'ll respond within 48 hours.',
-    'error_message' => 'Please correct the errors below.',
+    'success_message' => 'Your message has been received. Thank you for reaching out—we will review it and get back to you soon.',
+    'error_message' => 'Please check the required fields and fix the errors below.',
+    'disclaimer' => 'Note: This form is intended for general inquiries and editorial feedback, not emergency reporting.',
+    'privacy_note' => 'Your contact details are used solely to respond to your inquiry in accordance with our Privacy Policy.',
 ];

@@ -91,7 +91,7 @@
                                     </span>
                                 @endif
                                 <span class="absolute top-3 right-3 bg-slate-950/80 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
-                                    {{ $artTrans->created_at->format('M d, Y') }}
+                                    {{ $artTrans->created_at->translatedFormat('M d, Y') }}
                                 </span>
                             </div>
                             <div class="p-4">

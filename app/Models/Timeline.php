@@ -66,6 +66,6 @@ class Timeline extends Model
             return (string) $this->event_year;
         }
 
-        return $this->event_date?->format('Y-m-d');
+        return $this->event_date?->translatedFormat('Y-m-d');
     }
 }

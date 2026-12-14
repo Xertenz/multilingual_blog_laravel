@@ -1,4 +1,5 @@
 @extends('layouts.main')
+
 @section('title', __('pages/static/about.title'))
 
 @section('meta_tags')
@@ -6,131 +7,110 @@
 @endsection
 
 @section('content')
-<div class="container mx-auto px-4 py-16 max-w-6xl">
-    <div class="relative">
-        <div class="evidence-stamp">{{ __('pages/static/about.confidential_stamp') }}</div>
+<div class="container mx-auto px-4 py-12 md:py-16 max-w-6xl">
+    {{-- Hero Section --}}
+    <section class="relative overflow-hidden rounded-3xl bg-slate-900 border border-slate-800 px-6 py-12 md:px-12 md:py-16 mb-10 md:mb-20 shadow-xl">
+        <div class="max-w-3xl mx-auto text-center">
+            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold tracking-wide bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 mb-6">
+                {{ __('pages/static/about.badge') }}
+            </span>
 
-        <div class="text-center mb-16">
-            <h1 class="text-5xl md:text-6xl font-bold text-white mb-6">
+            <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white leading-tight mb-6">
                 {{ __('pages/static/about.hero.title') }}
             </h1>
-            <p class="text-xl text-gray-400 max-w-3xl mx-auto">
+
+            <p class="text-base md:text-lg text-slate-300 leading-relaxed">
                 {{ __('pages/static/about.hero.description') }}
             </p>
         </div>
+    </section>
 
-        <!-- Stats -->
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
-            <div class="stat-card">
-                <div class="text-3xl font-bold text-red-500 mb-2">{{ __('pages/static/about.stats.values.cases') }}</div>
-                <div class="text-sm text-gray-400">{{ __('pages/static/about.stats.cases') }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="text-3xl font-bold text-red-500 mb-2">{{ __('pages/static/about.stats.values.experts') }}</div>
-                <div class="text-sm text-gray-400">{{ __('pages/static/about.stats.experts') }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="text-3xl font-bold text-red-500 mb-2">{{ __('pages/static/about.stats.values.readers') }}</div>
-                <div class="text-sm text-gray-400">{{ __('pages/static/about.stats.readers') }}</div>
-            </div>
-            <div class="stat-card">
-                <div class="text-3xl font-bold text-red-500 mb-2">{{ __('pages/static/about.stats.values.languages') }}</div>
-                <div class="text-sm text-gray-400">{{ __('pages/static/about.stats.languages') }}</div>
-            </div>
+    {{-- Platform Sections Overview --}}
+    <section class="mb-10 md:mb-20">
+        <div class="mb-10">
+            <h2 class="text-2xl md:text-3xl font-bold text-white mb-3">
+                {{ __('pages/static/about.sections_overview.title') }}
+            </h2>
+            <p class="text-slate-400 text-sm md:text-base leading-relaxed">
+                {{ __('pages/static/about.sections_overview.description') }}
+            </p>
         </div>
 
-        <!-- Mission -->
-        <div class="about-card mb-12">
-            <h2 class="text-3xl font-bold text-white mb-6">{{ __('pages/static/about.mission.title') }}</h2>
-            <p class="text-gray-300 text-lg mb-6">{{ __('pages/static/about.mission.content') }}</p>
-            <ul class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                @foreach(__('pages/static/about.mission.points') as $point)
-                    <li class="flex items-center text-gray-400">
-                        <svg class="w-5 h-5 text-red-500 me-2 shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
-                        </svg>
-                        <span>{{ $point }}</span>
-                    </li>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            @foreach(__('pages/static/about.sections_overview.items') as $item)
+                <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-6 md:p-7 hover:border-slate-700 transition-colors">
+                    <h3 class="text-lg font-bold text-white mb-3">{{ $item['title'] }}</h3>
+                    <p class="text-sm text-slate-400 leading-relaxed">{{ $item['description'] }}</p>
+                </div>
+            @endforeach
+        </div>
+    </section>
+
+    {{-- Editorial Policy & Verification Process --}}
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-10 mb-10 md:mb-20">
+        <div class="lg:col-span-7 rounded-2xl bg-slate-900/90 border border-slate-800 p-6 md:p-8">
+            <h2 class="text-2xl font-bold text-white mb-4">
+                {{ __('pages/static/about.editorial.title') }}
+            </h2>
+            <p class="text-slate-300 text-sm md:text-base leading-relaxed mb-7">
+                {{ __('pages/static/about.editorial.description') }}
+            </p>
+
+            <div class="space-y-5">
+                @foreach(__('pages/static/about.editorial.steps') as $step)
+                    <div class="rounded-xl bg-slate-950/60 border border-slate-800/80 p-5">
+                        <h3 class="text-base font-semibold text-indigo-300 mb-2">{{ $step['title'] }}</h3>
+                        <p class="text-sm text-slate-400 leading-relaxed">{{ $step['description'] }}</p>
+                    </div>
                 @endforeach
-            </ul>
+            </div>
         </div>
 
-        <!-- Values -->
-        <div class="mb-16">
-            <h2 class="text-3xl font-bold text-white mb-8 text-center">{{ __('pages/static/about.values.title') }}</h2>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                @foreach(__('pages/static/about.values.items') as $value)
-                    <div class="about-card text-center">
-                        <div class="value-icon mx-auto">
-                            <svg class="w-6 h-6 text-red-500" fill="currentColor" viewBox="0 0 20 20">
-                                <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd"/>
+        <div class="lg:col-span-5 rounded-2xl bg-slate-900/90 border border-slate-800 p-6 md:p-8 flex flex-col justify-between gap-8">
+            <div>
+                <h2 class="text-2xl font-bold text-white mb-4">
+                    {{ __('pages/static/about.standards.title') }}
+                </h2>
+                <p class="text-slate-400 text-sm leading-relaxed mb-7">
+                    {{ __('pages/static/about.standards.description') }}
+                </p>
+
+                <ul class="space-y-4">
+                    @foreach(__('pages/static/about.standards.points') as $point)
+                        <li class="flex items-start gap-3 text-sm text-slate-300 leading-relaxed">
+                            <svg class="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
                             </svg>
-                        </div>
-                        <h3 class="text-xl font-bold text-white mb-2">{{ $value['title'] }}</h3>
-                        <p class="text-gray-400">{{ $value['description'] }}</p>
-                    </div>
-                @endforeach
+                            <span>{{ $point }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            <div class="pt-6 border-t border-slate-800 text-xs text-slate-400 leading-relaxed">
+                {{ __('pages/static/about.disclaimer_note') }}
             </div>
         </div>
+    </section>
 
-        <!-- History -->
-        <div class="about-card mb-12">
-            <h2 class="text-3xl font-bold text-white mb-6">{{ __('pages/static/about.history.title') }}</h2>
-            <p class="text-gray-300 mb-6">{{ __('pages/static/about.history.content') }}</p>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                @foreach(__('pages/static/about.history.milestones') as $milestone)
-                    <div class="milestone-item text-gray-400">
-                        {{ $milestone }}
-                    </div>
-                @endforeach
-            </div>
+    {{-- Contact & Community CTA --}}
+    <section class="rounded-2xl bg-slate-900 border border-slate-800 p-8 md:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
+             style="padding: 2rem;">
+        <div class="max-w-2xl">
+            <h2 class="text-2xl font-bold text-white mb-3">
+                {{ __('pages/static/about.contact_cta.title') }}
+            </h2>
+            <p class="text-sm md:text-base text-slate-400 leading-relaxed">
+                {{ __('pages/static/about.contact_cta.description') }}
+            </p>
         </div>
 
-        <!-- Approach -->
-        <div class="about-card mb-12">
-            <h2 class="text-3xl font-bold text-white mb-6">{{ __('pages/static/about.approach.title') }}</h2>
-            <p class="text-gray-300 mb-6">{{ __('pages/static/about.approach.content') }}</p>
-            <div class="space-y-4">
-                @foreach(__('pages/static/about.approach.steps') as $step => $description)
-                    <div class="border-s-4 border-red-500 ps-4">
-                        <h3 class="text-lg font-bold text-white mb-1">{{ $step }}</h3>
-                        <p class="text-gray-400">{{ $description }}</p>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-
-        <!-- Team -->
-        <div class="mb-12">
-            <h2 class="text-3xl font-bold text-white mb-4">{{ __('pages/static/about.team.title') }}</h2>
-            <p class="text-gray-400 mb-8">{{ __('pages/static/about.team.description') }}</p>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                @foreach(__('pages/static/about.team.members') as $member)
-                    <div class="team-card">
-                        <div class="w-20 h-20 bg-red-600/20 rounded-full mb-4 mx-auto flex items-center justify-center">
-                            <span class="text-2xl font-bold text-red-500">
-                                {{ mb_substr($member['name'], 0, 1) }}
-                            </span>
-                        </div>
-                        <h3 class="text-xl font-bold text-white text-center mb-1">{{ $member['name'] }}</h3>
-                        <p class="text-red-500 text-sm text-center mb-3">{{ $member['role'] }}</p>
-                        <p class="text-gray-400 text-sm text-center mb-3">{{ $member['bio'] }}</p>
-                        <p class="text-gray-500 text-xs text-center italic">"{{ $member['expertise'] }}"</p>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-
-        <!-- Join Us -->
-        <div class="about-card text-center">
-            <h2 class="text-3xl font-bold text-white mb-4">{{ __('pages/static/about.join.title') }}</h2>
-            <p class="text-gray-300 mb-6">{{ __('pages/static/about.join.content') }}</p>
+        <div class="flex flex-wrap items-center gap-3 shrink-0">
             <a href="{{ route('contact') }}"
-               class="inline-block bg-red-600 hover:bg-red-700 text-white px-8 py-3 rounded-lg font-semibold transition transform hover:-translate-y-1">
-                {{ __('pages/static/about.join.button') }}
+               class="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors">
+                {{ __('pages/static/about.contact_cta.primary_btn') }}
             </a>
         </div>
-    </div>
+    </section>
 </div>
 @endsection

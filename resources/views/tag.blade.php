@@ -64,7 +64,7 @@
                         {{-- التفاصيل الخاصة بالمقالة المترجمة --}}
                         <div class="p-5">
                             <div class="text-xs text-gray-400 mb-2">
-                                {{ $article->created_at->format('M d, Y') }}
+                                {{ $article->created_at->translatedFormat('M d, Y') }}
                             </div>
 
                             <h3 class="text-lg capitalize font-bold text-white group-hover:text-red-400 transition-colors line-clamp-2 mb-2">
