@@ -87,4 +87,11 @@ return [
     'confirm_delete_series' => 'هل أنت متأكد من رغبتك في حذف هذه السلسلة؟',
     'empty_series_title' => 'لم يتم العثور على أي سلاسل.',
     'create_first_series' => 'أنشئ أول سلسلة لك',
+
+    'statuses' => [
+        'draft' => 'مسودة',
+        'pending' => 'بانتظار المراجعة',
+        'published' => 'منشور',
+        'archived' => 'مؤرشف',
+    ],
 ];

@@ -87,4 +87,11 @@ return [
     'confirm_delete_series' => 'Are you sure you want to delete this series?',
     'empty_series_title' => 'No series found.',
     'create_first_series' => 'Create your first series',
+
+    'statuses' => [
+        'draft' => 'Draft',
+        'pending' => 'Pending Review',
+        'published' => 'Published',
+        'archived' => 'Archived',
+    ],
 ];

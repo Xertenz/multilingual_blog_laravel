@@ -1,5 +1,13 @@
 @php
     $pageIsRtl = in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);
+
+    $getStatusLabel = function (\App\Enums\ContentStatus $statusCase): string {
+        $key = 'pages/admin/series.statuses.' . $statusCase->value;
+
+        return \Illuminate\Support\Facades\Lang::has($key)
+            ? __($key)
+            : (method_exists($statusCase, 'label') ? $statusCase->label() : ucfirst($statusCase->value));
+    };
 @endphp
 
 @extends('layouts.admin.master')
@@ -44,7 +52,7 @@
                     <select name="status" id="status" class="w-full rounded-lg border @error('status') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
                         @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
                             <option value="{{ $statusCase->value }}" {{ old('status', \App\Enums\ContentStatus::DRAFT->value) === $statusCase->value ? 'selected' : '' }}>
-                                {{ method_exists($statusCase, 'label') ? $statusCase->label() : ucfirst($statusCase->value) }}
+                                {{ $getStatusLabel($statusCase) }}
                             </option>
                         @endforeach
                     </select>
@@ -114,7 +122,7 @@
                                 @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
                                     <option value="{{ $statusCase->value }}"
                                         {{ old("translations.{$localeCode}.status", \App\Enums\ContentStatus::DRAFT->value) === $statusCase->value ? 'selected' : '' }}>
-                                        {{ method_exists($statusCase, 'label') ? $statusCase->label() : ucfirst($statusCase->value) }}
+                                        {{ $getStatusLabel($statusCase) }}
                                     </option>
                                 @endforeach
                             </select>

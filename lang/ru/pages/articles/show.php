@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'browse_status_cases' => 'Смотреть все дела (:status)',
+    'view_all_status_cases' => 'Показать все дела (:status)',
+    'default_author' => 'Команда исследователей',
+    'min_read' => ':minutes мин. чтения',
+    'saved' => 'Сохранено',
+    'save' => 'Сохранить',
+    'timeline' => 'Хронология',
+    'more_in' => 'Ещё в разделе:',
+    'follow_category' => 'Подписаться на категорию',
+    'following' => 'Вы подписаны',
+    'tags' => 'Теги',
+    'share' => 'Поделиться:',
+    'twitter' => 'Twitter',
+    'facebook' => 'Facebook',
+    'copy_link' => 'Копировать ссылку',
+    'previous_case' => 'Предыдущее дело',
+    'next_case' => 'Следующее дело',
+    'related_articles' => 'Похожие статьи',
+    'view_all_in' => 'Смотреть все в :category',
+    'no_image' => 'Нет изображения',
+    'copied_title' => 'Скопировано',
+    'copied_text' => 'Ссылка скопирована в буфер обмена!',
+];

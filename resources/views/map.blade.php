@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', __('map.page_title'))
+@section('title', __('pages/map/index.page_title'))
 
 @push('styles')
     <!-- Leaflet CSS -->
@@ -48,17 +48,17 @@
             <div class="flex items-center gap-2">
                 <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
                 <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
-                    🗺️ {{ __('map.heading') }}
+                    🗺️ {{ __('pages/map/index.heading') }}
                 </h1>
             </div>
             <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
-                {{ __('map.subtitle') }}
+                {{ __('pages/map/index.subtitle') }}
             </p>
         </div>
 
         <div class="shrink-0 self-start sm:self-center">
             <span class="inline-block px-2.5 py-1 bg-slate-900 text-gray-300 text-[11px] rounded-md border border-slate-800">
-                {{ trans_choice('map.locations_count', count($mapData), ['count' => count($mapData)]) }}
+                {{ trans_choice('pages/map/index.locations_count', count($mapData), ['count' => count($mapData)]) }}
             </span>
         </div>
     </div>
@@ -80,8 +80,8 @@
             var isRtl = document.documentElement.dir === 'rtl';
             var popupAlignClass = isRtl ? 'text-right' : 'text-left';
             var popupDirAttr = isRtl ? 'rtl' : 'ltr';
-            var popupBadgeText = @json(__('map.popup_badge'));
-            var readFullText = @json(__('map.read_full_investigation'));
+            var popupBadgeText = @json(__('pages/map/index.popup_badge'));
+            var readFullText = @json(__('pages/map/index.read_full_investigation'));
             var arrowSymbol = isRtl ? '&rarr;' : '&larr;';
 
             var defaultLat = 33.3152;
