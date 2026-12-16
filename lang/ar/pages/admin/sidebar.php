@@ -10,6 +10,9 @@ return [
     'main_menu' => 'القائمة الرئيسية',
     'dashboard' => 'لوحة التحكم',
 
+    'collapse_sidebar' => 'طي الشريط الجانبي',
+    'expand_sidebar' => 'توسيع الشريط الجانبي',
+
     // Language Switcher
     'language_section' => 'اللغة',
     'switch_language_to' => 'التبديل إلى :language',

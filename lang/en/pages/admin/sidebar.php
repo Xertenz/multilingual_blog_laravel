@@ -10,6 +10,9 @@ return [
     'main_menu' => 'Main Menu',
     'dashboard' => 'Dashboard',
 
+    'collapse_sidebar' => 'Collapse Sidebar',
+    'expand_sidebar' => 'Expand Sidebar',
+
     // Language Switcher
     'language_section' => 'Language',
     'switch_language_to' => 'Switch to :language',

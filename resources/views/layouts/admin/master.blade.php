@@ -7,6 +7,17 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
+    {{-- تطبيق حالة الطي مبكراً لتجنب ومضة الانتقال عند تحميل الصفحة --}}
+    <script>
+        (function () {
+            try {
+                if (localStorage.getItem('admin_sidebar_collapsed') === '1') {
+                    document.documentElement.classList.add('admin-sidebar-collapsed');
+                }
+            } catch (e) {}
+        })();
+    </script>
+
     {{-- Adding session values to use them by javascript --}}
     @if(session('success'))
         <meta name="session-success" content="{{ session('success') }}">
@@ -23,11 +34,13 @@
 
     <style>
         .admin-sidebar-scroll {
+            width: 18rem; /* 288px - يعادل w-72 */
             height: 100vh;
             overflow-y: auto !important;
             overflow-x: hidden;
             scrollbar-width: thin;
             scrollbar-color: rgba(148, 163, 184, 0.45) rgba(15, 23, 42, 0.35);
+            transition: width 0.2s ease;
         }
         .admin-sidebar-scroll::-webkit-scrollbar {
             width: 6px;
@@ -42,6 +55,35 @@
         .admin-sidebar-scroll::-webkit-scrollbar-thumb:hover {
             background-color: rgba(148, 163, 184, 0.75);
         }
+
+        .admin-content-area {
+            margin-inline-start: 18rem;
+            transition: margin-inline-start 0.2s ease;
+        }
+
+        /* حالة الشريط المصغر (مشابهة لووردبريس) */
+        html.admin-sidebar-collapsed .admin-sidebar-scroll {
+            width: 5rem; /* 80px */
+        }
+        html.admin-sidebar-collapsed .admin-content-area {
+            margin-inline-start: 5rem;
+        }
+        html.admin-sidebar-collapsed .sidebar-label,
+        html.admin-sidebar-collapsed .sidebar-badge,
+        html.admin-sidebar-collapsed .sidebar-section-title,
+        html.admin-sidebar-collapsed .sidebar-collapse-extra {
+            display: none !important;
+        }
+        html.admin-sidebar-collapsed .sidebar-nav-item {
+            justify-content: center;
+            padding-inline: 0.5rem;
+        }
+        html.admin-sidebar-collapsed .sidebar-nav-icon-box {
+            margin-inline-end: 0 !important;
+        }
+        html.admin-sidebar-collapsed .sidebar-toggle-icon {
+            transform: rotate(180deg);
+        }
     </style>
 
     {{-- Additional Styles --}}
@@ -55,7 +97,7 @@
         @include('admin.partials.sidebar')
 
         {{-- ================= CONTENT AREA ================= --}}
-        <div class="flex-1 min-w-0 flex flex-col" style="margin-inline-start: 18rem;">
+        <div class="admin-content-area flex-1 min-w-0 flex flex-col">
 
             {{-- Top Header --}}
             @include('admin.partials.header')
@@ -85,6 +127,46 @@
             @include('admin.partials.footer')
         </div>
     </div>
+
+    <script>
+        const SIDEBAR_LABELS = {
+            collapse: @json(__('pages/admin/sidebar.collapse_sidebar')),
+            expand: @json(__('pages/admin/sidebar.expand_sidebar')),
+        };
+
+        function syncSidebarToggleLabels(isCollapsed) {
+            const labelText = isCollapsed ? SIDEBAR_LABELS.expand : SIDEBAR_LABELS.collapse;
+            const labelEl = document.getElementById('admin-sidebar-toggle-label');
+            const topBtn = document.getElementById('admin-sidebar-toggle-top');
+            const bottomBtn = document.getElementById('admin-sidebar-toggle-bottom');
+
+            if (labelEl) {
+                labelEl.textContent = labelText;
+            }
+            if (topBtn) {
+                topBtn.title = labelText;
+                topBtn.setAttribute('aria-label', labelText);
+            }
+            if (bottomBtn) {
+                bottomBtn.title = labelText;
+            }
+        }
+
+        function toggleAdminSidebar() {
+            const root = document.documentElement;
+            const isCollapsed = root.classList.toggle('admin-sidebar-collapsed');
+            try {
+                localStorage.setItem('admin_sidebar_collapsed', isCollapsed ? '1' : '0');
+            } catch (e) {}
+            syncSidebarToggleLabels(isCollapsed);
+            window.dispatchEvent(new CustomEvent('admin-sidebar-toggled', { detail: { collapsed: isCollapsed } }));
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const isCollapsed = document.documentElement.classList.contains('admin-sidebar-collapsed');
+            syncSidebarToggleLabels(isCollapsed);
+        });
+    </script>
 
     {{-- Scripts --}}
     @stack('scripts')
