@@ -11,6 +11,9 @@ return [
     'main_menu' => 'Hovedmenu',
     'dashboard' => 'Dashboard',
 
+    'collapse_sidebar' => 'Skjul sidebjælke',
+    'expand_sidebar' => 'Udvid sidebjælke',
+
     // Language Switcher
     'language_section' => 'Sprog',
     'switch_language_to' => 'Skift til :language',

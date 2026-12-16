@@ -11,6 +11,9 @@ return [
     'main_menu' => 'Menu Principal',
     'dashboard' => 'Painel',
 
+    'collapse_sidebar' => 'Recolher barra lateral',
+    'expand_sidebar' => 'Expandir barra lateral',
+
     // Language Switcher
     'language_section' => 'Idioma',
     'switch_language_to' => 'Mudar para :language',

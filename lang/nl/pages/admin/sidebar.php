@@ -11,6 +11,9 @@ return [
     'main_menu' => 'Hoofdmenu',
     'dashboard' => 'Dashboard',
 
+    'collapse_sidebar' => 'Zijbalk inklappen',
+    'expand_sidebar' => 'Zijbalk uitklappen',
+
     // Language Switcher
     'language_section' => 'Taal',
     'switch_language_to' => 'Wisselen naar :language',

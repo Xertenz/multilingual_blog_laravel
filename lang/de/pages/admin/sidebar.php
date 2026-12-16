@@ -11,6 +11,9 @@ return [
     'main_menu' => 'Hauptmenü',
     'dashboard' => 'Dashboard',
 
+    'collapse_sidebar' => 'Seitenleiste einklappen',
+    'expand_sidebar' => 'Seitenleiste ausklappen',
+
     // Language Switcher
     'language_section' => 'Sprache',
     'switch_language_to' => 'Zu :language wechseln',

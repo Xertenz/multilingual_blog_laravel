@@ -10,6 +10,9 @@ return [
     'main_menu' => 'Главное меню',
     'dashboard' => 'Дашборд',
 
+    'collapse_sidebar' => 'Свернуть боковую панель',
+    'expand_sidebar' => 'Развернуть боковую панель',
+
     // Language Switcher
     'language_section' => 'Язык',
     'switch_language_to' => 'Переключить на :language',
