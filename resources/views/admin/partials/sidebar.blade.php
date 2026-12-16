@@ -1,29 +1,4 @@
 {{-- resources/views/admin/partials/sidebar.blade.php --}}
-@php
-    $configLocales = config('laravellocalization.supportedLocales');
-    $supportedLocales = (is_array($configLocales) && !empty($configLocales))
-        ? $configLocales
-        : [
-            'ar' => ['native' => 'العربية'],
-            'en' => ['native' => 'English'],
-        ];
-    $currentLocale = app()->getLocale();
-
-    $buildLocaleUrl = function (string $localeCode) use ($supportedLocales): string {
-        $currentPath = trim(request()->path(), '/');
-        $segments = $currentPath === '' ? [] : explode('/', $currentPath);
-
-        if (!empty($segments) && array_key_exists($segments[0], $supportedLocales)) {
-            $segments[0] = $localeCode;
-        } else {
-            array_unshift($segments, $localeCode);
-        }
-
-        $queryString = request()->getQueryString();
-        return url(implode('/', $segments)) . ($queryString ? '?' . $queryString : '');
-    };
-@endphp
-
 <aside id="admin-sidebar" class="admin-sidebar-scroll bg-gradient-to-b from-slate-900 to-slate-800 text-white fixed top-0 start-0 overscroll-contain z-30">
 
     {{-- Logo, Toggle Button & Home Link --}}
@@ -75,35 +50,6 @@
             </div>
         </div>
 
-        {{-- Language Dropdown --}}
-        @if(!empty($supportedLocales))
-            <div class="mt-3 sidebar-label">
-                <label for="admin-sidebar-locale" class="sr-only">{{ __('pages/admin/sidebar.language_section') }}</label>
-                <div class="relative flex items-center">
-                    <svg class="w-4 h-4 text-indigo-400 pointer-events-none absolute start-3 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
-                    </svg>
-
-                    <select id="admin-sidebar-locale"
-                            onchange="if (this.value) window.location.assign(this.value);"
-                            class="w-full appearance-none bg-slate-800/80 hover:bg-slate-800 text-slate-200 text-xs font-semibold ps-9 px-8 py-2 rounded-md border border-slate-700/80 focus:outline-none focus:border-indigo-500 transition-colors cursor-pointer">
-                        @foreach($supportedLocales as $localeCode => $properties)
-                            @php
-                                $nativeName = is_array($properties) ? ($properties['native'] ?? strtoupper($localeCode)) : strtoupper($localeCode);
-                                $switchUrl = $buildLocaleUrl($localeCode);
-                            @endphp
-                            <option value="{{ $switchUrl }}" {{ $localeCode === $currentLocale ? 'selected' : '' }} class="bg-slate-900 text-slate-100">
-                                {{ $nativeName }} ({{ strtoupper($localeCode) }})
-                            </option>
-                        @endforeach
-                    </select>
-
-                    <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute end-2.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
-                    </svg>
-                </div>
-            </div>
-        @endif
     </div>
 
     {{-- Navigation --}}

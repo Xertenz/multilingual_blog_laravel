@@ -125,49 +125,112 @@
                                         </div>
 
                                         <!-- Edit Location Modal -->
-                                        <div x-show="editingLocation === {{ $loc->id }}" x-cloak class="fixed inset-0 z-[99999] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 !m-0">
-                                            <div @click.away="editingLocation = null" class="bg-white rounded-2xl max-w-xl w-full p-5 space-y-4 shadow-xl max-h-[90vh] overflow-y-auto">
-                                                <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-                                                    <h4 class="font-bold text-slate-800 text-sm">{{ __('pages/admin/locations.edit_location_modal_title', ['id' => $loc->id]) }}</h4>
-                                                    <button type="button" @click="editingLocation = null" class="text-slate-400 hover:text-slate-600 font-bold cursor-pointer">&times;</button>
+                                        <div x-show="editingLocation === {{ $loc->id }}"
+                                            x-cloak
+                                            @click.self="editingLocation = null"
+                                            class="fixed inset-0 z-[99999] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 !m-0">
+                                            <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-3xl overflow-hidden h-[90vh] max-h-[90vh] flex flex-col">
+
+                                                {{-- Modal Header --}}
+                                                <div class="flex justify-between items-center px-6 py-4 bg-slate-50 border-b border-slate-200 shrink-0">
+                                                    <h4 class="text-base font-bold text-slate-800">
+                                                        {{ __('pages/admin/locations.edit_location_modal_title', ['id' => $loc->id]) }}
+                                                    </h4>
+                                                    <button type="button"
+                                                            @click="editingLocation = null"
+                                                            class="text-slate-400 hover:text-red-600 text-xl leading-none cursor-pointer">
+                                                        &times;
+                                                    </button>
                                                 </div>
 
-                                                <form action="{{ route('admin.locations.update', $loc->id) }}" method="POST" class="space-y-4">
+                                                <form action="{{ route('admin.locations.update', $loc->id) }}" method="POST" class="flex flex-col flex-1 min-h-0 overflow-hidden">
                                                     @csrf
                                                     @method('PUT')
 
-                                                    <div class="grid grid-cols-2 gap-2">
-                                                        <div>
-                                                            <label class="block text-[11px] text-slate-500 mb-1">{{ __('pages/admin/locations.latitude') }}</label>
-                                                            <input type="text" name="latitude" value="{{ $loc->latitude }}" class="w-full rounded-lg border border-slate-300 text-xs py-1.5 px-2.5">
-                                                        </div>
-                                                        <div>
-                                                            <label class="block text-[11px] text-slate-500 mb-1">{{ __('pages/admin/locations.longitude') }}</label>
-                                                            <input type="text" name="longitude" value="{{ $loc->longitude }}" class="w-full rounded-lg border border-slate-300 text-xs py-1.5 px-2.5">
-                                                        </div>
-                                                    </div>
-
-                                                    <div class="space-y-3">
-                                                        <span class="text-xs font-bold text-slate-700 block">{{ __('pages/admin/locations.add_or_edit_translations') }}</span>
-                                                        @foreach($locales as $code => $name)
-                                                            <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 space-y-1.5">
-                                                                <span class="text-[10px] font-bold text-indigo-700 uppercase block">{{ $name }} ({{ $code }})</span>
-                                                                <input type="text"
-                                                                    name="translations[{{ $code }}][title]"
-                                                                    value="{{ $existingTrans[$code]->title ?? '' }}"
-                                                                    placeholder="{{ __('pages/admin/locations.location_title_placeholder') }}"
-                                                                    class="w-full rounded-lg border border-slate-300 text-xs py-1 px-2">
-                                                                <textarea name="translations[{{ $code }}][description]"
-                                                                        rows="2"
-                                                                        placeholder="{{ __('pages/admin/locations.location_description_placeholder') }}"
-                                                                        class="w-full rounded-lg border border-slate-300 text-xs py-1 px-2">{{ $existingTrans[$code]->description ?? '' }}</textarea>
+                                                    {{-- Modal Body --}}
+                                                    <div class="p-6 overflow-y-auto flex-1 min-h-0 space-y-4">
+                                                        {{-- Coordinates Card --}}
+                                                        <div class="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
+                                                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                                                <div>
+                                                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                                                                        {{ __('pages/admin/locations.latitude') }}
+                                                                    </label>
+                                                                    <input type="text"
+                                                                        name="latitude"
+                                                                        value="{{ $loc->latitude }}"
+                                                                        class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none transition focus:border-indigo-500 focus:ring-indigo-500">
+                                                                </div>
+                                                                <div>
+                                                                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">
+                                                                        {{ __('pages/admin/locations.longitude') }}
+                                                                    </label>
+                                                                    <input type="text"
+                                                                        name="longitude"
+                                                                        value="{{ $loc->longitude }}"
+                                                                        class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none transition focus:border-indigo-500 focus:ring-indigo-500">
+                                                                </div>
                                                             </div>
-                                                        @endforeach
+                                                        </div>
+
+                                                        {{-- Translations Cards --}}
+                                                        <div class="space-y-3">
+                                                            <span class="text-xs font-bold text-slate-700 block">
+                                                                {{ __('pages/admin/locations.add_or_edit_translations') }}
+                                                            </span>
+
+                                                            @foreach($locales as $code => $name)
+                                                                <div class="bg-white rounded-xl p-4 border border-slate-200 space-y-3">
+                                                                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                                                                        <div class="flex items-center gap-2">
+                                                                            <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
+                                                                            </svg>
+                                                                            <h5 class="text-xs font-semibold text-slate-700">
+                                                                                {{ $name }} ({{ strtoupper($code) }})
+                                                                            </h5>
+                                                                        </div>
+                                                                        <span class="bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full text-[10px] font-medium">
+                                                                            {{ __('pages/admin/locations.optional_badge') }}
+                                                                        </span>
+                                                                    </div>
+
+                                                                    <div>
+                                                                        <label class="block text-xs font-semibold text-slate-600 mb-1">
+                                                                            {{ __('pages/admin/locations.location_title_label') }}
+                                                                        </label>
+                                                                        <input type="text"
+                                                                            name="translations[{{ $code }}][title]"
+                                                                            value="{{ $existingTrans[$code]->title ?? '' }}"
+                                                                            placeholder="{{ __('pages/admin/locations.location_title_placeholder') }}"
+                                                                            class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none transition focus:border-indigo-500 focus:ring-indigo-500">
+                                                                    </div>
+
+                                                                    <div>
+                                                                        <label class="block text-xs font-semibold text-slate-600 mb-1">
+                                                                            {{ __('pages/admin/locations.location_desc_label') }}
+                                                                        </label>
+                                                                        <textarea name="translations[{{ $code }}][description]"
+                                                                                rows="2"
+                                                                                placeholder="{{ __('pages/admin/locations.location_description_placeholder') }}"
+                                                                                class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 outline-none transition focus:border-indigo-500 focus:ring-indigo-500 resize-y min-h-[70px]">{{ $existingTrans[$code]->description ?? '' }}</textarea>
+                                                                    </div>
+                                                                </div>
+                                                            @endforeach
+                                                        </div>
                                                     </div>
 
-                                                    <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
-                                                        <button type="button" @click="editingLocation = null" class="bg-slate-100 text-slate-600 px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">{{ __('pages/admin/locations.cancel') }}</button>
-                                                        <button type="submit" class="bg-indigo-600 text-white px-4 py-1.5 rounded-lg text-xs font-semibold hover:bg-indigo-700 cursor-pointer">{{ __('pages/admin/locations.save_changes') }}</button>
+                                                    {{-- Modal Footer --}}
+                                                    <div class="flex justify-end gap-3 px-6 py-4 border-t border-slate-200 bg-slate-50 shrink-0">
+                                                        <button type="button"
+                                                                @click="editingLocation = null"
+                                                                class="px-4 py-2 bg-white text-slate-700 border border-slate-300 rounded-lg text-sm font-medium hover:bg-slate-50 transition cursor-pointer">
+                                                            {{ __('pages/admin/locations.cancel') }}
+                                                        </button>
+                                                        <button type="submit"
+                                                                class="px-5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-sm font-medium shadow-sm transition cursor-pointer">
+                                                            {{ __('pages/admin/locations.save_changes') }}
+                                                        </button>
                                                     </div>
                                                 </form>
                                             </div>
@@ -247,7 +310,7 @@
                         </div>
 
                         <div class="flex justify-end pt-3 border-t border-slate-100">
-                            <button type="submit" class="bg-indigo-600 text-white font-semibold px-5 py-2 rounded-xl hover:bg-indigo-700 text-xs transition shadow-sm cursor-pointer">
+                            <button type="submit" class="bg-indigo-600 text-white font-semibold px-5 py-2 rounded-lg hover:bg-indigo-700 text-xs transition shadow-sm cursor-pointer">
                                 {{ __('pages/admin/locations.save_location_and_translations') }}
                             </button>
                         </div>
