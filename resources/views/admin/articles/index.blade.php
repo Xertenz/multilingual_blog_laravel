@@ -33,7 +33,7 @@
                         <th class="py-3 px-4">{{ __('pages/admin/articles.creator') }}</th>
                         <th class="py-3 px-4">{{ __('pages/admin/articles.status') }}</th>
                         <th class="py-3 px-4">{{ __('pages/admin/articles.case_status') }}</th>
-                        <th class="py-3 px-4">{{ __('pages/admin/articles.locations') }}</th>
+                        <th class="py-3 px-4">{{ __('pages/admin/articles.locations_and_timeline') }}</th>
                         <th class="py-3 px-4">{{ __('pages/admin/articles.views') }}</th>
                         <th class="py-3 px-4">{{ __('pages/admin/articles.translations') }}</th>
                         <th class="py-3 px-4">{{ __('pages/admin/articles.gallery') }}</th>
@@ -129,17 +129,29 @@
                             @endif
                         </td>
 
-                        {{-- Locations Count --}}
+                        {{-- Locations & Timeline Quick Links --}}
                         <td class="py-3.5 px-4 whitespace-nowrap">
-                            <a href="{{ route('admin.locations.index', ['article_id' => $article->id]) }}"
-                            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors
-                                {{ $article->locations_count > 0
-                                    ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
-                                    : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100' }}"
-                            title="{{ __('pages/admin/articles.manage_locations_title') }}">
-                                <span>📍</span>
-                                <span class="">{{ $article->locations_count }}</span>
-                            </a>
+                            <div class="flex items-center gap-1.5">
+                                <a href="{{ route('admin.locations.index', ['article_id' => $article->id]) }}"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors
+                                    {{ $article->locations_count > 0
+                                        ? 'bg-indigo-50 text-indigo-700 border-indigo-200 hover:bg-indigo-100'
+                                        : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100' }}"
+                                title="{{ __('pages/admin/articles.manage_locations_title') }}">
+                                    <span>📍</span>
+                                    <span>{{ $article->locations_count }}</span>
+                                </a>
+
+                                <a href="{{ route('admin.timelines.index', ['article_id' => $article->id]) }}"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-colors
+                                    {{ $article->timelines_count > 0
+                                        ? 'bg-sky-50 text-sky-700 border-sky-200 hover:bg-sky-100'
+                                        : 'bg-slate-50 text-slate-500 border-slate-200 hover:bg-slate-100' }}"
+                                title="{{ __('pages/admin/articles.manage_timelines_title') }}">
+                                    <span>🕒</span>
+                                    <span>{{ $article->timelines_count }}</span>
+                                </a>
+                            </div>
                         </td>
 
                         {{-- Views --}}

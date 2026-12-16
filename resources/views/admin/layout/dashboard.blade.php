@@ -53,14 +53,14 @@
             <div class="flex flex-wrap items-center gap-2.5 shrink-0">
                 @if($isAdminOrEditor && \Illuminate\Support\Facades\Route::has('admin.articles.create'))
                     <a href="{{ route('admin.articles.create') }}"
-                       class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5">
+                       class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm transition inline-flex items-center gap-1.5">
                         <span>+</span>
                         <span>{{ __('pages/admin/dashboard.create_article') }}</span>
                     </a>
                 @endif
 
                 <a href="{{ url('/') }}" target="_blank"
-                   class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
+                   class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold transition inline-flex items-center gap-1.5">
                     <span>{{ __('pages/admin/dashboard.view_site') }}</span>
                     <span>&#8599;</span>
                 </a>

@@ -34,6 +34,7 @@ class ArticleController extends Controller
                     $q->where('collection_name', 'content_imgs');
                 },
                 'locations',
+                'timelines'
             ])
             ->latest()
             ->paginate(10);

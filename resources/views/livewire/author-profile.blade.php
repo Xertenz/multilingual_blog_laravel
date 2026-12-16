@@ -51,16 +51,16 @@
 
     <!-- أزرار التبديل (Tabs) -->
     <div class="flex items-center gap-3 border-b border-slate-800 pb-4 mb-8 overflow-x-auto">
-        <button wire:click="setTab('articles')" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 {{ $tab === 'articles' ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800' }}">
+        <button wire:click="setTab('articles')" class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 {{ $tab === 'articles' ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800' }}">
             📜 {{ __('pages/authors/profile.tab_articles') }} <span class="bg-slate-950/50 px-2 py-0.5 rounded-md text-[10px]">{{ $articles->total() }}</span>
         </button>
-        <button wire:click="setTab('books')" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 {{ $tab === 'books' ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800' }}">
+        <button wire:click="setTab('books')" class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 {{ $tab === 'books' ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800' }}">
             📚 {{ __('pages/authors/profile.tab_books') }} <span class="bg-slate-950/50 px-2 py-0.5 rounded-md text-[10px]">{{ $books->total() }}</span>
         </button>
-        <button wire:click="setTab('games')" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 {{ $tab === 'games' ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800' }}">
+        <button wire:click="setTab('games')" class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 {{ $tab === 'games' ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800' }}">
             🎮 {{ __('pages/authors/profile.tab_games') }} <span class="bg-slate-950/50 px-2 py-0.5 rounded-md text-[10px]">{{ $games->total() }}</span>
         </button>
-        <button wire:click="setTab('media')" class="px-4 py-2 rounded-xl text-xs font-bold transition flex items-center gap-2 {{ $tab === 'media' ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800' }}">
+        <button wire:click="setTab('media')" class="px-4 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 {{ $tab === 'media' ? 'bg-red-600 text-white shadow-lg shadow-red-600/20' : 'bg-slate-900 text-slate-400 hover:text-white border border-slate-800' }}">
             🎬 {{ __('pages/authors/profile.tab_media') }} <span class="bg-slate-950/50 px-2 py-0.5 rounded-md text-[10px]">{{ $mediaItems->total() }}</span>
         </button>
     </div>
