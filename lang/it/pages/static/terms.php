@@ -3,14 +3,14 @@
 
 return [
     'title' => 'Termini di Servizio',
-    'subtitle' => 'Regole e linee guida per l\'utilizzo di Crime Chronicles',
+    'subtitle' => 'Regole e linee guida per l\'utilizzo di Shadow Files',
     'confidential_stamp' => 'VINCOLO LEGALE',
     'effective_date' => 'Data di Decorrenza: :date',
 
     'sections' => [
         'acceptance' => [
             'title' => '1. Accettazione dei Termini',
-            'content' => 'Accedendo a Crime Chronicles accetti di essere vincolato da questi termini. Se non sei d\'accordo, ti invitiamo a non utilizzare la nostra piattaforma di indagine.',
+            'content' => 'Accedendo a Shadow Files accetti di essere vincolato da questi termini. Se non sei d\'accordo, ti invitiamo a non utilizzare la nostra piattaforma di indagine.',
         ],
         'guidelines' => [
             'title' => '2. Linee Guida per le Indagini',
@@ -24,7 +24,7 @@ return [
         ],
         'intellectual_property' => [
             'title' => '3. Proprietà Intellettuale',
-            'content' => 'Tutti i contenuti di Crime Chronicles, inclusi fascicoli investigativi, analisi e foto delle prove, sono protetti dal diritto d\'autore. Non puoi riprodurre i nostri contenuti senza autorizzazione esplicita.',
+            'content' => 'Tutti i contenuti di Shadow Files, inclusi fascicoli investigativi, analisi e foto delle prove, sono protetti dal diritto d\'autore. Non puoi riprodurre i nostri contenuti senza autorizzazione esplicita.',
         ],
         'user_contributions' => [
             'title' => '4. Contributi degli Utenti',
@@ -37,7 +37,7 @@ return [
         ],
         'disclaimer' => [
             'title' => '5. Esclusione di Responsabilità',
-            'content' => 'Crime Chronicles ha finalità informative e di intrattenimento. Non garantiamo l\'accuratezza di tutte le informazioni sui casi e incoraggiamo la ricerca indipendente.',
+            'content' => 'Shadow Files ha finalità informative e di intrattenimento. Non garantiamo l\'accuratezza di tutte le informazioni sui casi e incoraggiamo la ricerca indipendente.',
         ],
         'liability' => [
             'title' => '6. Limitazione di Responsabilità',

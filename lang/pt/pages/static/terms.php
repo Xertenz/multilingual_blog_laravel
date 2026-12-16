@@ -3,14 +3,14 @@
 
 return [
     'title' => 'Termos de Serviço',
-    'subtitle' => 'Regras e diretrizes para o uso do Crime Chronicles',
+    'subtitle' => 'Regras e diretrizes para o uso do Shadow Files',
     'confidential_stamp' => 'VÍNCULO LEGAL',
     'effective_date' => 'Data de Vigência: :date',
 
     'sections' => [
         'acceptance' => [
             'title' => '1. Aceitação dos Termos',
-            'content' => 'Ao acessar o Crime Chronicles, você concorda em cumprir estes termos. Se não concordar, pedimos que não utilize nossa plataforma de investigação.',
+            'content' => 'Ao acessar o Shadow Files, você concorda em cumprir estes termos. Se não concordar, pedimos que não utilize nossa plataforma de investigação.',
         ],
         'guidelines' => [
             'title' => '2. Diretrizes de Investigação',
@@ -24,7 +24,7 @@ return [
         ],
         'intellectual_property' => [
             'title' => '3. Propriedade Intelectual',
-            'content' => 'Todo o conteúdo do Crime Chronicles, incluindo arquivos de casos, análises e fotos de evidências, é protegido por direitos autorais. Você não pode reproduzir nosso conteúdo sem permissão explícita.',
+            'content' => 'Todo o conteúdo do Shadow Files, incluindo arquivos de casos, análises e fotos de evidências, é protegido por direitos autorais. Você não pode reproduzir nosso conteúdo sem permissão explícita.',
         ],
         'user_contributions' => [
             'title' => '4. Contribuições dos Usuários',
@@ -37,7 +37,7 @@ return [
         ],
         'disclaimer' => [
             'title' => '5. Isenção de Responsabilidade',
-            'content' => 'O Crime Chronicles tem fins informativos e de entretenimento. Não garantimos a precisão de todas as informações sobre os casos e incentivamos a pesquisa independente.',
+            'content' => 'O Shadow Files tem fins informativos e de entretenimento. Não garantimos a precisão de todas as informações sobre os casos e incentivamos a pesquisa independente.',
         ],
         'liability' => [
             'title' => '6. Limitação de Responsabilidade',

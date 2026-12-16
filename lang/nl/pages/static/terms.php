@@ -3,14 +3,14 @@
 
 return [
     'title' => 'Gebruiksvoorwaarden',
-    'subtitle' => 'Regels en richtlijnen voor het gebruik van Crime Chronicles',
+    'subtitle' => 'Regels en richtlijnen voor het gebruik van Shadow Files',
     'confidential_stamp' => 'JURIDISCH BINDEND',
     'effective_date' => 'Ingangsdatum: :date',
 
     'sections' => [
         'acceptance' => [
             'title' => '1. Acceptatie van de Voorwaarden',
-            'content' => 'Door toegang te krijgen tot Crime Chronicles ga je akkoord met deze voorwaarden. Als je niet akkoord gaat, verzoeken we je ons onderzoeksplatform niet te gebruiken.',
+            'content' => 'Door toegang te krijgen tot Shadow Files ga je akkoord met deze voorwaarden. Als je niet akkoord gaat, verzoeken we je ons onderzoeksplatform niet te gebruiken.',
         ],
         'guidelines' => [
             'title' => '2. Onderzoeksrichtlijnen',
@@ -24,7 +24,7 @@ return [
         ],
         'intellectual_property' => [
             'title' => '3. Intellectueel Eigendom',
-            'content' => 'Alle inhoud op Crime Chronicles, inclusief zaakdossiers, analyses en bewijsfoto\'s, is beschermd door auteursrecht. Je mag onze inhoud niet reproduceren zonder uitdrukkelijke toestemming.',
+            'content' => 'Alle inhoud op Shadow Files, inclusief zaakdossiers, analyses en bewijsfoto\'s, is beschermd door auteursrecht. Je mag onze inhoud niet reproduceren zonder uitdrukkelijke toestemming.',
         ],
         'user_contributions' => [
             'title' => '4. Bijdragen van Gebruikers',
@@ -37,7 +37,7 @@ return [
         ],
         'disclaimer' => [
             'title' => '5. Disclaimer',
-            'content' => 'Crime Chronicles is bedoeld voor informatieve en entertainmentele doeleinden. We garanderen niet de nauwkeurigheid van alle zaakinformatie en moedigen onafhankelijk onderzoek aan.',
+            'content' => 'Shadow Files is bedoeld voor informatieve en entertainmentele doeleinden. We garanderen niet de nauwkeurigheid van alle zaakinformatie en moedigen onafhankelijk onderzoek aan.',
         ],
         'liability' => [
             'title' => '6. Beperking van Aansprakelijkheid',

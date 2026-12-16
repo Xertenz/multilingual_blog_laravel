@@ -573,13 +573,13 @@
                     id="admin-sidebar-toggle-bottom"
                     onclick="toggleAdminSidebar()"
                     title="{{ __('pages/admin/sidebar.collapse_sidebar') }}"
-                    class="sidebar-nav-item w-full flex items-center px-3 py-2.5 text-slate-400 hover:bg-slate-800 hover:text-white rounded-lg transition cursor-pointer">
-                <div class="sidebar-nav-icon-box w-8 h-8 rounded-lg flex items-center justify-center me-3 shrink-0">
-                    <svg class="w-4 h-4 sidebar-toggle-icon transition-transform duration-200 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    class="sidebar-nav-item w-full flex items-center px-3 py-2.5 text-slate-300 hover:bg-slate-700/50 hover:text-white rounded-lg transition-all duration-200 cursor-pointer">
+                <div class="sidebar-nav-icon-box w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center me-3 shrink-0">
+                    <svg class="w-4 h-4 text-slate-400 sidebar-toggle-icon transition-transform duration-200 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 19l-7-7 7-7m8 14l-7-7 7-7"></path>
                     </svg>
                 </div>
-                <span id="admin-sidebar-toggle-label" class="sidebar-label flex-1 text-start text-xs font-medium truncate">
+                <span id="admin-sidebar-toggle-label" class="sidebar-label flex-1 text-start text-sm font-medium truncate">
                     {{ __('pages/admin/sidebar.collapse_sidebar') }}
                 </span>
             </button>

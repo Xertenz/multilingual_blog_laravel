@@ -3,14 +3,14 @@
 
 return [
     'title' => 'Conditions d\'Utilisation',
-    'subtitle' => 'Règles et directives pour l\'utilisation de Crime Chronicles',
+    'subtitle' => 'Règles et directives pour l\'utilisation de Shadow Files',
     'confidential_stamp' => 'JURIDIQUEMENT CONTRAIGNANT',
     'effective_date' => 'Date d\'Entrée en Vigueur : :date',
 
     'sections' => [
         'acceptance' => [
             'title' => '1. Acceptation des Conditions',
-            'content' => 'En accédant à Crime Chronicles, vous acceptez d\'être lié par ces conditions. Si vous n\'êtes pas d\'accord, veuillez vous abstenir d\'utiliser notre plateforme d\'enquête.',
+            'content' => 'En accédant à Shadow Files, vous acceptez d\'être lié par ces conditions. Si vous n\'êtes pas d\'accord, veuillez vous abstenir d\'utiliser notre plateforme d\'enquête.',
         ],
         'guidelines' => [
             'title' => '2. Directives d\'Enquête',
@@ -24,7 +24,7 @@ return [
         ],
         'intellectual_property' => [
             'title' => '3. Propriété Intellectuelle',
-            'content' => 'Tout le contenu de Crime Chronicles, y compris les dossiers d\'affaires, les analyses et les photos de preuves, est protégé par le droit d\'auteur. Vous ne pouvez pas reproduire notre contenu sans permission explicite.',
+            'content' => 'Tout le contenu de Shadow Files, y compris les dossiers d\'affaires, les analyses et les photos de preuves, est protégé par le droit d\'auteur. Vous ne pouvez pas reproduire notre contenu sans permission explicite.',
         ],
         'user_contributions' => [
             'title' => '4. Contributions des Utilisateurs',
@@ -37,7 +37,7 @@ return [
         ],
         'disclaimer' => [
             'title' => '5. Avis de Non-Responsabilité',
-            'content' => 'Crime Chronicles est à des fins d\'information et de divertissement. Nous ne garantissons pas l\'exactitude de toutes les informations sur les affaires et encourageons la recherche indépendante.',
+            'content' => 'Shadow Files est à des fins d\'information et de divertissement. Nous ne garantissons pas l\'exactitude de toutes les informations sur les affaires et encourageons la recherche indépendante.',
         ],
         'liability' => [
             'title' => '6. Limitation de Responsabilité',

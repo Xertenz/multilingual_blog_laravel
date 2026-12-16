@@ -3,14 +3,14 @@
 
 return [
     'title' => 'Nutzungsbedingungen',
-    'subtitle' => 'Regeln und Richtlinien für die Nutzung von Crime Chronicles',
+    'subtitle' => 'Regeln und Richtlinien für die Nutzung von Shadow Files',
     'confidential_stamp' => 'RECHTLICH VERBINDLICH',
     'effective_date' => 'Datum des Inkrafttretens: :date',
 
     'sections' => [
         'acceptance' => [
             'title' => '1. Annahme der Bedingungen',
-            'content' => 'Durch den Zugriff auf Crime Chronicles erklären Sie sich mit diesen Bedingungen einverstanden. Wenn Sie nicht einverstanden sind, nutzen Sie bitte unsere Ermittlungsplattform nicht.',
+            'content' => 'Durch den Zugriff auf Shadow Files erklären Sie sich mit diesen Bedingungen einverstanden. Wenn Sie nicht einverstanden sind, nutzen Sie bitte unsere Ermittlungsplattform nicht.',
         ],
         'guidelines' => [
             'title' => '2. Ermittlungsrichtlinien',
@@ -24,7 +24,7 @@ return [
         ],
         'intellectual_property' => [
             'title' => '3. Geistiges Eigentum',
-            'content' => 'Alle Inhalte auf Crime Chronicles, einschließlich Fallakten, Analysen und Beweisfotos, sind urheberrechtlich geschützt. Sie dürfen unsere Inhalte nicht ohne ausdrückliche Genehmigung reproduzieren.',
+            'content' => 'Alle Inhalte auf Shadow Files, einschließlich Fallakten, Analysen und Beweisfotos, sind urheberrechtlich geschützt. Sie dürfen unsere Inhalte nicht ohne ausdrückliche Genehmigung reproduzieren.',
         ],
         'user_contributions' => [
             'title' => '4. Benutzerbeiträge',
@@ -37,7 +37,7 @@ return [
         ],
         'disclaimer' => [
             'title' => '5. Haftungsausschluss',
-            'content' => 'Crime Chronicles dient Informations- und Unterhaltungszwecken. Wir garantieren nicht die Richtigkeit aller Fallinformationen und ermutigen zu unabhängiger Recherche.',
+            'content' => 'Shadow Files dient Informations- und Unterhaltungszwecken. Wir garantieren nicht die Richtigkeit aller Fallinformationen und ermutigen zu unabhängiger Recherche.',
         ],
         'liability' => [
             'title' => '6. Haftungsbeschränkung',

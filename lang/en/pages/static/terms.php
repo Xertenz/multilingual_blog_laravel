@@ -2,14 +2,14 @@
 
 return [
     'title' => 'Terms of Service',
-    'subtitle' => 'Rules and guidelines for using Crime Chronicles',
+    'subtitle' => 'Rules and guidelines for using Shadow Files',
     'confidential_stamp' => 'LEGAL BINDING',
     'effective_date' => 'Effective Date: :date',
 
     'sections' => [
         'acceptance' => [
             'title' => '1. Acceptance of Terms',
-            'content' => 'By accessing Crime Chronicles, you agree to be bound by these terms. If you disagree, please refrain from using our investigation platform.',
+            'content' => 'By accessing Shadow Files, you agree to be bound by these terms. If you disagree, please refrain from using our investigation platform.',
         ],
         'guidelines' => [
             'title' => '2. Investigation Guidelines',
@@ -23,7 +23,7 @@ return [
         ],
         'intellectual_property' => [
             'title' => '3. Intellectual Property',
-            'content' => 'All content on Crime Chronicles, including case files, analyses, and evidence photos, is protected by copyright. You may not reproduce our content without explicit permission.',
+            'content' => 'All content on Shadow Files, including case files, analyses, and evidence photos, is protected by copyright. You may not reproduce our content without explicit permission.',
         ],
         'user_contributions' => [
             'title' => '4. User Contributions',
@@ -36,7 +36,7 @@ return [
         ],
         'disclaimer' => [
             'title' => '5. Disclaimer',
-            'content' => 'Crime Chronicles is for informational and entertainment purposes. We do not guarantee the accuracy of all case information and encourage independent research.',
+            'content' => 'Shadow Files is for informational and entertainment purposes. We do not guarantee the accuracy of all case information and encourage independent research.',
         ],
         'liability' => [
             'title' => '6. Limitation of Liability',

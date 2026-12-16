@@ -3,14 +3,14 @@
 
 return [
     'title' => 'Betingelser for Brug',
-    'subtitle' => 'Regler og retningslinjer for brug af Crime Chronicles',
+    'subtitle' => 'Regler og retningslinjer for brug af Shadow Files',
     'confidential_stamp' => 'JURIDISK BINDENDE',
     'effective_date' => 'Ikrafttrædelsesdato: :date',
 
     'sections' => [
         'acceptance' => [
             'title' => '1. Accept af Betingelserne',
-            'content' => 'Ved at få adgang til Crime Chronicles accepterer du at være bundet af disse betingelser. Hvis du ikke er enig, beder vi dig afstå fra at bruge vores efterforskningsplatform.',
+            'content' => 'Ved at få adgang til Shadow Files accepterer du at være bundet af disse betingelser. Hvis du ikke er enig, beder vi dig afstå fra at bruge vores efterforskningsplatform.',
         ],
         'guidelines' => [
             'title' => '2. Retningslinjer for Efterforskning',
@@ -24,7 +24,7 @@ return [
         ],
         'intellectual_property' => [
             'title' => '3. Immaterielle Rettigheder',
-            'content' => 'Alt indhold på Crime Chronicles, herunder sagsdokumenter, analyser og bevisbilleder, er beskyttet af ophavsret. Du må ikke reproducere vores indhold uden udtrykkelig tilladelse.',
+            'content' => 'Alt indhold på Shadow Files, herunder sagsdokumenter, analyser og bevisbilleder, er beskyttet af ophavsret. Du må ikke reproducere vores indhold uden udtrykkelig tilladelse.',
         ],
         'user_contributions' => [
             'title' => '4. Brugerbidrag',
@@ -37,7 +37,7 @@ return [
         ],
         'disclaimer' => [
             'title' => '5. Ansvarsfraskrivelse',
-            'content' => 'Crime Chronicles er til informations- og underholdningsformål. Vi garanterer ikke nøjagtigheden af al sagsinformation og opfordrer til uafhængig research.',
+            'content' => 'Shadow Files er til informations- og underholdningsformål. Vi garanterer ikke nøjagtigheden af al sagsinformation og opfordrer til uafhængig research.',
         ],
         'liability' => [
             'title' => '6. Begrænsning af Ansvar',

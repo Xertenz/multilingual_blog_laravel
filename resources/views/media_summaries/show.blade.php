@@ -15,7 +15,7 @@
     <meta property="og:type" content="video.movie">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:locale" content="{{ $media_trans->locale ?? 'en' }}">
-    <meta property="og:site_name" content="Crime Chronicles">
+    <meta property="og:site_name" content="Shadow Files">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $media_trans->meta_title ?? $media_trans->title }}">

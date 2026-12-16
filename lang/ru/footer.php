@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'copyright' => 'Crime Chronicles. Все права защищены.',
+    'copyright' => 'Shadow Files. Все права защищены.',
     'rights' => 'Все права защищены',
     'privacy_policy' => 'Политика конфиденциальности',
     'terms_of_service' => 'Условия использования',
