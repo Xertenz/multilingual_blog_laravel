@@ -51,6 +51,29 @@ class BookTagTranslationController extends Controller
         $tagId = $tag_trans->tag_id ?? $tag_trans->tag->id;
         $published = ContentStatus::PUBLISHED->value;
 
+        $relations = [
+            'book.category' => function ($query) {
+                $query->where('section', 'book')->where('is_active', true);
+            },
+            'book.category.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
+            'book.tags' => function ($query) {
+                $query->where('section', 'book');
+            },
+            'book.tags.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
+            'book.media',
+            'book.author',
+            'media',
+            'author',
+        ];
+
+        if (auth()->check()) {
+            $relations[] = 'book.currentUserReadingProgress';
+        }
+
         $translations = BookTranslation::where('locale', $currentLocale)
             ->where('status', $published)
             ->whereHas('book', function ($query) use ($tagId, $published) {
@@ -60,24 +83,7 @@ class BookTagTranslationController extends Controller
                             ->where('tags.section', 'book');
                     });
             })
-            ->with([
-                'book.category' => function ($query) {
-                    $query->where('section', 'book')->where('is_active', true);
-                },
-                'book.category.translations' => function ($query) use ($currentLocale) {
-                    $query->where('locale', $currentLocale);
-                },
-                'book.tags' => function ($query) {
-                    $query->where('section', 'book');
-                },
-                'book.tags.translations' => function ($query) use ($currentLocale) {
-                    $query->where('locale', $currentLocale);
-                },
-                'book.media',
-                'book.author',
-                'media',
-                'author',
-            ])
+            ->with($relations)
             ->latest()
             ->paginate(12)
             ->withQueryString();

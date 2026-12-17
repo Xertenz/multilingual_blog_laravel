@@ -17,27 +17,33 @@ class BookController extends Controller
         $currentLocale = LaravelLocalization::getCurrentLocale();
         $published = ContentStatus::PUBLISHED->value;
 
+        $relations = [
+            'book.category' => function ($query) {
+                $query->where('section', 'book')->where('is_active', true);
+            },
+            'book.category.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
+            'book.tags' => function ($query) {
+                $query->where('section', 'book');
+            },
+            'book.tags.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
+            'book.media',
+            'media',
+        ];
+
+        if (auth()->check()) {
+            $relations[] = 'book.currentUserReadingProgress';
+        }
+
         $translations = BookTranslation::where('locale', $currentLocale)
             ->where('status', $published)
             ->whereHas('book', function ($query) use ($published) {
                 $query->where('status', $published);
             })
-            ->with([
-                'book.category' => function ($query) {
-                    $query->where('section', 'book')->where('is_active', true);
-                },
-                'book.category.translations' => function ($query) use ($currentLocale) {
-                    $query->where('locale', $currentLocale);
-                },
-                'book.tags' => function ($query) {
-                    $query->where('section', 'book');
-                },
-                'book.tags.translations' => function ($query) use ($currentLocale) {
-                    $query->where('locale', $currentLocale);
-                },
-                'book.media',
-                'media',
-            ])
+            ->with($relations)
             ->latest()
             ->paginate(10);
 

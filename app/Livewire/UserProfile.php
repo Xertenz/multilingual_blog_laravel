@@ -44,9 +44,9 @@ class UserProfile extends Component
         else
             return $category->translations->first();
     }
+
     public function getArticleTrans(object $article)
     {
-
         $article_trans = $article->translations->where('locale', App::getLocale())->first();
         if ($article_trans)
             return $article_trans;

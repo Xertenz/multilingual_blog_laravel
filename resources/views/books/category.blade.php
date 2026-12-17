@@ -86,6 +86,10 @@
                         @endif
                     </div>
 
+                    @if($book)
+                        <x-reading-progress-bar type="book" :model="$book" />
+                    @endif
+
                     <div class="p-4">
                         <div class="text-[11px] text-indigo-400 font-medium mb-1 truncate">
                             {{ __('pages/books/category.by_author', ['author' => $authorName]) }}

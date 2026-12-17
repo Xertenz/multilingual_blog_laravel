@@ -129,6 +129,9 @@
                             </span>
                         </div>
 
+                        <!-- شريط تقدم القراءة مباشرة أسفل الـ thumbnail -->
+                        <x-reading-progress-bar type="article" :model="$article" />
+
                         <!-- محتوى البطاقة -->
                         <div class="p-4">
                             <h2 class="text-base font-bold text-gray-200 group-hover:text-red-500 transition-colors line-clamp-2">

@@ -140,11 +140,19 @@ class ArticleController extends Controller
             ->orderBy('id', 'asc')
             ->first();
 
+        $initialProgress = auth()->check()
+            ? $trans->article->readingProgressPercentFor(auth()->id())
+            : 0;
+
         return view('articles.show', [
             'article_trans'   => $trans,
             'relatedArticles' => $relatedArticles,
             'previousArticle' => $previousArticle,
             'nextArticle'     => $nextArticle,
+
+            'progressType'    => 'article',
+            'progressId'      => $trans->article->id,
+            'initialProgress' => $initialProgress,
         ]);
     }
 }

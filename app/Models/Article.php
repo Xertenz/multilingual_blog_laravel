@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\CaseStatus;
+use App\Models\Concerns\HasReadingProgress;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -17,7 +18,7 @@ use App\Models\Concerns\HasStandardMediaConversions;
 
 class Article extends Model  implements HasMedia
 {
-    use InteractsWithMedia, HasFactory, HasStandardMediaConversions;
+    use InteractsWithMedia, HasFactory, HasStandardMediaConversions, HasReadingProgress;
     //protected $fillable = ['article_category_id', 'user_id', 'label', 'views', 'status'];
     protected $guarded = [];
     protected $casts = [

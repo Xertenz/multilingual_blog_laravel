@@ -105,12 +105,11 @@
                         <!-- صورة المقال -->
                         <div class="relative h-40 w-full overflow-hidden bg-slate-950">
                             <img src="{{ $imageUrl }}"
-                                 alt="{{ $trans->title }}"
-                                 loading="lazy"
-                                 class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 ease-in-out">
+                                alt="{{ $trans->title }}"
+                                loading="lazy"
+                                class="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 ease-in-out">
                             <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
 
-                            <!-- شارة حالة القضية أعلى اليسار -->
                             @if($cardCaseStatus)
                                 <div class="absolute top-3 left-3 z-10">
                                     <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[10px] font-bold border backdrop-blur-md {{ $cardCaseStatus->badgeClasses() }}">
@@ -120,11 +119,13 @@
                                 </div>
                             @endif
 
-                            <!-- شارة التاريخ أعلى اليمين -->
                             <span class="absolute top-3 right-3 z-10 bg-slate-950/85 backdrop-blur-md border border-slate-800 text-gray-300 text-[10px] px-2.5 py-1 rounded-lg">
                                 {{ $trans->created_at->translatedFormat('M j, Y') }}
                             </span>
                         </div>
+
+                        <!-- شريط تقدم القراءة مباشرة أسفل الـ thumbnail -->
+                        <x-reading-progress-bar type="article" :model="$article" />
 
                         <!-- محتوى البطاقة -->
                         <div class="p-4">

@@ -74,6 +74,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContactMessageController;
 use App\Http\Controllers\Front\ContactController;
+use App\Http\Controllers\ReadingProgressController;
 use App\Livewire\Profile\MyCommunityCases;
 
 Route::group([
@@ -191,6 +192,10 @@ Route::group([
     // =========================================================================
     Route::middleware('auth')->group(function () {
 
+        // تقدم القراءة (Reading Progress)
+        Route::post('/reading-progress', [ReadingProgressController::class, 'store'])
+            ->middleware('throttle:60,1')
+            ->name('reading-progress.store');
 
         // قضايا المجتمع الخاصة بالعضو (My Cases)
         Route::get('/profile/cases', MyCommunityCases::class)->name('profile.cases');

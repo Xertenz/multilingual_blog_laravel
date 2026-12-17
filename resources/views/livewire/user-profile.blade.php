@@ -33,11 +33,11 @@
                     </span>
 
                     <span class="px-2.5 py-1 bg-amber-500/10 border border-amber-500/20 text-amber-400 text-xs font-bold rounded flex items-center gap-1">
-                        ⭐ {{ __('Reputation') }}: {{ $user->reputation ?? 0 }}
+                        ⭐ {{ __('pages/user-profile/index.reputation') }}: {{ $user->reputation ?? 0 }}
                     </span>
 
                     <span class="px-2.5 py-1 bg-slate-800/80 border border-slate-700/70 text-slate-300 text-xs font-semibold rounded">
-                        🕵️ {{ __('Solved Cases') }}: {{ $profile?->solved_cases_count ?? 0 }}
+                        🕵️ {{ __('pages/user-profile/index.solved_cases') }}: {{ $profile?->solved_cases_count ?? 0 }}
                     </span>
                 </div>
 
@@ -63,7 +63,7 @@
                                target="_blank"
                                rel="noopener noreferrer nofollow"
                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/70 hover:bg-slate-800 border border-slate-700/60 text-red-400 hover:text-red-300 transition">
-                                🌐 {{ __('Website') }}
+                                🌐 {{ __('pages/user-profile/index.website') }}
                             </a>
                         @endif
 
@@ -81,11 +81,11 @@
                 @endif
 
                 <div class="flex flex-wrap justify-center md:justify-start gap-4 text-xs text-gray-500 pt-1">
-                    <span>{{ __('Joined') }}: {{ $user->created_at->translatedFormat('F Y') }}</span>
+                    <span>{{ __('pages/user-profile/index.joined') }}: {{ $user->created_at->translatedFormat('F Y') }}</span>
                     <span>•</span>
-                    <span>{{ __('Saved Articles') }}: {{ $user->savedArticles->count() }}</span>
+                    <span>{{ __('pages/user-profile/index.saved_articles') }}: {{ $user->savedArticles->count() }}</span>
                     <span>•</span>
-                    <span>{{ __('Case Suggestions') }}: {{ $user->votedSuggestions->count() }}</span>
+                    <span>{{ __('pages/user-profile/index.case_suggestions') }}: {{ $user->votedSuggestions->count() }}</span>
                 </div>
             </div>
         </div>
@@ -94,7 +94,7 @@
         <div class="shrink-0">
             @if(auth()->check() && auth()->id() === $user->id)
                 <a href="{{ route('profile.edit') }}" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold rounded-lg text-gray-200 transition">
-                    {{ __('Edit Profile') }}
+                    {{ __('pages/user-profile/index.edit_profile') }}
                 </a>
             @endif
         </div>
@@ -104,22 +104,22 @@
     <div class="flex border-b border-slate-800 mb-6 gap-6 text-sm font-semibold overflow-x-auto custom-scrollbar">
         <button wire:click="switchTab('articles')"
                 class="pb-3 transition border-b-2 whitespace-nowrap {{ $activeTab === 'articles' ? 'border-red-600 text-red-500' : 'border-transparent text-gray-400 hover:text-white' }}">
-            Saved Articles ({{ $user->savedArticles->count() }})
+            {{ __('pages/user-profile/index.tab_saved_articles') }} ({{ $user->savedArticles->count() }})
         </button>
 
         <button wire:click="switchTab('suggestions')"
                 class="pb-3 transition border-b-2 whitespace-nowrap {{ $activeTab === 'suggestions' ? 'border-red-600 text-red-500' : 'border-transparent text-gray-400 hover:text-white' }}">
-            My Suggestions ({{ $user->votedSuggestions->count() }})
+            {{ __('pages/user-profile/index.tab_my_suggestions') }} ({{ $user->votedSuggestions->count() }})
         </button>
 
         <button wire:click="switchTab('categories')"
                 class="pb-3 transition border-b-2 whitespace-nowrap {{ $activeTab === 'categories' ? 'border-red-600 text-red-500' : 'border-transparent text-gray-400 hover:text-white' }}">
-            Followed Categories ({{ $user->followedArticleCategories->count() }})
+            {{ __('pages/user-profile/index.tab_followed_categories') }} ({{ $user->followedArticleCategories->count() }})
         </button>
 
         <button wire:click="switchTab('comments')"
                 class="pb-3 transition border-b-2 whitespace-nowrap {{ $activeTab === 'comments' ? 'border-red-600 text-red-500' : 'border-transparent text-gray-400 hover:text-white' }}">
-            Activity & Comments ({{ $user->comments->count() }})
+            {{ __('pages/user-profile/index.tab_activity_comments') }} ({{ $user->comments->count() }})
         </button>
     </div>
 
@@ -152,7 +152,7 @@
                         @if($articleTrans)
                             <a href="{{ route('articles.show', ['id' => $articleTrans->id, 'slug' => $articleTrans->slug]) }}"
                                class="inline-flex items-center gap-1.5 px-3 py-2 bg-slate-700/50 hover:bg-red-600 text-gray-200 hover:text-white text-xs font-semibold rounded-lg transition shrink-0">
-                                <span>Read Case</span>
+                                <span>{{ __('pages/user-profile/index.read_case') }}</span>
                                 <svg class="w-3.5 h-3.5 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                                 </svg>
@@ -164,7 +164,7 @@
                         <svg class="w-12 h-12 mx-auto text-slate-700 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"></path>
                         </svg>
-                        <p class="text-gray-500 text-xs italic">No saved articles in your archive yet.</p>
+                        <p class="text-gray-500 text-xs italic">{{ __('pages/user-profile/index.no_saved_articles') }}</p>
                     </div>
                 @endforelse
             </div>
@@ -181,11 +181,11 @@
 
                                 <!-- بادج الحالة -->
                                 @if($suggestion->status === 'pending')
-                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-amber-950/60 text-amber-400 border border-amber-800/40 rounded-md">Pending</span>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-amber-950/60 text-amber-400 border border-amber-800/40 rounded-md">{{ __('pages/user-profile/index.status_pending') }}</span>
                                 @elseif($suggestion->status === 'approved')
-                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-blue-950/60 text-blue-400 border border-blue-800/40 rounded-md">In Research</span>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-blue-950/60 text-blue-400 border border-blue-800/40 rounded-md">{{ __('pages/user-profile/index.status_approved') }}</span>
                                 @elseif($suggestion->status === 'written')
-                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-emerald-950/60 text-emerald-400 border border-emerald-800/40 rounded-md">Investigated</span>
+                                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-emerald-950/60 text-emerald-400 border border-emerald-800/40 rounded-md">{{ __('pages/user-profile/index.status_written') }}</span>
                                 @endif
 
                                 <span class="px-1.5 py-0.5 text-[9px] font-bold bg-slate-800 text-gray-400 border border-slate-700 rounded uppercase">
@@ -211,7 +211,7 @@
                         <svg class="w-12 h-12 mx-auto text-slate-700 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
-                        <p class="text-gray-500 text-xs italic">You haven't submitted any case suggestions yet.</p>
+                        <p class="text-gray-500 text-xs italic">{{ __('pages/user-profile/index.no_suggestions') }}</p>
                     </div>
                 @endforelse
             </div>
@@ -238,7 +238,7 @@
                                 <h4 class="text-xs font-bold text-white group-hover:text-red-400 transition uppercase tracking-wide">
                                     {{ $catTrans?->name ?? $category->label }}
                                 </h4>
-                                <span class="text-[10px] text-gray-500">Following Category</span>
+                                <span class="text-[10px] text-gray-500">{{ __('pages/user-profile/index.following_category') }}</span>
                             </div>
                         </div>
 
@@ -253,7 +253,7 @@
                     </div>
                 @empty
                     <div class="text-center py-12 col-span-2">
-                        <p class="text-gray-500 text-xs italic">Not following any categories yet.</p>
+                        <p class="text-gray-500 text-xs italic">{{ __('pages/user-profile/index.no_followed_categories') }}</p>
                     </div>
                 @endforelse
             </div>
@@ -280,7 +280,7 @@
                                     <div class="flex items-center justify-between">
                                         <a href="{{ route('articles.show', ['id' => $articleTrans->id, 'slug' => $articleTrans->slug]) }}#comment-{{ $comment->id }}"
                                            class="text-red-400 hover:text-red-300 font-semibold inline-flex items-center gap-1 transition">
-                                            <span>💬 On Article Case: {{ $articleTrans->title }}</span>
+                                            <span>💬 {{ __('pages/user-profile/index.on_article_case') }} {{ $articleTrans->title }}</span>
                                             <svg class="w-3 h-3 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                                             </svg>
@@ -298,7 +298,7 @@
                                 <div class="flex items-center justify-between">
                                     <a href="{{ route('community.cases.show', ['id' => $case->id, 'slug' => $case->slug]) }}#comment-{{ $comment->id }}"
                                        class="text-emerald-400 hover:text-emerald-300 font-semibold inline-flex items-center gap-1 transition">
-                                        <span>🔍 On Detective Board Case: {{ $case->title }}</span>
+                                        <span>🔍 {{ __('pages/user-profile/index.on_detective_board_case') }} {{ $case->title }}</span>
                                         <svg class="w-3 h-3 rtl:rotate-180" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                                         </svg>
@@ -324,7 +324,7 @@
                         <svg class="w-12 h-12 mx-auto text-slate-700 mb-3" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.129.166 2.27.293 3.423.379.35.026.67.21.865.501L12 21l2.755-4.133a1.14 1.14 0 01.865-.501 48.172 48.172 0 003.423-.379c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z"></path>
                         </svg>
-                        <p class="text-gray-500 text-xs italic">No activity or comments recorded yet.</p>
+                        <p class="text-gray-500 text-xs italic">{{ __('pages/user-profile/index.no_activity') }}</p>
                     </div>
                 @endforelse
             </div>

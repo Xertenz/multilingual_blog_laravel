@@ -98,5 +98,29 @@
         --}}
         @include('partials.report-modal')
 
+
+        {{-- The progress bar of the reading completion for the non-registered user --}}
+        @guest
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                document.querySelectorAll('[data-progress-bar]').forEach(function (bar) {
+                    const type = bar.dataset.progressType;
+                    const id = bar.dataset.progressId;
+                    const fill = bar.querySelector('[data-progress-fill]');
+                    if (!type || !id || !fill) return;
+
+                    try {
+                        const saved = Number(localStorage.getItem(`reading_progress:${type}:${id}`) || 0);
+                        if (!Number.isNaN(saved) && saved > 0) {
+                            const clamped = Math.max(0, Math.min(100, saved));
+                            bar.setAttribute('data-initial-progress', String(clamped));
+                            fill.style.width = clamped + '%';
+                            fill.style.backgroundColor = clamped >= 100 ? '#10b981' : '#ef4444';
+                        }
+                    } catch (e) {}
+                });
+            });
+        </script>
+        @endguest
     </body>
 </html>

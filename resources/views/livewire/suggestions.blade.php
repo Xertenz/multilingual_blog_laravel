@@ -232,23 +232,23 @@
                 <form wire:submit.prevent="saveSuggestion" class="space-y-4">
                     <div>
                         <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('pages/suggestions/index.field_title') }} *</label>
-                        <input type="text" wire:model="title" class="w-full bg-slate-900 border border-slate-800 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-red-600" placeholder="{{ __('pages/suggestions/index.placeholder_title') }}" />
+                        <input type="text" wire:model="title" class="w-full bg-slate-900 border border-slate-800 text-gray-200 text-xs rounded-lg p-3 focus:outline-none focus:border-red-600" placeholder="{{ __('pages/suggestions/index.placeholder_title') }}" />
                         @error('title') <span class="text-rose-500 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-gray-400 mb-1">{{ __('pages/suggestions/index.field_description') }}</label>
-                        <textarea wire:model="description" rows="4" class="w-full bg-slate-900 border border-slate-800 text-gray-200 text-xs rounded-xl p-3 focus:outline-none focus:border-red-600" placeholder="{{ __('pages/suggestions/index.placeholder_description') }}"></textarea>
+                        <textarea wire:model="description" rows="4" class="w-full bg-slate-900 border border-slate-800 text-gray-200 text-xs rounded-lg p-3 focus:outline-none focus:border-red-600" placeholder="{{ __('pages/suggestions/index.placeholder_description') }}"></textarea>
                         @error('description') <span class="text-rose-500 text-[11px] mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
                     <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" wire:click="closeModal" class="px-4 py-2 text-xs font-semibold text-gray-400 hover:text-white bg-slate-900 rounded-xl border border-slate-800 cursor-pointer">
+                        <button type="button" wire:click="closeModal" class="px-4 py-2 text-xs font-semibold text-gray-400 hover:text-white bg-slate-900 rounded-lg border border-slate-800 cursor-pointer">
                             {{ __('pages/suggestions/index.cancel') }}
                         </button>
                         <button type="submit"
                                 wire:loading.attr="disabled"
-                                class="px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 rounded-xl shadow-lg shadow-red-900/30 cursor-pointer">
+                                class="px-4 py-2 text-xs font-bold text-white bg-red-600 hover:bg-red-700 disabled:opacity-50 rounded-lg shadow-lg shadow-red-900/30 cursor-pointer">
                             {{ $editingSuggestionId ? __('pages/suggestions/index.save_changes') : __('pages/suggestions/index.submit_suggestion') }}
                         </button>
                     </div>

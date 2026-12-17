@@ -159,7 +159,7 @@
         </header>
 
         <!-- محتوى المقال الرئيسي -->
-        <article class="article-body first-letter:uppercase article-description text-gray-200 leading-relaxed mb-8">
+        <article id="articleBody" class="article-body first-letter:uppercase article-description text-gray-200 leading-relaxed mb-8">
             @if($article_trans->article)
                 {!! \App\Support\ArticleContentRenderer::render($article_trans->description, $article_trans->article, $currentLocale ?? app()->getLocale()) !!}
             @else
@@ -183,7 +183,7 @@
             @endphp
 
             @if($visibleEvents->isNotEmpty())
-                <section class="mt-8 bg-[#0f1526] border border-slate-800 rounded-xl p-6 space-y-6 shadow-md">
+                <section id="articleTimeline" class="mt-8 bg-[#0f1526] border border-slate-800 rounded-xl p-6 space-y-6 shadow-md">
                     <div class="flex items-center justify-between border-b border-slate-800/80 pb-3">
                         <h2 class="text-base sm:text-lg font-bold text-white flex items-center gap-2.5">
                             <span class="w-2 h-2 bg-red-600 rounded-sm"></span>
@@ -504,5 +504,129 @@
             }, 150);
         });
     });
+
+
+
+
+
+
+
+    (function () {
+        const config = {
+            type: @json($progressType ?? 'article'),
+            id: @json($progressId ?? ($article_trans->article->id ?? null)),
+            initialProgress: @json($initialProgress ?? 0),
+            isAuthenticated: @json(auth()->check()),
+            endpoint: @json(route('reading-progress.store')),
+            csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+        };
+
+        const guestStorageKey = `reading_progress:${config.type}:${config.id}`;
+        let maxProgress = Number(config.initialProgress) || 0;
+        let lastSentProgress = maxProgress;
+        let sendTimer = null;
+
+        if (!config.isAuthenticated) {
+            try {
+                const savedGuest = Number(localStorage.getItem(guestStorageKey) || 0);
+                if (!Number.isNaN(savedGuest) && savedGuest > maxProgress) {
+                    maxProgress = savedGuest;
+                    lastSentProgress = savedGuest;
+                }
+            } catch (e) {}
+        }
+
+        function computeScrollPercent() {
+            const articleEl = document.getElementById('articleBody');
+            if (!articleEl) return 0;
+
+            const timelineEl = document.getElementById('articleTimeline');
+            const endElement = (timelineEl && timelineEl.offsetHeight > 0) ? timelineEl : articleEl;
+
+            const top = articleEl.getBoundingClientRect().top + window.scrollY;
+            const bottom = endElement.getBoundingClientRect().bottom + window.scrollY;
+            const totalHeight = bottom - top;
+
+            if (totalHeight <= 0) return 0;
+
+            // خط القراءة عند 80% من ارتفاع الشاشة ليكون الاكتمال متوافقاً مع وصول نهاية الخط الزمني
+            const readerLine = window.scrollY + (window.innerHeight * 0.8);
+
+            if (readerLine <= top) return 0;
+
+            if (window.scrollY < 50 && bottom > window.innerHeight + 100) {
+                return 0;
+            }
+
+            const percent = Math.round(((readerLine - top) / totalHeight) * 100);
+            return Math.max(0, Math.min(100, percent));
+        }
+
+        function syncProgress() {
+            if (maxProgress <= lastSentProgress) return;
+            if (!config.isAuthenticated) {
+                try {
+                    localStorage.setItem(guestStorageKey, String(maxProgress));
+                    lastSentProgress = maxProgress;
+                } catch (e) {}
+                return;
+            }
+            if (!config.endpoint || !config.csrfToken || !config.id) return;
+
+            console.log('[RP SENDING]', {
+                progress: maxProgress,
+                scrollY: window.scrollY,
+                innerHeight: window.innerHeight,
+            });
+
+            fetch(config.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': config.csrfToken,
+                },
+                body: JSON.stringify({
+                    type: config.type,
+                    id: config.id,
+                    progress: maxProgress,
+                }),
+                keepalive: true,
+            })
+            .then((res) => res.ok ? res.json() : null)
+            .then((data) => {
+                if (data && typeof data.progress_percent === 'number') {
+                    maxProgress = Math.max(maxProgress, data.progress_percent);
+                    lastSentProgress = maxProgress;
+                }
+            })
+            .catch(() => {});
+        }
+
+        const progressBarEl = document.getElementById('readingProgress');
+
+        function onScroll() {
+            const currentPercent = computeScrollPercent();
+            if (progressBarEl) {
+                progressBarEl.style.width = currentPercent + '%';
+            }
+
+            // لا نحفظ أي قيمة قبل أن يمرر المستخدم فعلياً أكثر من 50px
+            if (window.scrollY < 50) return;
+
+            if (currentPercent > maxProgress) {
+                maxProgress = currentPercent;
+            }
+
+            if (maxProgress >= 5 && (maxProgress - lastSentProgress >= 5 || maxProgress >= 95)) {
+                clearTimeout(sendTimer);
+                sendTimer = setTimeout(syncProgress, 250);
+            }
+        }
+
+        window.addEventListener('scroll', onScroll, { passive: true });
+    })();
+
+
 </script>
 @endpush

@@ -199,3 +199,126 @@
 
 </div>
 @endsection
+
+
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const progressType = 'book';
+    const progressId = @json($book->id);
+    const initialProgress = @json(auth()->check() ? (int) $book->readingProgressPercentFor(auth()->id()) : 0);
+    const isAuthenticated = @json(auth()->check());
+    const storageKey = `reading_progress:${progressType}:${progressId}`;
+    const endpointUrl = @json(\Illuminate\Support\Facades\Route::has('reading-progress.store') ? route('reading-progress.store') : url('/reading-progress'));
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+    let maxProgress = Math.max(0, Math.min(100, Number(initialProgress) || 0));
+    let userInteracted = false;
+    let pageReadyForTracking = false;
+    let lastSentProgress = maxProgress;
+    let saveTimer = null;
+
+    if (!isAuthenticated) {
+        try {
+            const localSaved = Number(localStorage.getItem(storageKey) || 0);
+            if (!Number.isNaN(localSaved) && localSaved > maxProgress) {
+                maxProgress = Math.max(0, Math.min(100, localSaved));
+            }
+        } catch (e) {}
+    }
+
+    setTimeout(function () {
+        pageReadyForTracking = true;
+    }, 800);
+
+    const markInteracted = function () {
+        userInteracted = true;
+    };
+
+    window.addEventListener('wheel', markInteracted, { passive: true });
+    window.addEventListener('touchstart', markInteracted, { passive: true });
+    window.addEventListener('keydown', function (e) {
+        if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
+            userInteracted = true;
+        }
+    });
+
+    function computeScrollPercent() {
+        const doc = document.documentElement;
+        const scrollTop = window.scrollY || doc.scrollTop || 0;
+        const scrollHeight = Math.max(
+            doc.scrollHeight,
+            document.body ? document.body.scrollHeight : 0
+        );
+        const clientHeight = window.innerHeight || doc.clientHeight || 0;
+        const scrollable = scrollHeight - clientHeight;
+
+        if (scrollable <= 0) {
+            return 100;
+        }
+
+        const raw = Math.round((scrollTop / scrollable) * 100);
+        return Math.max(0, Math.min(100, raw));
+    }
+
+    function persistProgress(percent, immediate = false) {
+        const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+        if (clamped <= maxProgress && !immediate) {
+            return;
+        }
+        maxProgress = Math.max(maxProgress, clamped);
+
+        try {
+            localStorage.setItem(storageKey, String(maxProgress));
+        } catch (e) {}
+
+        if (!isAuthenticated || !endpointUrl) {
+            return;
+        }
+
+        const sendRequest = function () {
+            if (maxProgress <= lastSentProgress && !immediate) {
+                return;
+            }
+            lastSentProgress = maxProgress;
+
+            fetch(endpointUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({
+                    type: progressType,
+                    readable_type: progressType,
+                    id: progressId,
+                    readable_id: progressId,
+                    progress: maxProgress,
+                    percentage: maxProgress,
+                }),
+            }).catch(function () {});
+        };
+
+        if (immediate) {
+            clearTimeout(saveTimer);
+            sendRequest();
+        } else {
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(sendRequest, 400);
+        }
+    }
+
+    window.addEventListener('scroll', function () {
+        if (!pageReadyForTracking || !userInteracted) {
+            return;
+        }
+        const current = computeScrollPercent();
+        if (current > maxProgress) {
+            persistProgress(current, current >= 100);
+        }
+    }, { passive: true });
+});
+</script>
+@endpush

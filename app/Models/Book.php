@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasReadingProgress;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -14,7 +15,7 @@ use App\Models\Concerns\HasStandardMediaConversions;
 
 class Book extends Model implements HasMedia
 {
-    use InteractsWithMedia, HasStandardMediaConversions;
+    use InteractsWithMedia, HasStandardMediaConversions, HasReadingProgress;
 
     protected $guarded = [];
 

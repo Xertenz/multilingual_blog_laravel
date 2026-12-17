@@ -53,7 +53,7 @@ class ArticleTagTranslationController extends Controller
         $published = ContentStatus::PUBLISHED->value;
         $selectedCaseStatus = CaseStatus::tryFrom((string) $request->query('case_status'));
 
-        $articles = Article::with([
+        $relations = [
             'translations' => function ($query) use ($currentLocale, $published) {
                 $query->where('locale', $currentLocale)->where('status', $published);
             },
@@ -65,7 +65,12 @@ class ArticleTagTranslationController extends Controller
             },
             'media',
             'author',
-        ])
+        ];
+        if (auth()->check()) {
+            $relations[] = 'currentUserReadingProgress';
+        }
+
+        $articles = Article::with($relations)
             ->where('status', $published)
             ->when($selectedCaseStatus, function ($query) use ($selectedCaseStatus) {
                 $query->where('case_status', $selectedCaseStatus->value);

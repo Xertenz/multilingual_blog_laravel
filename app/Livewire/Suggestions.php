@@ -35,8 +35,8 @@ class Suggestions extends Component
     protected function validationAttributes(): array
     {
         return [
-            'title'       => __('pages/suggestions.field_title'),
-            'description' => __('pages/suggestions.field_description'),
+            'title'       => __('pages/suggestions/index.field_title'),
+            'description' => __('pages/suggestions/index.field_description'),
         ];
     }
 
@@ -133,8 +133,8 @@ class Suggestions extends Component
             // Show Sweet Alert
             $this->dispatch('swal', [
                 'icon'  => 'success',
-                'title' => __('pages/suggestions.updated_title'),
-                'text'  => __('pages/suggestions.updated_text'),
+                'title' => __('pages/suggestions/index.updated_title'),
+                'text'  => __('pages/suggestions/index.updated_text'),
             ]);
 
             return;
@@ -153,8 +153,8 @@ class Suggestions extends Component
         // Show Sweet Alert
         $this->dispatch('swal', [
             'icon'  => 'success',
-            'title' => __('pages/suggestions.submitted_title'),
-            'text'  => __('pages/suggestions.submitted_text'),
+            'title' => __('pages/suggestions/index.submitted_title'),
+            'text'  => __('pages/suggestions/index.submitted_text'),
         ]);
     }
 
@@ -177,8 +177,8 @@ class Suggestions extends Component
         $suggestion->delete();
         $this->dispatch('swal', [
             'icon'  => 'success',
-            'title' => __('pages/suggestions.deleted_title'),
-            'text'  => __('pages/suggestions.deleted_text'),
+            'title' => __('pages/suggestions/index.deleted_title'),
+            'text'  => __('pages/suggestions/index.deleted_text'),
         ]);
     }
 
