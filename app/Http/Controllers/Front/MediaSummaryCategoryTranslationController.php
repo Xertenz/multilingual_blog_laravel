@@ -51,7 +51,7 @@ class MediaSummaryCategoryTranslationController extends Controller
         $categoryId = $category_trans->category->id;
         $published = ContentStatus::PUBLISHED->value;
 
-        $summaries = MediaSummaryTranslation::with([
+        $relations = [
             'mediaSummary.media',
             'mediaSummary.category' => function ($query) {
                 $query->where('section', 'media_summary')->where('is_active', true);
@@ -66,7 +66,12 @@ class MediaSummaryCategoryTranslationController extends Controller
                 $query->where('locale', $currentLocale);
             },
             //'mediaSummary.locations.translations',
-        ])
+        ];
+
+        if (auth()->check()) {
+            $relations[] = 'mediaSummary.currentUserReadingProgress';
+        }
+        $summaries = MediaSummaryTranslation::with($relations)
             ->where('locale', $currentLocale)
             ->where('status', $published)
             ->whereHas('mediaSummary', function ($q) use ($categoryId, $published) {

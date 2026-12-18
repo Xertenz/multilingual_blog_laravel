@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ContentStatus;
+use App\Models\Concerns\HasReadingProgress;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -15,7 +16,7 @@ use App\Models\Concerns\HasStandardMediaConversions;
 
 class MediaSummary extends Model implements HasMedia
 {
-    use HasFactory, InteractsWithMedia, HasStandardMediaConversions;
+    use HasFactory, InteractsWithMedia, HasStandardMediaConversions, HasReadingProgress;
 
     protected $guarded = [];
 

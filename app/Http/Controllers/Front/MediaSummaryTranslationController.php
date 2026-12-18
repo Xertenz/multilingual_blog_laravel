@@ -17,7 +17,7 @@ class MediaSummaryTranslationController extends Controller
         $currentLocale = LaravelLocalization::getCurrentLocale();
         $published = ContentStatus::PUBLISHED->value;
 
-        $summaries = MediaSummaryTranslation::with([
+        $relations = [
             'mediaSummary.media',
             'mediaSummary.category' => function ($query) {
                 $query->where('section', 'media_summary')->where('is_active', true);
@@ -32,7 +32,12 @@ class MediaSummaryTranslationController extends Controller
                 $query->where('locale', $currentLocale);
             },
             //'mediaSummary.locations.translations',
-        ])
+        ];
+
+        if (auth()->check()) {
+            $relations[] = 'mediaSummary.currentUserReadingProgress';
+        }
+        $summaries = MediaSummaryTranslation::with($relations)
             ->where('locale', $currentLocale)
             ->where('status', $published)
             ->whereHas('mediaSummary', function ($q) use ($published) {

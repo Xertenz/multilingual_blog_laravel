@@ -21,7 +21,7 @@
         <form method="POST" action="{{ route('verification.send') }}">
             @csrf
 
-            <x-primary-button class="bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-semibold text-xs py-2.5 px-4 rounded-xl border border-red-500/30 shadow-md transition">
+            <x-primary-button class="bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-semibold text-xs py-2.5 px-4 rounded-lg border border-red-500/30 shadow-md transition">
                 {{ __('pages/auth/verify-email.resend') }}
             </x-primary-button>
         </form>

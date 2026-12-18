@@ -33,6 +33,10 @@ class GameController extends Controller
             'game.translations',
         ];
 
+        if (auth()->check()) {
+            $relations[] = 'game.currentUserReadingProgress';
+        }
+
         $games = GameTranslation::with($relations)
             ->where('locale', $currentLocale)
             ->where('status', $published)

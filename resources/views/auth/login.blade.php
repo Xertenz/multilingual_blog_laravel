@@ -21,7 +21,7 @@
         <div>
             <x-input-label for="email" :value="__('pages/auth/login.email')" class="text-xs font-semibold text-slate-300 mb-1" />
             <x-text-input id="email"
-                          class="block mt-1 w-full bg-slate-900/90 border border-slate-700/80 text-white placeholder-slate-500 rounded-xl px-3.5 py-2.5 text-sm focus:border-red-500 focus:ring-red-500/30"
+                          class="block mt-1 w-full bg-slate-900/90 border border-slate-700/80 text-white placeholder-slate-500 rounded-lg px-3.5 py-2.5 text-sm focus:border-red-500 focus:ring-red-500/30"
                           type="email"
                           name="email"
                           :value="old('email')"
@@ -36,7 +36,7 @@
             <x-input-label for="password" :value="__('pages/auth/login.password')" class="text-xs font-semibold text-slate-300 mb-1" />
 
             <x-text-input id="password"
-                          class="block mt-1 w-full bg-slate-900/90 border border-slate-700/80 text-white placeholder-slate-500 rounded-xl px-3.5 py-2.5 text-sm focus:border-red-500 focus:ring-red-500/30"
+                          class="block mt-1 w-full bg-slate-900/90 border border-slate-700/80 text-white placeholder-slate-500 rounded-lg px-3.5 py-2.5 text-sm focus:border-red-500 focus:ring-red-500/30"
                           type="password"
                           name="password"
                           required
@@ -64,7 +64,7 @@
         </div>
 
         <div class="pt-2">
-            <x-primary-button class="w-full justify-center bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-xl border border-red-500/30 shadow-md transition">
+            <x-primary-button class="w-full justify-center bg-red-600 hover:bg-red-700 active:bg-red-800 text-white font-semibold text-xs sm:text-sm py-2.5 px-4 rounded-lg border border-red-500/30 shadow-md transition">
                 {{ __('pages/auth/login.submit') }}
             </x-primary-button>
         </div>
@@ -90,7 +90,7 @@
         <div class="flex flex-col gap-3">
             <!-- Google Login Button -->
             <a href="{{ route('social.redirect', 'google') }}"
-               class="w-full flex items-center justify-center gap-3 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-600 text-slate-200 font-semibold text-xs py-2.5 px-4 rounded-xl transition">
+               class="w-full flex items-center justify-center gap-3 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-slate-600 text-slate-200 font-semibold text-xs py-2.5 px-4 rounded-lg transition">
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
                     <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.6 2.8C6.1 7.2 8.8 5 12 5z"/>
                     <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.7-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>

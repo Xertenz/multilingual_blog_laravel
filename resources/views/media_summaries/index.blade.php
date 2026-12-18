@@ -67,7 +67,12 @@
                                 ★ {{ $mediaObj->imdb_rating }}
                             </span>
                         @endif
+
                     </div>
+
+                    @if($mediaObj)
+                        <x-reading-progress-bar type="media_summary" :model="$mediaObj" />
+                    @endif
 
                     <div class="p-4">
                         <h2 class="text-base font-bold text-gray-200 group-hover:text-red-500 transition-colors line-clamp-2">

@@ -52,8 +52,6 @@
     $mediaAuthor = $media_trans->author ?? $mediaSummaryModel?->user;
 @endphp
 
-    <div class="reading-progress" id="readingProgress"></div>
-
     <div class="container mx-auto px-4 py-12 max-w-3xl">
         <header class="mb-8 pb-6 border-b border-slate-800">
             <div class="flex items-center gap-2 mb-4 flex-wrap">
@@ -211,36 +209,116 @@
 @endsection
 
 @push('scripts')
-<script>
-    window.addEventListener('scroll', function() {
-        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const scrolled = (winScroll / height) * 100;
-        document.getElementById('readingProgress').style.width = scrolled + '%';
-    });
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const progressType = 'media_summary';
+            const progressId = @json($mediaSummaryModel?->id);
+            const initialProgress = @json((auth()->check() && $mediaSummaryModel && method_exists($mediaSummaryModel, 'readingProgressPercentFor')) ? (int) $mediaSummaryModel->readingProgressPercentFor(auth()->id()) : 0);
+            const isAuthenticated = @json(auth()->check());
+            const storageKey = `reading_progress:${progressType}:${progressId}`;
+            const endpointUrl = @json(\Illuminate\Support\Facades\Route::has('reading-progress.store') ? route('reading-progress.store') : url('/reading-progress'));
+            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-    function shareOnTwitter() {
-        const url = encodeURIComponent(window.location.href);
-        const text = encodeURIComponent(@json($media_trans->title));
-        window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
-    }
+            if (!progressId) return;
 
-    function shareOnFacebook() {
-        const url = encodeURIComponent(window.location.href);
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
-    }
+            let maxProgress = Math.max(0, Math.min(100, Number(initialProgress) || 0));
+            let userInteracted = false;
+            let pageReadyForTracking = false;
+            let lastSentProgress = maxProgress;
+            let saveTimer = null;
 
-    function copyLink() {
-        navigator.clipboard.writeText(window.location.href).then(() => {
-            if (typeof window.showToast === 'function') {
-                window.showToast({
-                    icon: 'success',
-                    title: @json(__('pages/media-summaries/show.copied_title')),
-                    text: @json(__('pages/media-summaries/show.copied_text')),
-                });
+            if (!isAuthenticated) {
+                try {
+                    const localSaved = Number(localStorage.getItem(storageKey) || 0);
+                    if (!Number.isNaN(localSaved) && localSaved > maxProgress) {
+                        maxProgress = Math.max(0, Math.min(100, localSaved));
+                    }
+                } catch (e) {}
             }
-        });
-    }
 
-</script>
+            setTimeout(function () { pageReadyForTracking = true; }, 800);
+
+            const markInteracted = function () { userInteracted = true; };
+            window.addEventListener('wheel', markInteracted, { passive: true });
+            window.addEventListener('touchstart', markInteracted, { passive: true });
+            window.addEventListener('keydown', function (e) {
+                if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', ' '].includes(e.key)) {
+                    userInteracted = true;
+                }
+            });
+
+            function computeScrollPercent() {
+                const doc = document.documentElement;
+                const scrollTop = window.scrollY || doc.scrollTop || 0;
+                const scrollHeight = Math.max(doc.scrollHeight, document.body ? document.body.scrollHeight : 0);
+                const clientHeight = window.innerHeight || doc.clientHeight || 0;
+                const scrollable = scrollHeight - clientHeight;
+                if (scrollable <= 0) return 100;
+                return Math.max(0, Math.min(100, Math.round((scrollTop / scrollable) * 100)));
+            }
+
+            function persistProgress(percent, immediate = false) {
+                const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+                if (clamped <= maxProgress && !immediate) return;
+                maxProgress = Math.max(maxProgress, clamped);
+
+                try { localStorage.setItem(storageKey, String(maxProgress)); } catch (e) {}
+
+                if (!isAuthenticated || !endpointUrl) return;
+
+                const sendRequest = function () {
+                    if (maxProgress <= lastSentProgress && !immediate) return;
+                    lastSentProgress = maxProgress;
+
+                    fetch(endpointUrl, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify({
+                            type: progressType,
+                            readable_type: progressType,
+                            id: progressId,
+                            readable_id: progressId,
+                            progress: maxProgress,
+                            percentage: maxProgress,
+                        }),
+                    }).catch(function () {});
+                };
+
+                clearTimeout(saveTimer);
+                if (immediate) sendRequest();
+                else saveTimer = setTimeout(sendRequest, 400);
+            }
+
+            window.addEventListener('scroll', function () {
+                if (!pageReadyForTracking || !userInteracted) return;
+                const current = computeScrollPercent();
+                if (current > maxProgress) persistProgress(current, current >= 100);
+            }, { passive: true });
+        });
+
+        function shareOnTwitter() {
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent(@json($media_trans->title));
+            window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
+        }
+        function shareOnFacebook() {
+            const url = encodeURIComponent(window.location.href);
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+        }
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                if (typeof window.showToast === 'function') {
+                    window.showToast({
+                        icon: 'success',
+                        title: @json(__('pages/media-summaries/show.copied_title')),
+                        text: @json(__('pages/media-summaries/show.copied_text')),
+                    });
+                }
+            });
+        }
+    </script>
 @endpush

@@ -69,6 +69,10 @@
                             @endif
                         </div>
 
+                        @if($game)
+                            <x-reading-progress-bar type="game" :model="$game" />
+                        @endif
+
                         <div class="p-4">
                             <div class="text-[11px] text-indigo-400 font-medium mb-1 truncate">
                                 {{ $game?->developer ?? __('pages/games/category.unknown_studio') }}
