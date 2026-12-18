@@ -412,221 +412,112 @@
 @endsection
 
 @push('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-    window.addEventListener('scroll', function() {
-        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
-        const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-        const scrolled = (winScroll / height) * 100;
-        document.getElementById('readingProgress').style.width = scrolled + '%';
-    });
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        function shareOnTwitter() {
+            const url = encodeURIComponent(window.location.href);
+            const text = encodeURIComponent(@json($article_trans->title));
+            window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
+        }
 
-    function shareOnTwitter() {
-        const url = encodeURIComponent(window.location.href);
-        const text = encodeURIComponent(@json($article_trans->title));
-        window.open(`https://twitter.com/intent/tweet?url=${url}&text=${text}`, '_blank');
-    }
+        function shareOnFacebook() {
+            const url = encodeURIComponent(window.location.href);
+            window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
+        }
 
-    function shareOnFacebook() {
-        const url = encodeURIComponent(window.location.href);
-        window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank');
-    }
-
-    function copyLink() {
-        navigator.clipboard.writeText(window.location.href).then(() => {
-            if (typeof window.showToast === 'function') {
-                window.showToast({
-                    icon: 'success',
-                    title: @json(__('pages/articles/show.copied_title')),
-                    text: @json(__('pages/articles/show.copied_text')),
-                });
-            }
-        });
-    }
-
-    document.addEventListener("DOMContentLoaded", function() {
-        if (window.location.hash) {
-            let targetElement = document.querySelector(window.location.hash);
-
-            setTimeout(() => {
-                targetElement = document.querySelector(window.location.hash);
-                if (targetElement) {
-                    targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                    targetElement.classList.add('ring-2', 'ring-red-500', 'transition', 'duration-500');
-                    setTimeout(() => {
-                        targetElement.classList.remove('ring-2', 'ring-red-500');
-                    }, 2500);
+        function copyLink() {
+            navigator.clipboard.writeText(window.location.href).then(() => {
+                if (typeof window.showToast === 'function') {
+                    window.showToast({
+                        icon: 'success',
+                        title: @json(__('pages/articles/show.copied_title')),
+                        text: @json(__('pages/articles/show.copied_text')),
+                    });
                 }
-            }, 400);
+            });
         }
 
-        if (typeof L === 'undefined') {
-            console.warn('Leaflet is not loaded on this page.');
-            return;
-        }
+        document.addEventListener("DOMContentLoaded", function() {
+            if (window.location.hash) {
+                let targetElement = document.querySelector(window.location.hash);
 
-        document.querySelectorAll('[data-inline-location-map]').forEach(function (el) {
-            if (el.dataset.initialized === '1') return;
-            el.dataset.initialized = '1';
-
-            var mapId = el.dataset.mapId;
-            var lat = parseFloat(el.dataset.lat);
-            var lng = parseFloat(el.dataset.lng);
-            var title = el.dataset.title || '';
-            var zoom = parseInt(el.dataset.zoom, 10);
-            if (isNaN(zoom)) {
-                zoom = 5;
+                setTimeout(() => {
+                    targetElement = document.querySelector(window.location.hash);
+                    if (targetElement) {
+                        targetElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        targetElement.classList.add('ring-2', 'ring-red-500', 'transition', 'duration-500');
+                        setTimeout(() => {
+                            targetElement.classList.remove('ring-2', 'ring-red-500');
+                        }, 2500);
+                    }
+                }, 400);
             }
 
-            if (!mapId || isNaN(lat) || isNaN(lng)) return;
-
-            var inlineMap = L.map(mapId, {
-                scrollWheelZoom: true,
-                dragging: true,
-                touchZoom: true,
-                doubleClickZoom: true,
-                boxZoom: true,
-                zoomControl: true
-            }).setView([lat, lng], zoom);
-
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '© OpenStreetMap'
-            }).addTo(inlineMap);
-
-            var marker = L.marker([lat, lng]).addTo(inlineMap);
-            if (title) {
-                marker.bindPopup('<strong>' + title + '</strong>');
-            }
-
-            setTimeout(function () {
-                inlineMap.invalidateSize();
-            }, 150);
-        });
-    });
-
-
-
-
-
-
-
-    (function () {
-        const config = {
-            type: @json($progressType ?? 'article'),
-            id: @json($progressId ?? ($article_trans->article->id ?? null)),
-            initialProgress: @json($initialProgress ?? 0),
-            isAuthenticated: @json(auth()->check()),
-            endpoint: @json(route('reading-progress.store')),
-            csrfToken: document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
-        };
-
-        const guestStorageKey = `reading_progress:${config.type}:${config.id}`;
-        let maxProgress = Number(config.initialProgress) || 0;
-        let lastSentProgress = maxProgress;
-        let sendTimer = null;
-
-        if (!config.isAuthenticated) {
-            try {
-                const savedGuest = Number(localStorage.getItem(guestStorageKey) || 0);
-                if (!Number.isNaN(savedGuest) && savedGuest > maxProgress) {
-                    maxProgress = savedGuest;
-                    lastSentProgress = savedGuest;
-                }
-            } catch (e) {}
-        }
-
-        function computeScrollPercent() {
-            const articleEl = document.getElementById('articleBody');
-            if (!articleEl) return 0;
-
-            const timelineEl = document.getElementById('articleTimeline');
-            const endElement = (timelineEl && timelineEl.offsetHeight > 0) ? timelineEl : articleEl;
-
-            const top = articleEl.getBoundingClientRect().top + window.scrollY;
-            const bottom = endElement.getBoundingClientRect().bottom + window.scrollY;
-            const totalHeight = bottom - top;
-
-            if (totalHeight <= 0) return 0;
-
-            // خط القراءة عند 80% من ارتفاع الشاشة ليكون الاكتمال متوافقاً مع وصول نهاية الخط الزمني
-            const readerLine = window.scrollY + (window.innerHeight * 0.8);
-
-            if (readerLine <= top) return 0;
-
-            if (window.scrollY < 50 && bottom > window.innerHeight + 100) {
-                return 0;
-            }
-
-            const percent = Math.round(((readerLine - top) / totalHeight) * 100);
-            return Math.max(0, Math.min(100, percent));
-        }
-
-        function syncProgress() {
-            if (maxProgress <= lastSentProgress) return;
-            if (!config.isAuthenticated) {
-                try {
-                    localStorage.setItem(guestStorageKey, String(maxProgress));
-                    lastSentProgress = maxProgress;
-                } catch (e) {}
+            if (typeof L === 'undefined') {
+                console.warn('Leaflet is not loaded on this page.');
                 return;
             }
-            if (!config.endpoint || !config.csrfToken || !config.id) return;
 
-            console.log('[RP SENDING]', {
-                progress: maxProgress,
-                scrollY: window.scrollY,
-                innerHeight: window.innerHeight,
-            });
+            document.querySelectorAll('[data-inline-location-map]').forEach(function (el) {
+                if (el.dataset.initialized === '1') return;
+                el.dataset.initialized = '1';
 
-            fetch(config.endpoint, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': config.csrfToken,
-                },
-                body: JSON.stringify({
-                    type: config.type,
-                    id: config.id,
-                    progress: maxProgress,
-                }),
-                keepalive: true,
-            })
-            .then((res) => res.ok ? res.json() : null)
-            .then((data) => {
-                if (data && typeof data.progress_percent === 'number') {
-                    maxProgress = Math.max(maxProgress, data.progress_percent);
-                    lastSentProgress = maxProgress;
+                var mapId = el.dataset.mapId;
+                var lat = parseFloat(el.dataset.lat);
+                var lng = parseFloat(el.dataset.lng);
+                var title = el.dataset.title || '';
+                var zoom = parseInt(el.dataset.zoom, 10);
+                if (isNaN(zoom)) {
+                    zoom = 5;
                 }
-            })
-            .catch(() => {});
-        }
 
-        const progressBarEl = document.getElementById('readingProgress');
+                if (!mapId || isNaN(lat) || isNaN(lng)) return;
 
-        function onScroll() {
-            const currentPercent = computeScrollPercent();
-            if (progressBarEl) {
-                progressBarEl.style.width = currentPercent + '%';
-            }
+                var inlineMap = L.map(mapId, {
+                    scrollWheelZoom: true,
+                    dragging: true,
+                    touchZoom: true,
+                    doubleClickZoom: true,
+                    boxZoom: true,
+                    zoomControl: true
+                }).setView([lat, lng], zoom);
 
-            // لا نحفظ أي قيمة قبل أن يمرر المستخدم فعلياً أكثر من 50px
-            if (window.scrollY < 50) return;
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap'
+                }).addTo(inlineMap);
 
-            if (currentPercent > maxProgress) {
-                maxProgress = currentPercent;
-            }
+                var marker = L.marker([lat, lng]).addTo(inlineMap);
+                if (title) {
+                    marker.bindPopup('<strong>' + title + '</strong>');
+                }
 
-            if (maxProgress >= 5 && (maxProgress - lastSentProgress >= 5 || maxProgress >= 95)) {
-                clearTimeout(sendTimer);
-                sendTimer = setTimeout(syncProgress, 250);
-            }
-        }
+                setTimeout(function () {
+                    inlineMap.invalidateSize();
+                }, 150);
+            });
+        });
 
-        window.addEventListener('scroll', onScroll, { passive: true });
-    })();
+    </script>
+    @php
+    $articleModel = $article_trans->article ?? null;
+    $trackerInitial = (auth()->check() && $articleModel && method_exists($articleModel, 'readingProgressPercentFor'))
+        ? (int) $articleModel->readingProgressPercentFor(auth()->id())
+        : (int) ($initialProgress ?? 0);
+    @endphp
 
+    <div
+        data-reading-tracker
+        data-type="article"
+        data-id="{{ $articleModel?->id }}"
+        data-initial-progress="{{ $trackerInitial }}"
+        data-authenticated="{{ auth()->check() ? '1' : '0' }}"
+        data-endpoint="{{ \Illuminate\Support\Facades\Route::has('reading-progress.store') ? route('reading-progress.store') : url('/reading-progress') }}"
+        data-mode="article"
+        data-progress-bar-id="readingProgress"
+        data-body-id="articleBody"
+        data-timeline-id="articleTimeline">
+    </div>
 
-</script>
+    @vite(['resources/js/components/reading-tracker.js'])
 @endpush
