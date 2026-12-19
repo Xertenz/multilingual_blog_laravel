@@ -226,10 +226,12 @@
         @endif
 
         <!-- الأسئلة الشائعة (FAQ) -->
-        <x-faq-section
-            :faqs="$article_trans->faqs"
-            :title="__('pages/articles/show.faq')"
-        />
+        @if ($article_trans?->faqs)
+            <x-faq-section
+                :faqs="$article_trans->faqs"
+                :title="__('pages/articles/show.faq')"
+            />
+        @endif
 
         <!-- أدوات التفاعل والبيانات السفلية -->
         <div class="mt-12 bg-[#0f1526] border border-slate-800 rounded-xl p-6 space-y-6">

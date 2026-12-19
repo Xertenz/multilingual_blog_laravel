@@ -195,10 +195,12 @@
     </div>
 
     <!-- الأسئلة الشائعة -->
-    <x-faq-section
-        :faqs="$translation?->faqs"
-        :title="__('pages/books/show.faq')"
-    />
+    @if ($translation?->faqs)
+        <x-faq-section
+            :faqs="$translation->faqs"
+            :title="__('pages/books/show.faq')"
+        />
+    @endif
 
     <!-- قسم التعليقات والنقاشات الموحد لملخص الكتاب -->
     <livewire:comments-section :model="$book" />
