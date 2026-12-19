@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\MediaSummary;
 use App\Models\MediaSummaryTranslation;
 use App\Services\ContentNotificationDispatcher;
+use App\Traits\SanitizesFaqs;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -16,6 +17,8 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class MediaSummaryTranslationController extends Controller
 {
+    use SanitizesFaqs;
+
     public function create(Request $request, int $media_summary_id)
     {
         if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
@@ -230,34 +233,5 @@ class MediaSummaryTranslationController extends Controller
         $trans->delete();
         return to_route('admin.media-summaries.index')
             ->with('success', 'Media Translation Deleted Successfully.');
-    }
-
-    private function sanitizeFaqs(mixed $faqs): array
-    {
-        if (!is_array($faqs)) {
-            return [];
-        }
-
-        return collect($faqs)
-            ->map(function ($item) {
-                if (!is_array($item)) {
-                    return null;
-                }
-
-                $question = trim((string) ($item['question'] ?? ''));
-                $answer   = trim((string) ($item['answer'] ?? ''));
-
-                if ($question === '' && $answer === '') {
-                    return null;
-                }
-
-                return [
-                    'question' => $question,
-                    'answer'   => $answer,
-                ];
-            })
-            ->filter()
-            ->values()
-            ->all();
     }
 }

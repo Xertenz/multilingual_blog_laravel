@@ -8,6 +8,7 @@ use App\Models\Book;
 use App\Models\Category;
 use App\Models\Tag;
 use App\Services\ContentNotificationDispatcher;
+use App\Traits\SanitizesFaqs;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -17,6 +18,7 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class BookController extends Controller
 {
+    use SanitizesFaqs;
     /**
      * عرض قائمة الكتب في لوحة التحكم
      */
@@ -359,34 +361,5 @@ class BookController extends Controller
                 );
             }
         }
-    }
-
-    private function sanitizeFaqs(mixed $faqs): array
-    {
-        if (!is_array($faqs)) {
-            return [];
-        }
-
-        return collect($faqs)
-            ->map(function ($item) {
-                if (!is_array($item)) {
-                    return null;
-                }
-
-                $question = trim((string) ($item['question'] ?? ''));
-                $answer   = trim((string) ($item['answer'] ?? ''));
-
-                if ($question === '' && $answer === '') {
-                    return null;
-                }
-
-                return [
-                    'question' => $question,
-                    'answer'   => $answer,
-                ];
-            })
-            ->filter()
-            ->values()
-            ->all();
     }
 }

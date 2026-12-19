@@ -7,17 +7,16 @@ use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\ArticleTranslation;
 use App\Services\ContentNotificationDispatcher;
-use DOMDocument;
+use App\Traits\SanitizesFaqs;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
-use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class ArticleTranslationController extends Controller
 {
+    use SanitizesFaqs;
     public function create(Request $request, int $article_id)
     {
         if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
@@ -256,34 +255,5 @@ class ArticleTranslationController extends Controller
 
         $article_trans->delete();
         return to_route('admin.articles.index')->with('success', 'Article Translation Deleted Successfully.');
-    }
-
-    private function sanitizeFaqs(mixed $faqs): array
-    {
-        if (!is_array($faqs)) {
-            return [];
-        }
-
-        return collect($faqs)
-            ->map(function ($item) {
-                if (!is_array($item)) {
-                    return null;
-                }
-
-                $question = trim((string) ($item['question'] ?? ''));
-                $answer = trim((string) ($item['answer'] ?? ''));
-
-                if ($question === '' && $answer === '') {
-                    return null;
-                }
-
-                return [
-                    'question' => $question,
-                    'answer'   => $answer,
-                ];
-            })
-            ->filter()
-            ->values()
-            ->all();
     }
 }

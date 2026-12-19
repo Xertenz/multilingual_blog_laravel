@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Game;
 use App\Models\GameTranslation;
 use App\Services\ContentNotificationDispatcher;
+use App\Traits\SanitizesFaqs;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -15,6 +16,8 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class GameTranslationController extends Controller
 {
+    use SanitizesFaqs;
+
     public function create(Request $request, int $game_id)
     {
         $game = Game::with('translations')->findOrFail($game_id);
@@ -207,34 +210,5 @@ class GameTranslationController extends Controller
 
         $game_trans->delete();
         return redirect()->route('admin.games.index')->with('success', 'Game Translation Deleted Successfully.');
-    }
-
-    private function sanitizeFaqs(mixed $faqs): array
-    {
-        if (!is_array($faqs)) {
-            return [];
-        }
-
-        return collect($faqs)
-            ->map(function ($item) {
-                if (!is_array($item)) {
-                    return null;
-                }
-
-                $question = trim((string) ($item['question'] ?? ''));
-                $answer   = trim((string) ($item['answer'] ?? ''));
-
-                if ($question === '' && $answer === '') {
-                    return null;
-                }
-
-                return [
-                    'question' => $question,
-                    'answer'   => $answer,
-                ];
-            })
-            ->filter()
-            ->values()
-            ->all();
     }
 }
