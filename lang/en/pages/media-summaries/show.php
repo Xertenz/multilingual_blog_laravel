@@ -16,4 +16,5 @@ return [
     'copy_link' => 'Copy Link',
     'copied_title' => 'Copied',
     'copied_text' => 'Link copied to clipboard!',
+    'faq' => 'Frequently Asked Questions',
 ];

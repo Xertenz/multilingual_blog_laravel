@@ -13,4 +13,5 @@ return [
     'written_reviewed_by' => 'كتبها وراجعها',
     'tags_label' => 'الوسوم:',
     'enjoy_review_prompt' => 'هل أعجبتك هذه المراجعة؟',
+    'faq' => 'الأسئلة الشائعة',
 ];

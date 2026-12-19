@@ -31,7 +31,7 @@
                         <img src="{{ $media->getUrl('large') }}"
                              srcset="{{ $media->getUrl('medium') }} 500w, {{ $media->getUrl('large') }} 1000w"
                              sizes="(max-width: 768px) 100vw, 400px"
-                             alt="{{ $translation->title ?? __('pages/books/show.cover_alt') }}"
+                             alt="{{ $translation?->title ?? __('pages/books/show.cover_alt') }}"
                              fetchpriority="high"
                              loading="eager"
                              class="w-full h-full object-cover">
@@ -40,11 +40,11 @@
                     @endif
                 </div>
 
-                @if($translation->affiliate_url)
+                @if($translation?->affiliate_url)
                     <a href="{{ $translation->affiliate_url }}" target="_blank" rel="nofollow noopener"
                        class="w-full flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md transition duration-200">
                         <span>{{ __('pages/books/show.buy_book') }}</span>
-                        @if($translation->price)
+                        @if($translation?->price)
                             <span class="bg-emerald-800/80 px-2 py-0.5 rounded-md text-xs font-semibold">
                                 {{ $translation->currency ?? 'USD' }} {{ $translation->price }}
                             </span>
@@ -193,6 +193,12 @@
         </div>
 
     </div>
+
+    <!-- الأسئلة الشائعة -->
+    <x-faq-section
+        :faqs="$translation?->faqs"
+        :title="__('pages/books/show.faq')"
+    />
 
     <!-- قسم التعليقات والنقاشات الموحد لملخص الكتاب -->
     <livewire:comments-section :model="$book" />

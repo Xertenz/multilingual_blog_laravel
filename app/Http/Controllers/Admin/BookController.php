@@ -81,11 +81,31 @@ class BookController extends Controller
             'translations.*.affiliate_url' => 'nullable|url',
             'translations.*.price'         => 'nullable|numeric|min:0',
             'translations.*.currency'      => 'nullable|string|max:10',
-            'translations.*.slug'          => 'nullable|string|max:255|unique:book_translations,slug',
+            //'translations.*.slug'          => 'nullable|string|max:255|unique:book_translations,slug',
             'translations.*.status'        => ['sometimes', new Enum(ContentStatus::class)],
+
+            'translations.*.faqs'            => 'nullable|array',
+            'translations.*.faqs.*.question' => 'nullable|string|max:500|required_with:translations.*.faqs.*.answer',
+            'translations.*.faqs.*.answer'   => 'nullable|string|max:5000|required_with:translations.*.faqs.*.question',
         ];
 
         $request->validate($rules);
+
+        // التحقق الديناميكي من عدم تكرار الـ slug لكل لغة أثناء الإنشاء
+        if ($request->has('translations')) {
+            foreach ($request->translations as $localeCode => $transData) {
+                if (in_array($localeCode, $validLocales, true) && !empty($transData['slug'])) {
+                    $request->validate([
+                        "translations.{$localeCode}.slug" => [
+                            'nullable',
+                            'string',
+                            'max:255',
+                            Rule::unique('book_translations', 'slug')->where('locale', $localeCode),
+                        ],
+                    ]);
+                }
+            }
+        }
 
         // 2. إنشاء السجل العام للكتاب
         $book = Book::create([
@@ -118,6 +138,8 @@ class BookController extends Controller
                 $slugSource = !empty($transData['slug']) ? $transData['slug'] : $transData['title'];
                 $slug = (string) Str::of($slugSource)->slug('-');
 
+                $cleanFaqs = $this->sanitizeFaqs($transData['faqs'] ?? []);
+
                 $translation = $book->translations()->create([
                     'user_id'       => Auth::id(),
                     'locale'        => $localeCode,
@@ -129,6 +151,7 @@ class BookController extends Controller
                     'price'         => $transData['price'] ?? null,
                     'currency'      => $transData['currency'] ?? 'USD',
                     'status'        => $transData['status'] ?? ContentStatus::DRAFT->value,
+                    'faqs'          => $cleanFaqs ?: null,
                 ]);
 
                 // رفع غلاف خاص لهذه الترجمة
@@ -200,6 +223,10 @@ class BookController extends Controller
             'translations.*.price'         => 'nullable|numeric|min:0',
             'translations.*.currency'      => 'nullable|string|max:10',
             'translations.*.status'        => ['sometimes', new Enum(ContentStatus::class)],
+
+            'translations.*.faqs'            => 'nullable|array',
+            'translations.*.faqs.*.question' => 'nullable|string|max:500|required_with:translations.*.faqs.*.answer',
+            'translations.*.faqs.*.answer'   => 'nullable|string|max:5000|required_with:translations.*.faqs.*.question',
         ];
 
         $request->validate($rules);
@@ -210,7 +237,8 @@ class BookController extends Controller
                 if (!empty($transData['slug'])) {
                     $currentTransId = $book->translations()->where('locale', $localeCode)->value('id');
                     $request->validate([
-                        "translations.{$localeCode}.slug" => "nullable|string|max:255|unique:book_translations,slug,{$currentTransId}",
+                        // "translations.{$localeCode}.slug" => "nullable|string|max:255|unique:book_translations,slug,{$currentTransId}",
+                        "translations.{$localeCode}.slug" => Rule::unique('book_translations', 'slug')->where('locale', $localeCode)->ignore($currentTransId)
                     ]);
                 }
             }
@@ -254,6 +282,8 @@ class BookController extends Controller
                 $slugSource = !empty($transData['slug']) ? $transData['slug'] : $transData['title'];
                 $slug = (string) Str::of($slugSource)->slug('-');
 
+                $cleanFaqs = $this->sanitizeFaqs($transData['faqs'] ?? []);
+
                 $translation = $book->translations()->updateOrCreate(
                     ['locale' => $localeCode],
                     [
@@ -265,6 +295,7 @@ class BookController extends Controller
                         'price'         => $transData['price'] ?? null,
                         'currency'      => $transData['currency'] ?? 'USD',
                         'status'        => $transData['status'] ?? $existingStatuses[$localeCode] ?? ContentStatus::DRAFT->value,
+                        'faqs'          => $cleanFaqs ?: null,
                     ]
                 );
 
@@ -328,5 +359,34 @@ class BookController extends Controller
                 );
             }
         }
+    }
+
+    private function sanitizeFaqs(mixed $faqs): array
+    {
+        if (!is_array($faqs)) {
+            return [];
+        }
+
+        return collect($faqs)
+            ->map(function ($item) {
+                if (!is_array($item)) {
+                    return null;
+                }
+
+                $question = trim((string) ($item['question'] ?? ''));
+                $answer   = trim((string) ($item['answer'] ?? ''));
+
+                if ($question === '' && $answer === '') {
+                    return null;
+                }
+
+                return [
+                    'question' => $question,
+                    'answer'   => $answer,
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
     }
 }

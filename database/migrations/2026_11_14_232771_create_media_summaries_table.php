@@ -38,6 +38,7 @@ return new class extends Migration
             $table->text('meta_description');
             $table->string('status', 20)->default('draft')->index(); // draft, pending, published
             $table->unsignedBigInteger('views')->default(0);
+            $table->json('faqs')->nullable();
             $table->timestamp('notification_sent_at')->nullable();
             $table->timestamps();
 

@@ -22,4 +22,5 @@ return [
     'no_summary' => 'Noch keine Zusammenfassung für diese Sprache bereitgestellt.',
     'tags_heading' => 'Buch-Tags',
     'rate_summary' => 'Diese Zusammenfassung Bewerten',
+    'faq' => 'Häufig gestellte Fragen',
 ];

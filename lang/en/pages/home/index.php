@@ -24,4 +24,6 @@ return [
     'newsletter_desc' => 'Get the latest mysterious cases, summaries, and articles directly to your inbox.',
     'newsletter_email_placeholder' => 'Enter your email address',
     'newsletter_subscribe' => 'Subscribe',
+
+    'reading_progress' => 'Reading progress'
 ];

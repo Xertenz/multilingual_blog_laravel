@@ -17,4 +17,5 @@ return [
     'copy_link' => 'Copier le Lien',
     'copied_title' => 'Copié',
     'copied_text' => 'Lien copié dans le presse-papiers !',
+    'faq' => 'Questions fréquentes',
 ];

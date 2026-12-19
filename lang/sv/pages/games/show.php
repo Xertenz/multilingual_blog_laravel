@@ -14,4 +14,5 @@ return [
     'written_reviewed_by' => 'Skriven och Recenserad Av',
     'tags_label' => 'Taggar:',
     'enjoy_review_prompt' => 'Gillade du denna recension?',
+    'faq' => 'Vanliga frågor',
 ];

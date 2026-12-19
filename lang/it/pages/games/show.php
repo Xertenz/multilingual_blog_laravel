@@ -14,4 +14,5 @@ return [
     'written_reviewed_by' => 'Scritto e Recensito Da',
     'tags_label' => 'Tag:',
     'enjoy_review_prompt' => 'Ti è piaciuta questa recensione?',
+    'faq' => 'Domande frequenti',
 ];

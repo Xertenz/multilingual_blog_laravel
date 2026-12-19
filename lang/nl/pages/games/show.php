@@ -14,4 +14,5 @@ return [
     'written_reviewed_by' => 'Geschreven en Beoordeeld Door',
     'tags_label' => 'Tags:',
     'enjoy_review_prompt' => 'Vond je deze recensie leuk?',
+    'faq' => 'Veelgestelde vragen',
 ];

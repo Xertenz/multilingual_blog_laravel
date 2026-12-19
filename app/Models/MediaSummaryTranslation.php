@@ -12,6 +12,7 @@ class MediaSummaryTranslation extends Model
 
     protected $casts = [
         'status' => ContentStatus::class,
+        'faqs' => 'array'
     ];
 
     public function mediaSummary()

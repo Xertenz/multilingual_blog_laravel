@@ -8,6 +8,7 @@ return [
     'saved' => 'Saved',
     'save' => 'Save',
     'timeline' => 'Timeline',
+    'faq' => 'Frequently Asked Questions',
     'more_in' => 'More in:',
     'follow_category' => 'Follow Category',
     'following' => 'Following',

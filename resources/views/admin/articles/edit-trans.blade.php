@@ -338,6 +338,12 @@
                     </div>
                 </div>
 
+                @include('admin.partials.faqs-repeater', [
+                    'faqs' => $article_trans->faqs ?? [],
+                    'namePrefix' => 'faqs',
+                    'variant' => 'input-field',
+                ])
+
                 <input type="hidden" name="article_id" value="{{$article_trans->article_id}}" />
 
                 <!-- Form Actions -->
@@ -364,6 +370,8 @@
         wrapper-class="article-image-wrapper"
     />
 
+    @vite(['resources/js/components/faqs-repeater.js'])
+
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             if (typeof window.showToast === 'function') {
@@ -389,4 +397,5 @@
             }
         });
     </script>
+
 @endpush

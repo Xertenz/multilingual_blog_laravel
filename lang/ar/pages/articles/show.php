@@ -8,6 +8,7 @@ return [
     'saved' => 'محفوظ',
     'save' => 'حفظ',
     'timeline' => 'التسلسل الزمني',
+    'faq' => 'الأسئلة الشائعة',
     'more_in' => 'المزيد في:',
     'follow_category' => 'متابعة الفئة',
     'following' => 'متابَع',

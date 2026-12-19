@@ -25,4 +25,6 @@ return [
     'newsletter_desc' => 'Ontvang de laatste mysterieuze zaken, samenvattingen en artikelen direct in je inbox.',
     'newsletter_email_placeholder' => 'Voer je e-mailadres in',
     'newsletter_subscribe' => 'Inschrijven',
+
+    'reading_progress' => 'Leesvoortgang'
 ];

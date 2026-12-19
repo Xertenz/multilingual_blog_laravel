@@ -121,6 +121,15 @@ return [
     'no_permission_add_translation' => 'Geen toestemming om vertaling toe te voegen',
     'confirm_delete_article' => 'Weet je zeker dat je dit hoofdartikel en alle bijbehorende vertalingen wilt verwijderen?',
 
+    // FAQ
+    'faqs' => 'Veelgestelde vragen',
+    'add_faq' => 'Vraag toevoegen',
+    'faq_question' => 'Vraag',
+    'faq_answer' => 'Antwoord',
+    'faq_question_placeholder' => 'Schrijf een duidelijke en directe vraag...',
+    'faq_answer_placeholder' => 'Schrijf een kort en nauwkeurig antwoord...',
+    'remove_faq' => 'Verwijderen',
+
     // Toast Alerts
     'toast_success' => 'Gelukt',
     'toast_error' => 'Fout',

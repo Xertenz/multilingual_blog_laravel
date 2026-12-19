@@ -25,4 +25,6 @@ return [
     'newsletter_desc' => 'Ricevi gli ultimi casi misteriosi, riepiloghi e articoli direttamente nella tua casella di posta.',
     'newsletter_email_placeholder' => 'Inserisci il tuo indirizzo email',
     'newsletter_subscribe' => 'Iscriviti',
+
+    'reading_progress' => 'Progresso di lettura'
 ];

@@ -14,4 +14,5 @@ return [
     'written_reviewed_by' => 'Skrevet og Anmeldt Af',
     'tags_label' => 'Tags:',
     'enjoy_review_prompt' => 'Kunne du lide denne anmeldelse?',
+    'faq' => 'Ofte stillede spørgsmål',
 ];

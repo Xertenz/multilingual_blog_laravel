@@ -58,6 +58,10 @@ class GameTranslationController extends Controller
             'affiliate_url'    => 'nullable|url',
             'price'            => 'nullable|numeric|min:0',
             'currency'         => 'nullable|string|max:10',
+
+            'faqs'            => 'nullable|array',
+            'faqs.*.question' => 'nullable|string|max:500|required_with:faqs.*.answer',
+            'faqs.*.answer'   => 'nullable|string|max:5000|required_with:faqs.*.question',
         ]);
 
         // ✅ الكاتب → pending، المحرر/المدير → حسب الاختيار
@@ -69,6 +73,8 @@ class GameTranslationController extends Controller
         $slugSource = trim($request->input('slug')) !== '' ? $request->input('slug') : $request->input('title');
         $finalSlug = (string) Str::of($slugSource)->slug('-');
         $request->merge(['slug' => $finalSlug]);
+
+        $cleanFaqs = $this->sanitizeFaqs($request->input('faqs', []));
 
         $game_trans = GameTranslation::create([
             'game_id'          => $request->game_id,
@@ -83,6 +89,7 @@ class GameTranslationController extends Controller
             'affiliate_url'    => $request->affiliate_url,
             'price'            => $request->price,
             'currency'         => $request->currency ?? 'USD',
+            'faqs'             => $cleanFaqs ?: null,
         ]);
 
         app(ContentNotificationDispatcher::class)->dispatchIfReady(
@@ -140,6 +147,10 @@ class GameTranslationController extends Controller
             'affiliate_url'    => 'nullable|url',
             'price'            => 'nullable|numeric|min:0',
             'currency'         => 'nullable|string|max:10',
+
+            'faqs'            => 'nullable|array',
+            'faqs.*.question' => 'nullable|string|max:500|required_with:faqs.*.answer',
+            'faqs.*.answer'   => 'nullable|string|max:5000|required_with:faqs.*.question',
         ]);
 
         // ✅ الكاتب: التعديل يعيد الحالة إلى pending
@@ -154,6 +165,8 @@ class GameTranslationController extends Controller
         $finalSlug = (string) Str::of($slugSource)->slug('-');
         $request->merge(['slug' => $finalSlug]);
 
+        $cleanFaqs = $this->sanitizeFaqs($request->input('faqs', []));
+
         $game_trans->update([
             'locale'           => $request->locale,
             'slug'             => trim($request->slug),
@@ -165,6 +178,7 @@ class GameTranslationController extends Controller
             'affiliate_url'    => $request->affiliate_url,
             'price'            => $request->price,
             'currency'         => $request->currency ?? 'USD',
+            'faqs'             => $cleanFaqs ?: null,
         ]);
 
         app(ContentNotificationDispatcher::class)->dispatchIfReady(
@@ -193,5 +207,34 @@ class GameTranslationController extends Controller
 
         $game_trans->delete();
         return redirect()->route('admin.games.index')->with('success', 'Game Translation Deleted Successfully.');
+    }
+
+    private function sanitizeFaqs(mixed $faqs): array
+    {
+        if (!is_array($faqs)) {
+            return [];
+        }
+
+        return collect($faqs)
+            ->map(function ($item) {
+                if (!is_array($item)) {
+                    return null;
+                }
+
+                $question = trim((string) ($item['question'] ?? ''));
+                $answer   = trim((string) ($item['answer'] ?? ''));
+
+                if ($question === '' && $answer === '') {
+                    return null;
+                }
+
+                return [
+                    'question' => $question,
+                    'answer'   => $answer,
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
     }
 }

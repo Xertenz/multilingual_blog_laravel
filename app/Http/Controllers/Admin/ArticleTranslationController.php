@@ -80,11 +80,17 @@ class ArticleTranslationController extends Controller
             'description' => "required|string|min:20",
             'meta_title' => "required|string|min:3",
             'meta_description' => "required|string|min:20",
+
+            'faqs' => ['nullable', 'array'],
+            'faqs.*.question' => ['nullable', 'string', 'max:500', 'required_with:faqs.*.answer'],
+            'faqs.*.answer' => ['nullable', 'string', 'max:5000', 'required_with:faqs.*.question'],
+
             'status' => ['sometimes', new Enum(ContentStatus::class)],
         ]);
 
         try {
             // 4. إضافة الترجمة مع تسجيل user_id وحالة الـ status المستقلة لكل لغة
+            $cleanFaqs = $this->sanitizeFaqs($request->input('faqs', []));
             $article_trans = ArticleTranslation::create([
                 'article_id'       => $request->article_id,
                 'user_id'          => $request->user()->id,
@@ -94,6 +100,7 @@ class ArticleTranslationController extends Controller
                 'description'      => trim($request->description),
                 'meta_title'       => trim($request->meta_title),
                 'meta_description' => trim($request->meta_description),
+                'faqs'             => $cleanFaqs ?: null,
                 'views'            => 0,
                 'status'           => $status,
             ]);
@@ -191,10 +198,17 @@ class ArticleTranslationController extends Controller
             'description' => "required|string|min:20",
             'meta_title' => "required|string|min:3",
             'meta_description' => "required|string|min:20",
+
+            'faqs' => ['nullable', 'array'],
+            'faqs.*.question' => ['nullable', 'string', 'max:500', 'required_with:faqs.*.answer'],
+            'faqs.*.answer' => ['nullable', 'string', 'max:5000', 'required_with:faqs.*.question'],
+
             'status' => ['sometimes', new Enum(ContentStatus::class)],
         ]);
 
         try {
+            $cleanFaqs = $this->sanitizeFaqs($request->input('faqs', []));
+
             $article_trans->update([
                 'locale'           => $request->locale,
                 'slug'             => trim($request->slug),
@@ -202,6 +216,7 @@ class ArticleTranslationController extends Controller
                 'description'      => trim($request->description),
                 'meta_title'       => trim($request->meta_title),
                 'meta_description' => trim($request->meta_description),
+                'faqs'             => $cleanFaqs ?: null,
                 'status'           => $status,
             ]);
 
@@ -241,5 +256,34 @@ class ArticleTranslationController extends Controller
 
         $article_trans->delete();
         return to_route('admin.articles.index')->with('success', 'Article Translation Deleted Successfully.');
+    }
+
+    private function sanitizeFaqs(mixed $faqs): array
+    {
+        if (!is_array($faqs)) {
+            return [];
+        }
+
+        return collect($faqs)
+            ->map(function ($item) {
+                if (!is_array($item)) {
+                    return null;
+                }
+
+                $question = trim((string) ($item['question'] ?? ''));
+                $answer = trim((string) ($item['answer'] ?? ''));
+
+                if ($question === '' && $answer === '') {
+                    return null;
+                }
+
+                return [
+                    'question' => $question,
+                    'answer'   => $answer,
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
     }
 }

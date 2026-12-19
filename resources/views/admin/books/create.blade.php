@@ -243,6 +243,15 @@
                                 <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                             @enderror
                         </div>
+
+                        @include('admin.partials.faqs-repeater', [
+                            'faqs' => [],
+                            'namePrefix' => "translations.{$localeCode}.faqs",
+                            'localeLabel' => $upperLocale,
+                            'variant' => 'utility',
+                            'cardClass' => 'pt-3 border-t border-slate-200',
+                            'titleClass' => 'text-xs font-semibold text-slate-600',
+                        ])
                     </div>
                 </div>
             @endforeach
@@ -261,3 +270,7 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+    @vite(['resources/js/components/faqs-repeater.js'])
+@endpush

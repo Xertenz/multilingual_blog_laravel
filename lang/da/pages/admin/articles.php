@@ -121,6 +121,15 @@ return [
     'no_permission_add_translation' => 'Ingen tilladelse til at tilføje oversættelse',
     'confirm_delete_article' => 'Er du sikker på, at du vil slette denne hovedartikel med alle oversatte artikler?',
 
+    // FAQ
+    'faqs' => 'FAQ',
+    'add_faq' => 'Tilføj spørgsmål',
+    'faq_question' => 'Spørgsmål',
+    'faq_answer' => 'Svar',
+    'faq_question_placeholder' => 'Skriv et klart og direkte spørgsmål...',
+    'faq_answer_placeholder' => 'Skriv et kort og præcist svar...',
+    'remove_faq' => 'Fjern',
+
     // Toast Alerts
     'toast_success' => 'Succes',
     'toast_error' => 'Fejl',

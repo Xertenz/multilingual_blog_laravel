@@ -74,9 +74,15 @@ class MediaSummaryTranslationController extends Controller
             'meta_title' => 'required|string|min:3',
             'meta_description' => 'required|string|min:20',
             'status' => ['sometimes', new Enum(ContentStatus::class)],
+
+            'faqs'            => 'nullable|array',
+            'faqs.*.question' => 'nullable|string|max:500|required_with:faqs.*.answer',
+            'faqs.*.answer'   => 'nullable|string|max:5000|required_with:faqs.*.question',
         ]);
 
         try {
+            $cleanFaqs = $this->sanitizeFaqs($request->input('faqs', []));
+
             $trans = MediaSummaryTranslation::create([
                 'media_summary_id' => (int) $request->media_summary_id,
                 'user_id' => Auth::id(),
@@ -88,6 +94,7 @@ class MediaSummaryTranslationController extends Controller
                 'meta_title' => trim($request->meta_title),
                 'meta_description' => trim($request->meta_description),
                 'status' => $status,
+                'faqs' => $cleanFaqs ?: null,
                 'views' => 0,
             ]);
 
@@ -171,9 +178,15 @@ class MediaSummaryTranslationController extends Controller
             'meta_title' => 'required|string|min:3',
             'meta_description' => 'required|string|min:20',
             'status' => ['sometimes', new Enum(ContentStatus::class)],
+
+            'faqs'            => 'nullable|array',
+            'faqs.*.question' => 'nullable|string|max:500|required_with:faqs.*.answer',
+            'faqs.*.answer'   => 'nullable|string|max:5000|required_with:faqs.*.question',
         ]);
 
         try {
+            $cleanFaqs = $this->sanitizeFaqs($request->input('faqs', []));
+
             $trans->update([
                 'locale' => $request->locale,
                 'title' => trim($request->title),
@@ -183,6 +196,7 @@ class MediaSummaryTranslationController extends Controller
                 'meta_title' => trim($request->meta_title),
                 'meta_description' => trim($request->meta_description),
                 'status' => $status,
+                'faqs' => $cleanFaqs ?: null,
             ]);
 
             app(ContentNotificationDispatcher::class)->dispatchIfReady(
@@ -216,5 +230,34 @@ class MediaSummaryTranslationController extends Controller
         $trans->delete();
         return to_route('admin.media-summaries.index')
             ->with('success', 'Media Translation Deleted Successfully.');
+    }
+
+    private function sanitizeFaqs(mixed $faqs): array
+    {
+        if (!is_array($faqs)) {
+            return [];
+        }
+
+        return collect($faqs)
+            ->map(function ($item) {
+                if (!is_array($item)) {
+                    return null;
+                }
+
+                $question = trim((string) ($item['question'] ?? ''));
+                $answer   = trim((string) ($item['answer'] ?? ''));
+
+                if ($question === '' && $answer === '') {
+                    return null;
+                }
+
+                return [
+                    'question' => $question,
+                    'answer'   => $answer,
+                ];
+            })
+            ->filter()
+            ->values()
+            ->all();
     }
 }

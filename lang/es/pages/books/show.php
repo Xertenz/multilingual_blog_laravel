@@ -22,4 +22,5 @@ return [
     'no_summary' => 'Aún no se ha proporcionado un resumen para este idioma.',
     'tags_heading' => 'Etiquetas del Libro',
     'rate_summary' => 'Calificar este resumen',
+    'faq' => 'Preguntas frecuentes',
 ];

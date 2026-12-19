@@ -19,6 +19,7 @@ export default defineConfig({
                 "resources/js/components/sweetalert.js",
                 "resources/js/components/tinymce-gallery-editor.js",
                 "resources/js/components/reading-tracker.js",
+                "resources/js/components/faqs-repeater.js",
             ],
             refresh: true,
         }),

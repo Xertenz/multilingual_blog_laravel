@@ -9,6 +9,7 @@ return [
     'saved' => 'Opgeslagen',
     'save' => 'Opslaan',
     'timeline' => 'Tijdlijn',
+    'faq' => 'Veelgestelde vragen',
     'more_in' => 'Meer in:',
     'follow_category' => 'Categorie Volgen',
     'following' => 'Volgend',

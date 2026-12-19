@@ -148,6 +148,13 @@
                     </div>
                 </div>
 
+                <!-- FAQs -->
+                @include('admin.partials.faqs-repeater', [
+                    'faqs' => $trans->faqs ?? [],
+                    'namePrefix' => 'faqs',
+                    'variant' => 'input-field',
+                ])
+
                 <input type="hidden" name="media_summary_id" value="{{ $mediaSummary->id }}" />
 
                 <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
@@ -168,6 +175,8 @@
         :default-alt="__('pages/admin/media_summaries.gallery_default_alt')"
         wrapper-class="media-summary-image-wrapper"
     />
+
+    @vite(['resources/js/components/faqs-repeater.js'])
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {

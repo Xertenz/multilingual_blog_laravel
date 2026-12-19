@@ -17,4 +17,5 @@ return [
     'copy_link' => 'Kopiera Länk',
     'copied_title' => 'Kopierad',
     'copied_text' => 'Länk kopierad till urklipp!',
+    'faq' => 'Vanliga frågor',
 ];

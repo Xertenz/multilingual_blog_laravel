@@ -42,6 +42,7 @@ return new class extends Migration
             $table->string('affiliate_url')->nullable(); // رابط الأفلييت المخصص لكل منطقة/لغة
             $table->decimal('price', 8, 2)->nullable(); // السعر
             $table->string('currency', 10)->default('USD'); // رمز العملة (USD, SAR, EUR, EGP...)
+            $table->json('faqs')->nullable();
             $table->timestamp('notification_sent_at')->nullable();
 
             $table->timestamps();

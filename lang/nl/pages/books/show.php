@@ -22,4 +22,5 @@ return [
     'no_summary' => 'Nog geen samenvatting beschikbaar voor deze taal.',
     'tags_heading' => 'Boektags',
     'rate_summary' => 'Deze samenvatting beoordelen',
+    'faq' => 'Veelgestelde vragen',
 ];

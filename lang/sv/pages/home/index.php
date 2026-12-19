@@ -25,4 +25,6 @@ return [
     'newsletter_desc' => 'Få de senaste mystiska fallen, sammanfattningarna och artiklarna direkt i din inkorg.',
     'newsletter_email_placeholder' => 'Ange din e-postadress',
     'newsletter_subscribe' => 'Prenumerera',
+
+    'reading_progress' => 'Läsframsteg'
 ];

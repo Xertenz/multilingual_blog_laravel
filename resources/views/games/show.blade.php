@@ -146,6 +146,13 @@
         @endif
     </div>
 
+    @if($game_trans?->faqs)
+        <x-faq-section
+            :faqs="$game_trans->faqs"
+            :title="__('pages/games/show.faq')"
+        />
+    @endif
+
     @if($gameModel)
         <livewire:comments-section :model="$gameModel" />
     @endif

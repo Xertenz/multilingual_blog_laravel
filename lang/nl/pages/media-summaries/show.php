@@ -17,4 +17,5 @@ return [
     'copy_link' => 'Link Kopiëren',
     'copied_title' => 'Gekopieerd',
     'copied_text' => 'Link gekopieerd naar klembord!',
+    'faq' => 'Veelgestelde vragen',
 ];

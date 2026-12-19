@@ -121,6 +121,15 @@ return [
     'no_permission_add_translation' => 'Aucune permission pour ajouter une traduction',
     'confirm_delete_article' => 'Êtes-vous sûr de vouloir supprimer cet article principal avec tous ses articles traduits ?',
 
+    // FAQ
+    'faqs' => 'FAQ',
+    'add_faq' => 'Ajouter une question',
+    'faq_question' => 'Question',
+    'faq_answer' => 'Réponse',
+    'faq_question_placeholder' => 'Saisissez une question claire et directe...',
+    'faq_answer_placeholder' => 'Saisissez une réponse concise et précise...',
+    'remove_faq' => 'Supprimer',
+
     // Toast Alerts
     'toast_success' => 'Succès',
     'toast_error' => 'Erreur',

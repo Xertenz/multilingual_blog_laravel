@@ -13,4 +13,5 @@ return [
     'written_reviewed_by' => 'Written & Reviewed By',
     'tags_label' => 'Tags:',
     'enjoy_review_prompt' => 'Did you enjoy this review?',
+    'faq' => 'Frequently Asked Questions',
 ];

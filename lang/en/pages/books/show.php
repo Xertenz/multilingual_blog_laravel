@@ -21,4 +21,5 @@ return [
     'no_summary' => 'No summary provided for this language yet.',
     'tags_heading' => 'Book Tags',
     'rate_summary' => 'Rate this summary',
+    'faq' => 'Questions fréquentes',
 ];

@@ -120,6 +120,15 @@ return [
     'no_permission_add_translation' => 'Нет прав на добавление перевода',
     'confirm_delete_article' => 'Вы уверены, что хотите удалить эту основную статью вместе со всеми её переводами?',
 
+    // FAQ
+    'faqs' => 'Часто задаваемые вопросы (FAQ)',
+    'add_faq' => 'Добавить вопрос',
+    'faq_question' => 'Вопрос',
+    'faq_answer' => 'Ответ',
+    'faq_question_placeholder' => 'Введите чёткий и прямой вопрос...',
+    'faq_answer_placeholder' => 'Введите краткий и точный ответ...',
+    'remove_faq' => 'Удалить',
+
     // Toast Alerts
     'toast_success' => 'Успешно',
     'toast_error' => 'Ошибка',

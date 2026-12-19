@@ -17,4 +17,5 @@ return [
     'copy_link' => 'Kopier Lenke',
     'copied_title' => 'Kopiert',
     'copied_text' => 'Lenke kopiert til utklippstavlen!',
+    'faq' => 'Ofte stilte spørsmål',
 ];

@@ -9,6 +9,7 @@ return [
     'saved' => 'Gespeichert',
     'save' => 'Speichern',
     'timeline' => 'Zeitleiste',
+    'faq' => 'Häufig gestellte Fragen',
     'more_in' => 'Mehr in:',
     'follow_category' => 'Kategorie Folgen',
     'following' => 'Gefolgt',

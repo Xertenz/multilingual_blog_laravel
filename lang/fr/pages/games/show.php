@@ -14,4 +14,5 @@ return [
     'written_reviewed_by' => 'Écrit et Critiqué Par',
     'tags_label' => 'Étiquettes :',
     'enjoy_review_prompt' => 'Avez-vous apprécié cette critique ?',
+    'faq' => 'Questions fréquentes',
 ];

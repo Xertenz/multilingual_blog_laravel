@@ -8,6 +8,7 @@ use App\Models\BookTranslation;
 use App\Models\Category;
 use App\Models\GameTranslation;
 use App\Models\MediaSummaryTranslation;
+use App\Models\ReadingProgress;
 use Illuminate\Support\Facades\Cache;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
@@ -131,6 +132,31 @@ class HomeController extends Controller
             );
         });
 
-        return view('home', $data);
+        $readingProgress = [];
+        $userId = auth()->id();
+
+        if ($userId) {
+            $articleIds = collect([$data['featuredArticle'] ?? null])
+                ->merge($data['articles'] ?? collect())
+                ->filter()
+                ->pluck('id')
+                ->unique()
+                ->values();
+
+            if ($articleIds->isNotEmpty()) {
+                $readingProgress = ReadingProgress::query()
+                    ->where('user_id', $userId)
+                    ->whereIn('readable_type', ['article', Article::class])
+                    ->whereIn('readable_id', $articleIds)
+                    ->get(['readable_id', 'progress_percent'])
+                    ->groupBy('readable_id')
+                    ->map(fn($rows) => (int) $rows->max('progress_percent'))
+                    ->all();
+            }
+        }
+
+        return view('home', array_merge($data, [
+            'readingProgress' => $readingProgress,
+        ]));
     }
 }

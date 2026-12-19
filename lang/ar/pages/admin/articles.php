@@ -120,6 +120,15 @@ return [
     'no_permission_add_translation' => 'لا تملك صلاحية إضافة ترجمة',
     'confirm_delete_article' => 'هل أنت متأكد من حذف هذا المقال الرئيسي وجميع ترجماته المرتبطة به؟',
 
+    // FAQ
+    'faqs' => 'الأسئلة الشائعة (FAQ)',
+    'add_faq' => 'إضافة سؤال',
+    'faq_question' => 'السؤال',
+    'faq_answer' => 'الإجابة',
+    'faq_question_placeholder' => 'اكتب سؤالاً واضحاً ومباشراً...',
+    'faq_answer_placeholder' => 'اكتب إجابة مختصرة ودقيقة...',
+    'remove_faq' => 'حذف',
+
     // Toast Alerts
     'toast_success' => 'نجاح',
     'toast_error' => 'خطأ',

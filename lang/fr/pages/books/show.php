@@ -22,4 +22,5 @@ return [
     'no_summary' => 'Aucun résumé fourni pour cette langue pour le moment.',
     'tags_heading' => 'Étiquettes du Livre',
     'rate_summary' => 'Évaluer ce résumé',
+    'faq' => 'Questions fréquentes',
 ];

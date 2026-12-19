@@ -13,4 +13,5 @@ return [
     'written_reviewed_by' => 'Автор и обозреватель',
     'tags_label' => 'Теги:',
     'enjoy_review_prompt' => 'Понравился этот обзор?',
+    'faq' => 'Часто задаваемые вопросы',
 ];

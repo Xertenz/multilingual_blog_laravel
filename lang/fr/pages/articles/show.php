@@ -9,6 +9,7 @@ return [
     'saved' => 'Enregistré',
     'save' => 'Enregistrer',
     'timeline' => 'Chronologie',
+    'faq' => 'Questions fréquentes',
     'more_in' => 'Plus dans :',
     'follow_category' => 'Suivre la Catégorie',
     'following' => 'Abonné',

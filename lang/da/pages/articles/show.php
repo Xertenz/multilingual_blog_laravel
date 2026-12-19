@@ -9,6 +9,7 @@ return [
     'saved' => 'Gemt',
     'save' => 'Gem',
     'timeline' => 'Tidslinje',
+    'faq' => 'Ofte stillede spørgsmål',
     'more_in' => 'Mere i:',
     'follow_category' => 'Følg Kategori',
     'following' => 'Følger',

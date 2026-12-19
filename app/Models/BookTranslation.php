@@ -17,6 +17,7 @@ class BookTranslation extends Model implements HasMedia
 
     protected $casts = [
         'status' => \App\Enums\ContentStatus::class,
+        'faqs' => 'array'
     ];
 
     public function author()

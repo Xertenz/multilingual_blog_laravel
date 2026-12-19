@@ -17,4 +17,5 @@ return [
     'copy_link' => 'Copiar Enlace',
     'copied_title' => 'Copiado',
     'copied_text' => '¡Enlace copiado al portapapeles!',
+    'faq' => 'Preguntas frecuentes',
 ];

@@ -120,6 +120,15 @@ return [
     'no_permission_add_translation' => 'No permission to add translation',
     'confirm_delete_article' => 'Are you sure you want to delete this main article with all its translated articles?',
 
+    // FAQ
+    'faqs' => 'FAQs',
+    'add_faq' => 'Add FAQ',
+    'faq_question' => 'Question',
+    'faq_answer' => 'Answer',
+    'faq_question_placeholder' => 'Enter a clear, direct question...',
+    'faq_answer_placeholder' => 'Enter a concise, accurate answer...',
+    'remove_faq' => 'Remove',
+
     // Toast Alerts
     'toast_success' => 'Success',
     'toast_error' => 'Error',

@@ -24,4 +24,6 @@ return [
     'newsletter_desc' => 'احصل على أحدث القضايا الغامضة والملخصات والمقالات مباشرة إلى بريدك الإلكتروني.',
     'newsletter_email_placeholder' => 'أدخل بريدك الإلكتروني',
     'newsletter_subscribe' => 'اشترك الآن',
+
+    'reading_progress' => 'تقدم القراءة'
 ];

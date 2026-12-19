@@ -24,4 +24,6 @@ return [
     'newsletter_desc' => 'Получайте свежие загадочные дела, обзоры и статьи прямо на почту.',
     'newsletter_email_placeholder' => 'Введите ваш email',
     'newsletter_subscribe' => 'Подписаться',
+
+    'reading_progress' => 'Прогресс чтения'
 ];

@@ -17,4 +17,5 @@ return [
     'copy_link' => 'Copiar Link',
     'copied_title' => 'Copiado',
     'copied_text' => 'Link copiado para a área de transferência!',
+    'faq' => 'Perguntas frequentes',
 ];

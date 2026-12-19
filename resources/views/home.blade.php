@@ -9,6 +9,8 @@
 @section('content')
 @php
     $currentLocale = app()->getLocale();
+    $isAuthenticated = auth()->check();
+    $readingProgress = $readingProgress ?? [];
     $resolveCaseStatus = function ($model) {
         $raw = $model?->case_status;
         if ($raw instanceof \App\Enums\CaseStatus) {
@@ -28,6 +30,7 @@
             $featuredCatTrans = $featuredArticle->category?->translations->firstWhere('locale', $currentLocale)
                 ?? $featuredArticle->category?->translations->first();
             $featuredCaseStatus = $resolveCaseStatus($featuredArticle);
+            $featuredProgress = (int) ($readingProgress[$featuredArticle->id] ?? 0);
         @endphp
 
         @if($featuredTrans)
@@ -84,6 +87,25 @@
                             {{ Str::limit(strip_tags($featuredTrans->meta_description ?? $featuredTrans->description), 170) }}
                         </p>
 
+                        @if($featuredProgress > 0 || !$isAuthenticated)
+                            <div
+                                data-reading-progress-bar
+                                data-type="article"
+                                data-id="{{ $featuredArticle->id }}"
+                                data-initial="{{ $featuredProgress }}"
+                                class="space-y-1 {{ $featuredProgress > 0 ? '' : 'hidden' }}">
+                                <div class="flex items-center justify-between text-[11px] text-slate-400">
+                                    <span>{{ __('pages/home/index.reading_progress') }}</span>
+                                    <span data-reading-progress-label>{{ $featuredProgress }}%</span>
+                                </div>
+                                <div class="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden">
+                                    <div data-reading-progress-fill
+                                         class="h-full bg-red-600 transition-all duration-300"
+                                         style="width: {{ $featuredProgress }}%"></div>
+                                </div>
+                            </div>
+                        @endif
+
                         <div class="pt-2 flex items-center justify-between gap-4">
                             <a href="{{ route('articles.show', ['id' => $featuredTrans->id, 'slug' => $featuredTrans->slug]) }}"
                                class="inline-flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold text-xs md:text-sm rounded-xl transition-all shadow-md shadow-red-600/20">
@@ -129,6 +151,7 @@
                             ?? $article->category?->translations->first();
                         $excerpt = $trans?->meta_description ?? $trans?->description ?? '';
                         $cardCaseStatus = $resolveCaseStatus($article);
+                        $cardProgress = (int) ($readingProgress[$article->id] ?? 0);
                     @endphp
 
                     @if($trans)
@@ -185,18 +208,39 @@
                                 </div>
                             </div>
 
-                            <div class="p-4 pt-3 border-t border-slate-800/70 flex items-center justify-between text-xs text-slate-400">
-                                <span class="truncate max-w-[140px]">
-                                    ✍️ {{ $trans->author->name ?? $article->author->name ?? __('pages/home/index.anonymous') }}
-                                </span>
+                            <div class="p-4 pt-3 border-t border-slate-800/70 space-y-2.5">
+                                @if($cardProgress > 0 || !$isAuthenticated)
+                                    <div
+                                        data-reading-progress-bar
+                                        data-type="article"
+                                        data-id="{{ $article->id }}"
+                                        data-initial="{{ $cardProgress }}"
+                                        class="space-y-1 {{ $cardProgress > 0 ? '' : 'hidden' }}">
+                                        <div class="flex items-center justify-between text-[10px] text-slate-400">
+                                            <span>{{ __('pages/home/index.reading_progress') }}</span>
+                                            <span data-reading-progress-label>{{ $cardProgress }}%</span>
+                                        </div>
+                                        <div class="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden">
+                                            <div data-reading-progress-fill
+                                                 class="h-full bg-red-600 transition-all duration-300"
+                                                 style="width: {{ $cardProgress }}%"></div>
+                                        </div>
+                                    </div>
+                                @endif
 
-                                <a href="{{ route('articles.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}"
-                                   class="text-red-500 font-semibold flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
-                                    <span>{{ __('pages/home/index.read_more') }}</span>
-                                    <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
-                                    </svg>
-                                </a>
+                                <div class="flex items-center justify-between text-xs text-slate-400">
+                                    <span class="truncate max-w-[140px]">
+                                        ✍️ {{ $trans->author->name ?? $article->author->name ?? __('pages/home/index.anonymous') }}
+                                    </span>
+
+                                    <a href="{{ route('articles.show', ['id' => $trans->id, 'slug' => $trans->slug]) }}"
+                                       class="text-red-500 font-semibold flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
+                                        <span>{{ __('pages/home/index.read_more') }}</span>
+                                        <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                                        </svg>
+                                    </a>
+                                </div>
                             </div>
                         </article>
                     @endif
@@ -289,3 +333,33 @@
 
 </div>
 @endsection
+
+@push('scripts')
+@unless($isAuthenticated)
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('[data-reading-progress-bar]').forEach(function (bar) {
+        const type = bar.dataset.type;
+        const id = bar.dataset.id;
+        if (!type || !id) return;
+
+        let localPercent = 0;
+        try {
+            const raw = Number(localStorage.getItem(`reading_progress:${type}:${id}`) || 0);
+            if (!Number.isNaN(raw)) {
+                localPercent = Math.max(0, Math.min(100, Math.round(raw)));
+            }
+        } catch (e) {}
+
+        if (localPercent > 0) {
+            bar.classList.remove('hidden');
+            const fill = bar.querySelector('[data-reading-progress-fill]');
+            const label = bar.querySelector('[data-reading-progress-label]');
+            if (fill) fill.style.width = localPercent + '%';
+            if (label) label.textContent = localPercent + '%';
+        }
+    });
+});
+</script>
+@endunless
+@endpush

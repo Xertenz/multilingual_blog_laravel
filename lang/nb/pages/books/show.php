@@ -22,4 +22,5 @@ return [
     'no_summary' => 'Ingen sammendrag tilgjengelig for dette språket ennå.',
     'tags_heading' => 'Boktagger',
     'rate_summary' => 'Vurder dette sammendraget',
+    'faq' => 'Ofte stilte spørsmål',
 ];

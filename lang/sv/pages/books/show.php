@@ -22,4 +22,5 @@ return [
     'no_summary' => 'Ingen sammanfattning tillgänglig för detta språk ännu.',
     'tags_heading' => 'Boktaggar',
     'rate_summary' => 'Betygsätt denna sammanfattning',
+    'faq' => 'Vanliga frågor',
 ];

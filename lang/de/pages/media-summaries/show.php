@@ -17,4 +17,5 @@ return [
     'copy_link' => 'Link Kopieren',
     'copied_title' => 'Kopiert',
     'copied_text' => 'Link in die Zwischenablage kopiert!',
+    'faq' => 'Häufig gestellte Fragen',
 ];

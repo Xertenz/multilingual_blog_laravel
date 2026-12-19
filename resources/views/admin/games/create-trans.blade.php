@@ -135,6 +135,15 @@
                     </div>
                 </div>
 
+                <!-- FAQs -->
+                @include('admin.partials.faqs-repeater', [
+                    'faqs' => [],
+                    'namePrefix' => 'faqs',
+                    'variant' => 'utility',
+                    'cardClass' => 'border border-slate-200 p-4 rounded-xl bg-slate-50 mb-4',
+                    'titleClass' => 'text-xs font-bold text-slate-700 uppercase',
+                ])
+
                 <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
                     <a href="{{ route('admin.games.index') }}" class="bg-white text-slate-700 font-semibold px-4 py-2 rounded-lg border border-slate-300 text-sm">{{ __('pages/admin/games.cancel') }}</a>
                     <button type="submit" class="bg-indigo-600 text-white font-semibold px-5 py-2 rounded-lg text-sm cursor-pointer">{{ __('pages/admin/games.save_translation') }} {!! $isRtl ? '&larr;' : '&rarr;' !!}</button>
@@ -153,4 +162,6 @@
         :default-alt="__('pages/admin/games.gallery_default_alt')"
         wrapper-class="game-image-wrapper"
     />
+
+    @vite(['resources/js/components/faqs-repeater.js'])
 @endpush

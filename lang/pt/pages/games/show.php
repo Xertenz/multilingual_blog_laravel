@@ -14,4 +14,5 @@ return [
     'written_reviewed_by' => 'Escrito e Analisado Por',
     'tags_label' => 'Tags:',
     'enjoy_review_prompt' => 'Você gostou desta análise?',
+    'faq' => 'Perguntas frequentes',
 ];

@@ -15,6 +15,7 @@ class GameTranslation extends Model implements HasMedia
 
     protected $casts = [
         'status' => \App\Enums\ContentStatus::class,
+        'faqs' => 'array'
     ];
 
     public function game(): BelongsTo

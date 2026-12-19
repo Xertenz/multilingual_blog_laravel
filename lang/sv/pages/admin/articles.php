@@ -121,6 +121,15 @@ return [
     'no_permission_add_translation' => 'Ingen behörighet att lägga till översättning',
     'confirm_delete_article' => 'Är du säker på att du vill radera denna huvudartikel med alla dess översatta artiklar?',
 
+    // FAQ
+    'faqs' => 'Vanliga frågor',
+    'add_faq' => 'Lägg till fråga',
+    'faq_question' => 'Fråga',
+    'faq_answer' => 'Svar',
+    'faq_question_placeholder' => 'Skriv en tydlig och direkt fråga...',
+    'faq_answer_placeholder' => 'Skriv ett kort och exakt svar...',
+    'remove_faq' => 'Ta bort',
+
     // Toast Alerts
     'toast_success' => 'Lyckades',
     'toast_error' => 'Fel',

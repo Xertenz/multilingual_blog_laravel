@@ -202,6 +202,15 @@
             <x-reaction-buttons :model="$mediaSummaryModel" type="media_summary" />
         @endif
 
+        @if($media_trans?->faqs)
+            <div class="mt-8">
+                <x-faq-section
+                    :faqs="$media_trans->faqs"
+                    :title="__('pages/media-summaries/show.faq')"
+                />
+            </div>
+        @endif
+
         <div class="mt-8">
             <livewire:comments-section :model="$media_trans->mediaSummary" />
         </div>

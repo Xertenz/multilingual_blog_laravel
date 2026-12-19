@@ -22,4 +22,5 @@ return [
     'no_summary' => 'Nessun riepilogo disponibile per questa lingua.',
     'tags_heading' => 'Tag del Libro',
     'rate_summary' => 'Valuta questo riepilogo',
+    'faq' => 'Domande frequenti',
 ];
