@@ -20,6 +20,12 @@ Route::group([
     // 1. الواجهة العامة للقصص والروايات (Public Visitors)
     // =========================================================================
     Route::get('/stories', [FrontStoryController::class, 'index'])->name('stories.index');
+    Route::get('/stories/category/{id}/{slug?}', [FrontStoryController::class, 'category'])
+        ->where('id', '[0-9]+')
+        ->name('stories.categories.show');
+    Route::get('/stories/tag/{id}/{slug?}', [FrontStoryController::class, 'tag'])
+        ->where('id', '[0-9]+')
+        ->name('stories.tags.show');
     Route::get('/stories/{id}/{slug?}', [FrontStoryController::class, 'show'])
         ->where('id', '[0-9]+')
         ->name('stories.show');

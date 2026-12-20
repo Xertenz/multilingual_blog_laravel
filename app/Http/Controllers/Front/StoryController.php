@@ -185,4 +185,54 @@ class StoryController extends Controller
             $request->session()->put($sessionKey, true);
         }
     }
+
+    public function category(Request $request, int $id, ?string $slug = null)
+    {
+        $category = Category::forSection('story')
+            ->active()
+            ->with(['currentTranslation', 'translations'])
+            ->findOrFail($id);
+
+        $translation = $category->currentTranslation
+            ?? $category->translations->firstWhere('locale', app()->getLocale())
+            ?? $category->translations->first();
+
+        $expectedSlug = $translation?->slug;
+
+        if ($expectedSlug && $slug !== $expectedSlug) {
+            return redirect()->route('stories.categories.show', [
+                'id'   => $category->id,
+                'slug' => $expectedSlug,
+            ], 301);
+        }
+
+        $request->merge(['category' => $category->id]);
+
+        return $this->index($request)->with('activeCategory', $category);
+    }
+
+    public function tag(Request $request, int $id, ?string $slug = null)
+    {
+        $tag = Tag::forSection('story')
+            ->active()
+            ->with(['currentTranslation', 'translations'])
+            ->findOrFail($id);
+
+        $translation = $tag->currentTranslation
+            ?? $tag->translations->firstWhere('locale', app()->getLocale())
+            ?? $tag->translations->first();
+
+        $expectedSlug = $translation?->slug;
+
+        if ($expectedSlug && $slug !== $expectedSlug) {
+            return redirect()->route('stories.tags.show', [
+                'id'   => $tag->id,
+                'slug' => $expectedSlug,
+            ], 301);
+        }
+
+        $request->merge(['tag' => $tag->id]);
+
+        return $this->index($request)->with('activeTag', $tag);
+    }
 }

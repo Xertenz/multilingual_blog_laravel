@@ -38,13 +38,13 @@
 
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
                 <a href="{{ url('/') }}"
-                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold transition shadow-lg shadow-red-950/40">
+                   class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-bold transition shadow-lg shadow-red-950/40">
                     <span>{{ __('pages/errors/404.return_to_base') }}</span>
                 </a>
 
                 <button type="button"
                         onclick="window.history.back()"
-                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700/80 text-xs sm:text-sm font-semibold transition cursor-pointer">
                     <span>{{ __('pages/errors/404.go_back') }}</span>
                 </button>
             </div>

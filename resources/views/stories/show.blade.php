@@ -38,8 +38,17 @@
                 <span class="px-2.5 py-0.5 rounded {{ $story->is_completed ? 'bg-emerald-950 text-emerald-300' : 'bg-amber-950 text-amber-300' }}">
                     {{ $story->is_completed ? __('pages/stories/show.completed') : __('pages/stories/show.ongoing') }}
                 </span>
-                @if($catName)
-                    <span class="px-2.5 py-0.5 rounded bg-indigo-950 text-indigo-300">{{ $catName }}</span>
+                @php
+                    $catTrans = $story->category?->currentTranslation
+                        ?? $story->category?->translations->firstWhere('locale', app()->getLocale());
+                    $catSlug = $catTrans?->slug;
+                @endphp
+
+                @if($catName && $story->category_id)
+                    <a href="{{ route('stories.categories.show', array_filter(['id' => $story->category_id, 'slug' => $catSlug])) }}"
+                    class="px-2.5 py-0.5 rounded bg-indigo-950 text-indigo-300 hover:bg-indigo-900 hover:text-indigo-200 transition">
+                        {{ $catName }}
+                    </a>
                 @endif
             </div>
 
@@ -59,12 +68,15 @@
                 <div class="flex flex-wrap gap-1.5 pt-1">
                     @foreach($story->tags as $tag)
                         @php
-                            $tagName = $tag->currentTranslation?->name
+                            $tagTrans = $tag->currentTranslation
+                                ?? $tag->translations->firstWhere('locale', app()->getLocale());
+                            $tagName = $tagTrans?->name
                                 ?? $tag->translations->firstWhere('locale', app()->getLocale())?->name
                                 ?? $tag->label;
+                            $tagSlug = $tagTrans?->slug;
                         @endphp
-                        <a href="{{ route('stories.index', ['tag' => $tag->id]) }}"
-                           class="px-2.5 py-1 rounded-md text-xs bg-slate-900 border border-slate-700 text-slate-300 hover:border-slate-500">
+                        <a href="{{ route('stories.tags.show', array_filter(['id' => $tag->id, 'slug' => $tagSlug])) }}"
+                        class="px-2.5 py-1 rounded-md text-xs bg-slate-900 border border-slate-700 text-slate-300 hover:border-slate-500">
                             #{{ $tagName }}
                         </a>
                     @endforeach
