@@ -9,6 +9,7 @@ return [
     'explore' => 'Udforsk',
     'suggestions' => 'Forslag',
     'community' => 'Community',
+    'stories' => 'Historier',
     'books' => 'Bøger',
     'media_summaries' => 'Mediesammendrag',
     'games' => 'Spil',

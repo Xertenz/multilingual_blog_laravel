@@ -1,0 +1,33 @@
+<?php
+// lang/nl/pages/stories/chapters.php
+
+return [
+    'create_title' => 'Hoofdstuk Toevoegen - :story',
+    'create_heading' => 'Hoofdstuk #:number Toevoegen — :story',
+    'edit_title' => 'Hoofdstuk Bewerken - :chapter',
+    'edit_heading' => 'Hoofdstuk #:number Bewerken — :story',
+    'index_title' => 'Hoofdstukken - :story',
+    'index_heading' => 'Hoofdstukken: :story',
+    'back_to_chapters' => 'Terug naar Hoofdstukken',
+    'back_to_my_stories' => 'Terug naar Mijn Verhalen',
+    'add_chapter' => '+ Hoofdstuk Toevoegen',
+    'label_title' => 'Hoofdstuktitel',
+    'label_content' => 'Inhoud',
+    'save_draft' => 'Opslaan als Concept',
+    'save_changes' => 'Wijzigingen Opslaan',
+    'save_submit' => 'Opslaan & Indienen voor Beoordeling',
+    'rejection_reason_label' => 'Afwijzingsreden:',
+    'rejection_reason_inline' => 'Afwijzingsreden: :reason',
+    'col_title' => 'Titel',
+    'col_status' => 'Status',
+    'col_actions' => 'Acties',
+    'status_draft' => 'Concept',
+    'status_pending' => 'In Afwachting van Beoordeling',
+    'status_published' => 'Gepubliceerd',
+    'status_rejected' => 'Afgewezen',
+    'edit' => 'Bewerken',
+    'submit' => 'Indienen',
+    'delete' => 'Verwijderen',
+    'confirm_delete' => 'Dit hoofdstuk verwijderen?',
+    'empty' => 'Nog geen hoofdstukken toegevoegd.',
+];

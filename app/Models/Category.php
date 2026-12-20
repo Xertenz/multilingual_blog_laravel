@@ -110,6 +110,11 @@ class Category extends Model implements HasMedia
         return $this->hasMany(MediaSummary::class, 'category_id');
     }
 
+    public function stories(): HasMany
+    {
+        return $this->hasMany(Story::class, 'category_id');
+    }
+
     public function registerMediaCollections(): void
     {
         $this->addMediaCollection('featured_imgs')

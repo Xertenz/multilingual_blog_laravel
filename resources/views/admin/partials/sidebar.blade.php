@@ -318,6 +318,60 @@
         @endhasanyrole
 
         {{-- =====================================================================
+             STORIES & NOVELS SECTION
+             ===================================================================== --}}
+        @hasanyrole('super-admin|editor')
+        <div class="border-t border-slate-700 my-3"></div>
+        <div class="mb-5">
+            <div class="text-xs font-medium text-slate-500 uppercase tracking-wider mb-2 px-2 sidebar-section-title">
+                Stories &amp; Novels
+            </div>
+
+            <ul class="space-y-1">
+                {{-- All Stories --}}
+                <li>
+                    <a href="{{ route('admin.stories.index') }}"
+                       title="All Stories"
+                       class="sidebar-nav-item flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
+                              {{ request()->routeIs('admin.stories.index') || request()->routeIs('admin.stories.show')
+                                 ? 'bg-gradient-to-r from-indigo-600/20 to-purple-600/20 text-white'
+                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
+                        <div class="sidebar-nav-icon-box w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center me-3 shrink-0">
+                            <svg class="w-4 h-4 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                        </div>
+                        <span class="sidebar-label flex-1 text-sm font-medium truncate">All Stories</span>
+                        <span class="sidebar-badge bg-slate-800 text-slate-300 text-xs px-2 py-1 rounded-full">
+                            {{ \App\Models\Story::count() }}
+                        </span>
+                    </a>
+                </li>
+
+                {{-- Pending Stories --}}
+                <li>
+                    <a href="{{ route('admin.stories.index', ['status' => 'pending']) }}"
+                       title="Pending Stories"
+                       class="sidebar-nav-item flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
+                              {{ request()->routeIs('admin.stories.index') && request()->query('status') === 'pending'
+                                 ? 'bg-gradient-to-r from-amber-600/20 to-orange-600/20 text-white'
+                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
+                        <div class="sidebar-nav-icon-box w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center me-3 shrink-0">
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <span class="sidebar-label flex-1 text-sm font-medium truncate">Pending Stories</span>
+                        <span class="sidebar-badge bg-amber-500/20 text-amber-400 text-xs px-2 py-0.5 rounded-full font-semibold">
+                            {{ \App\Models\Story::where('status', 'pending')->count() }}
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        @endhasanyrole
+
+        {{-- =====================================================================
              COMMUNITY SECTION
              ===================================================================== --}}
         @hasanyrole('super-admin|editor')

@@ -1,0 +1,30 @@
+<?php
+// lang/ru/pages/stories/my-stories.php
+
+return [
+    'title' => 'Мои Истории',
+    'heading' => 'Мои Истории',
+    'subtitle' => 'Создавайте, управляйте и отправляйте свои рассказы и романы на рассмотрение.',
+    'new_story' => '+ Новая История',
+    'filter_all' => 'Все',
+    'filter_draft' => 'Черновик',
+    'filter_pending' => 'На Рассмотрении',
+    'filter_published' => 'Опубликовано',
+    'filter_rejected' => 'Отклонено',
+    'col_story' => 'История',
+    'col_type' => 'Тип',
+    'col_locale' => 'Язык',
+    'col_chapters' => 'Главы',
+    'col_status' => 'Статус',
+    'col_actions' => 'Действия',
+    'rejection_reason' => 'Причина отклонения: :reason',
+    'short_story' => 'Рассказ',
+    'novel' => 'Роман',
+    'chapters' => 'Главы',
+    'edit' => 'Редактировать',
+    'submit' => 'Отправить',
+    'delete' => 'Удалить',
+    'confirm_delete' => 'Удалить эту историю?',
+    'empty_prefix' => 'Историй пока нет. Нажмите на',
+    'empty_suffix' => 'чтобы начать писать.',
+];

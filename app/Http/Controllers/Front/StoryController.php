@@ -1,0 +1,188 @@
+<?php
+
+namespace App\Http\Controllers\Front;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Story;
+use App\Models\StoryChapter;
+use App\Models\Tag;
+use Illuminate\Http\Request;
+use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
+
+class StoryController extends Controller
+{
+    public function index(Request $request)
+    {
+        $type = $request->query('type');
+        $locale = $request->query('locale');
+        $categoryId = $request->query('category');
+        $tagId = $request->query('tag');
+        $completed = $request->query('completed');
+        $search = trim((string) $request->query('q', ''));
+
+        $supportedLocales = LaravelLocalization::getSupportedLanguagesKeys();
+
+        $stories = Story::query()
+            ->published()
+            ->with([
+                'author:id,name',
+                'category.currentTranslation',
+                'category.translations',
+                'tags.currentTranslation',
+                'tags.translations',
+                'media',
+            ])
+            ->withCount([
+                'publishedChapters as published_chapters_count',
+            ])
+            ->when(
+                in_array($type, ['short_story', 'novel'], true),
+                fn($q) => $q->where('type', $type)
+            )
+            ->when(
+                is_string($locale) && in_array($locale, $supportedLocales, true),
+                fn($q) => $q->where('locale', $locale)
+            )
+            ->when(
+                is_numeric($categoryId),
+                fn($q) => $q->where('category_id', (int) $categoryId)
+            )
+            ->when(
+                is_numeric($tagId),
+                fn($q) => $q->whereHas('tags', fn($tq) => $tq->where('tags.id', (int) $tagId))
+            )
+            ->when(
+                $completed === '1',
+                fn($q) => $q->where('is_completed', true)
+            )
+            ->when(
+                $search !== '',
+                function ($q) use ($search) {
+                    $q->where(function ($sub) use ($search) {
+                        $sub->where('title', 'LIKE', "%{$search}%")
+                            ->orWhere('synopsis', 'LIKE', "%{$search}%");
+                    });
+                }
+            )
+            ->latest('published_at')
+            ->latest('id')
+            ->paginate(12)
+            ->withQueryString();
+
+        $categories = Category::forSection('story')
+            ->active()
+            ->ordered()
+            ->with(['currentTranslation', 'translations'])
+            ->get();
+
+        $tags = Tag::forSection('story')
+            ->active()
+            ->with(['currentTranslation', 'translations'])
+            ->get();
+
+        $locales = LaravelLocalization::getSupportedLocales();
+
+        return view('stories.index', compact(
+            'stories',
+            'categories',
+            'tags',
+            'locales',
+            'type',
+            'locale',
+            'categoryId',
+            'tagId',
+            'completed',
+            'search'
+        ));
+    }
+
+    public function show(Request $request, int $id, ?string $slug = null)
+    {
+        $story = Story::query()
+            ->published()
+            ->with([
+                'author:id,name',
+                'category.currentTranslation',
+                'category.translations',
+                'tags.currentTranslation',
+                'tags.translations',
+                'publishedChapters',
+                'media',
+            ])
+            ->findOrFail($id);
+
+        if ($slug !== $story->slug) {
+            return redirect()->route('stories.show', [
+                'id'   => $story->id,
+                'slug' => $story->slug,
+            ], 301);
+        }
+
+        $this->incrementViewsOncePerSession($request, 'story_viewed_' . $story->id, fn() => $story->increment('views'));
+
+        $firstChapter = $story->publishedChapters->first();
+
+        return view('stories.show', compact('story', 'firstChapter'));
+    }
+
+    public function readChapter(Request $request, int $id, string $slug, int $chapterNumber)
+    {
+        $story = Story::query()
+            ->published()
+            ->with([
+                'author:id,name',
+                'category.currentTranslation',
+                'category.translations',
+                'publishedChapters',
+            ])
+            ->findOrFail($id);
+
+        if ($slug !== $story->slug) {
+            return redirect()->route('stories.chapters.show', [
+                'id'             => $story->id,
+                'slug'           => $story->slug,
+                'chapterNumber'  => $chapterNumber,
+            ], 301);
+        }
+
+        /** @var StoryChapter|null $chapter */
+        $chapter = $story->publishedChapters
+            ->firstWhere('chapter_number', $chapterNumber);
+
+        abort_if(!$chapter, 404);
+
+        $chapters = $story->publishedChapters->values();
+        $currentIndex = $chapters->search(fn($item) => (int) $item->id === (int) $chapter->id);
+
+        $previousChapter = ($currentIndex !== false && $currentIndex > 0)
+            ? $chapters->get($currentIndex - 1)
+            : null;
+
+        $nextChapter = ($currentIndex !== false && $currentIndex < $chapters->count() - 1)
+            ? $chapters->get($currentIndex + 1)
+            : null;
+
+        $this->incrementViewsOncePerSession(
+            $request,
+            'story_chapter_viewed_' . $chapter->id,
+            fn() => $chapter->increment('views')
+        );
+
+        return view('stories.chapter', compact(
+            'story',
+            'chapter',
+            'chapters',
+            'previousChapter',
+            'nextChapter'
+        ));
+    }
+
+    private function incrementViewsOncePerSession(Request $request, string $sessionKey, callable $callback): void
+    {
+        if (!$request->session()->has($sessionKey)) {
+            $callback();
+            $request->session()->put($sessionKey, true);
+        }
+    }
+}

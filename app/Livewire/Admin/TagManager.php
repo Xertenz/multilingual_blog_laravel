@@ -35,6 +35,8 @@ class TagManager extends Component
             'community_case' => __('pages/admin/tags.section_community_case'),
             'game'           => __('pages/admin/tags.section_game'),
             'media_summary'  => __('pages/admin/tags.section_media_summary'),
+
+            'story'          => __('pages/admin/tags.section_story'),
         ];
     }
 

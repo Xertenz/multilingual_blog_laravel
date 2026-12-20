@@ -1,0 +1,55 @@
+<?php
+
+use App\Http\Controllers\Front\StoryController as FrontStoryController;
+use App\Http\Controllers\Member\StoryChapterController;
+use App\Http\Controllers\Member\StoryController;
+use Illuminate\Support\Facades\Route;
+use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
+
+Route::group([
+    'prefix'     => LaravelLocalization::setLocale(),
+    'middleware' => [
+        'localeSessionRedirect',
+        'localizationRedirect',
+        'localeViewPath',
+        \App\Http\Middleware\UpdateUserLocale::class,
+    ],
+], function () {
+
+    // =========================================================================
+    // 1. الواجهة العامة للقصص والروايات (Public Visitors)
+    // =========================================================================
+    Route::get('/stories', [FrontStoryController::class, 'index'])->name('stories.index');
+    Route::get('/stories/{id}/{slug?}', [FrontStoryController::class, 'show'])
+        ->where('id', '[0-9]+')
+        ->name('stories.show');
+    Route::get('/stories/{id}/{slug}/chapters/{chapterNumber}', [FrontStoryController::class, 'readChapter'])
+        ->where(['id' => '[0-9]+', 'chapterNumber' => '[0-9]+'])
+        ->name('stories.chapters.show');
+
+    // =========================================================================
+    // 2. إدارة قصص وفصول العضو (Authenticated Members)
+    // =========================================================================
+    Route::middleware('auth')->prefix('dashboard/stories')->name('member.stories.')->group(function () {
+        Route::get('/', [StoryController::class, 'index'])->name('index');
+        Route::get('/create', [StoryController::class, 'create'])->name('create');
+        Route::post('/', [StoryController::class, 'store'])->name('store');
+        Route::get('/{story}/edit', [StoryController::class, 'edit'])->name('edit');
+        Route::put('/{story}', [StoryController::class, 'update'])->name('update');
+        Route::delete('/{story}', [StoryController::class, 'destroy'])->name('destroy');
+
+        // إرسال القصة للمراجعة (من draft أو rejected إلى pending)
+        Route::post('/{story}/submit', [StoryController::class, 'submitForReview'])->name('submit');
+
+        // إدارة فصول الرواية أو القصة
+        Route::prefix('/{story}/chapters')->name('chapters.')->group(function () {
+            Route::get('/', [StoryChapterController::class, 'index'])->name('index');
+            Route::get('/create', [StoryChapterController::class, 'create'])->name('create');
+            Route::post('/', [StoryChapterController::class, 'store'])->name('store');
+            Route::get('/{chapter}/edit', [StoryChapterController::class, 'edit'])->name('edit');
+            Route::put('/{chapter}', [StoryChapterController::class, 'update'])->name('update');
+            Route::delete('/{chapter}', [StoryChapterController::class, 'destroy'])->name('destroy');
+            Route::post('/{chapter}/submit', [StoryChapterController::class, 'submitForReview'])->name('submit');
+        });
+    });
+});

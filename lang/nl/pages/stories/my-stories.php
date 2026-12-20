@@ -1,0 +1,30 @@
+<?php
+// lang/nl/pages/stories/my-stories.php
+
+return [
+    'title' => 'Mijn Verhalen',
+    'heading' => 'Mijn Verhalen',
+    'subtitle' => 'Maak, beheer en dien je korte verhalen en romans in voor beoordeling.',
+    'new_story' => '+ Nieuw Verhaal',
+    'filter_all' => 'Alle',
+    'filter_draft' => 'Concept',
+    'filter_pending' => 'In Afwachting van Beoordeling',
+    'filter_published' => 'Gepubliceerd',
+    'filter_rejected' => 'Afgewezen',
+    'col_story' => 'Verhaal',
+    'col_type' => 'Type',
+    'col_locale' => 'Taal',
+    'col_chapters' => 'Hoofdstukken',
+    'col_status' => 'Status',
+    'col_actions' => 'Acties',
+    'rejection_reason' => 'Afwijzingsreden: :reason',
+    'short_story' => 'Kort Verhaal',
+    'novel' => 'Roman',
+    'chapters' => 'Hoofdstukken',
+    'edit' => 'Bewerken',
+    'submit' => 'Indienen',
+    'delete' => 'Verwijderen',
+    'confirm_delete' => 'Dit verhaal verwijderen?',
+    'empty_prefix' => 'Nog geen verhalen gevonden. Klik op',
+    'empty_suffix' => 'om te beginnen met schrijven.',
+];

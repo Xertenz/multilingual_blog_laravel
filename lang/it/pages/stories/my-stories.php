@@ -1,0 +1,30 @@
+<?php
+// lang/it/pages/stories/my-stories.php
+
+return [
+    'title' => 'Le Mie Storie',
+    'heading' => 'Le Mie Storie',
+    'subtitle' => 'Crea, gestisci e invia i tuoi racconti brevi e romanzi per la revisione.',
+    'new_story' => '+ Nuova Storia',
+    'filter_all' => 'Tutte',
+    'filter_draft' => 'Bozza',
+    'filter_pending' => 'In Attesa di Revisione',
+    'filter_published' => 'Pubblicata',
+    'filter_rejected' => 'Rifiutata',
+    'col_story' => 'Storia',
+    'col_type' => 'Tipo',
+    'col_locale' => 'Lingua',
+    'col_chapters' => 'Capitoli',
+    'col_status' => 'Stato',
+    'col_actions' => 'Azioni',
+    'rejection_reason' => 'Motivo di rifiuto: :reason',
+    'short_story' => 'Racconto Breve',
+    'novel' => 'Romanzo',
+    'chapters' => 'Capitoli',
+    'edit' => 'Modifica',
+    'submit' => 'Invia',
+    'delete' => 'Elimina',
+    'confirm_delete' => 'Eliminare questa storia?',
+    'empty_prefix' => 'Nessuna storia trovata. Clicca su',
+    'empty_suffix' => 'per iniziare a scrivere.',
+];

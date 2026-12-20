@@ -1,0 +1,30 @@
+<?php
+// lang/pt/pages/stories/my-stories.php
+
+return [
+    'title' => 'Minhas Histórias',
+    'heading' => 'Minhas Histórias',
+    'subtitle' => 'Crie, gerencie e envie seus contos e romances para revisão.',
+    'new_story' => '+ Nova História',
+    'filter_all' => 'Todas',
+    'filter_draft' => 'Rascunho',
+    'filter_pending' => 'Aguardando Revisão',
+    'filter_published' => 'Publicada',
+    'filter_rejected' => 'Rejeitada',
+    'col_story' => 'História',
+    'col_type' => 'Tipo',
+    'col_locale' => 'Idioma',
+    'col_chapters' => 'Capítulos',
+    'col_status' => 'Status',
+    'col_actions' => 'Ações',
+    'rejection_reason' => 'Motivo de rejeição: :reason',
+    'short_story' => 'Conto',
+    'novel' => 'Romance',
+    'chapters' => 'Capítulos',
+    'edit' => 'Editar',
+    'submit' => 'Enviar',
+    'delete' => 'Excluir',
+    'confirm_delete' => 'Excluir esta história?',
+    'empty_prefix' => 'Nenhuma história encontrada ainda. Clique em',
+    'empty_suffix' => 'para começar a escrever.',
+];

@@ -8,6 +8,7 @@ return [
     'explore' => 'Обзор',
     'suggestions' => 'Предложения',
     'community' => 'Сообщество',
+    'stories' => 'Истории',
     'books' => 'Книги',
     'media_summaries' => 'Обзоры медиа',
     'games' => 'Игры',

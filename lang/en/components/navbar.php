@@ -8,6 +8,7 @@ return [
     'explore' => 'Explore',
     'suggestions' => 'Suggestions',
     'community' => 'Community',
+    'stories' => 'Stories',
     'books' => 'Books',
     'media_summaries' => 'Media Summaries',
     'games' => 'Games',

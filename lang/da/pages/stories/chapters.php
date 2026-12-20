@@ -1,0 +1,33 @@
+<?php
+// lang/da/pages/stories/chapters.php
+
+return [
+    'create_title' => 'Tilføj Kapitel - :story',
+    'create_heading' => 'Tilføj Kapitel #:number — :story',
+    'edit_title' => 'Rediger Kapitel - :chapter',
+    'edit_heading' => 'Rediger Kapitel #:number — :story',
+    'index_title' => 'Kapitler - :story',
+    'index_heading' => 'Kapitler: :story',
+    'back_to_chapters' => 'Tilbage til Kapitler',
+    'back_to_my_stories' => 'Tilbage til Mine Historier',
+    'add_chapter' => '+ Tilføj Kapitel',
+    'label_title' => 'Kapiteltitel',
+    'label_content' => 'Indhold',
+    'save_draft' => 'Gem som Kladde',
+    'save_changes' => 'Gem Ændringer',
+    'save_submit' => 'Gem & Indsend til Vurdering',
+    'rejection_reason_label' => 'Afvisningsgrund:',
+    'rejection_reason_inline' => 'Afvisningsgrund: :reason',
+    'col_title' => 'Titel',
+    'col_status' => 'Status',
+    'col_actions' => 'Handlinger',
+    'status_draft' => 'Kladde',
+    'status_pending' => 'Til Vurdering',
+    'status_published' => 'Publiceret',
+    'status_rejected' => 'Afvist',
+    'edit' => 'Rediger',
+    'submit' => 'Indsend',
+    'delete' => 'Slet',
+    'confirm_delete' => 'Slette dette kapitel?',
+    'empty' => 'Ingen kapitler tilføjet endnu.',
+];

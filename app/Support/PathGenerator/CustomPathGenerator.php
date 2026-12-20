@@ -46,6 +46,8 @@ class CustomPathGenerator implements PathGenerator
             \App\Models\Book::class => 'books',
             \App\Models\BookTranslation::class => 'books',
             \App\Models\Category::class => 'categories',
+
+            \App\Models\Story::class => 'stories',
         ];
 
         if (isset($modelMap[$modelClass])) {

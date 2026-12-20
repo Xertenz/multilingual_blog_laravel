@@ -1,0 +1,30 @@
+<?php
+// lang/nb/pages/stories/my-stories.php
+
+return [
+    'title' => 'Mine Historier',
+    'heading' => 'Mine Historier',
+    'subtitle' => 'Opprett, administrer og send inn novellene og romanene dine til vurdering.',
+    'new_story' => '+ Ny Historie',
+    'filter_all' => 'Alle',
+    'filter_draft' => 'Utkast',
+    'filter_pending' => 'Til Vurdering',
+    'filter_published' => 'Publisert',
+    'filter_rejected' => 'Avvist',
+    'col_story' => 'Historie',
+    'col_type' => 'Type',
+    'col_locale' => 'Språk',
+    'col_chapters' => 'Kapitler',
+    'col_status' => 'Status',
+    'col_actions' => 'Handlinger',
+    'rejection_reason' => 'Avvisningsgrunn: :reason',
+    'short_story' => 'Novelle',
+    'novel' => 'Roman',
+    'chapters' => 'Kapitler',
+    'edit' => 'Rediger',
+    'submit' => 'Send Inn',
+    'delete' => 'Slett',
+    'confirm_delete' => 'Slette denne historien?',
+    'empty_prefix' => 'Ingen historier funnet ennå. Klikk på',
+    'empty_suffix' => 'for å begynne å skrive.',
+];

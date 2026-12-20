@@ -1,0 +1,30 @@
+<?php
+// lang/ar/pages/stories/my-stories.php
+
+return [
+    'title' => 'قصصي',
+    'heading' => 'قصصي',
+    'subtitle' => 'أنشئ وأدِر وأرسل قصصك القصيرة ورواياتك للمراجعة.',
+    'new_story' => '+ قصة جديدة',
+    'filter_all' => 'الكل',
+    'filter_draft' => 'مسودة',
+    'filter_pending' => 'بانتظار المراجعة',
+    'filter_published' => 'منشور',
+    'filter_rejected' => 'مرفوض',
+    'col_story' => 'القصة',
+    'col_type' => 'النوع',
+    'col_locale' => 'اللغة',
+    'col_chapters' => 'الفصول',
+    'col_status' => 'الحالة',
+    'col_actions' => 'الإجراءات',
+    'rejection_reason' => 'سبب الرفض: :reason',
+    'short_story' => 'قصة قصيرة',
+    'novel' => 'رواية',
+    'chapters' => 'الفصول',
+    'edit' => 'تعديل',
+    'submit' => 'إرسال',
+    'delete' => 'حذف',
+    'confirm_delete' => 'هل أنت متأكد من حذف هذه القصة؟',
+    'empty_prefix' => 'لا توجد قصص بعد. اضغط على',
+    'empty_suffix' => 'لبدء الكتابة.',
+];

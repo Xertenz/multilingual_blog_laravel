@@ -1,0 +1,30 @@
+<?php
+// lang/da/pages/stories/my-stories.php
+
+return [
+    'title' => 'Mine Historier',
+    'heading' => 'Mine Historier',
+    'subtitle' => 'Opret, administrer og indsend dine noveller og romaner til vurdering.',
+    'new_story' => '+ Ny Historie',
+    'filter_all' => 'Alle',
+    'filter_draft' => 'Kladde',
+    'filter_pending' => 'Til Vurdering',
+    'filter_published' => 'Publiceret',
+    'filter_rejected' => 'Afvist',
+    'col_story' => 'Historie',
+    'col_type' => 'Type',
+    'col_locale' => 'Sprog',
+    'col_chapters' => 'Kapitler',
+    'col_status' => 'Status',
+    'col_actions' => 'Handlinger',
+    'rejection_reason' => 'Afvisningsgrund: :reason',
+    'short_story' => 'Novelle',
+    'novel' => 'Roman',
+    'chapters' => 'Kapitler',
+    'edit' => 'Rediger',
+    'submit' => 'Indsend',
+    'delete' => 'Slet',
+    'confirm_delete' => 'Slette denne historie?',
+    'empty_prefix' => 'Ingen historier fundet endnu. Klik på',
+    'empty_suffix' => 'for at begynde at skrive.',
+];

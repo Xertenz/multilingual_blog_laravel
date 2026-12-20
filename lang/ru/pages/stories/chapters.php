@@ -1,0 +1,33 @@
+<?php
+// lang/ru/pages/stories/chapters.php
+
+return [
+    'create_title' => 'Добавить Главу - :story',
+    'create_heading' => 'Добавить Главу #:number — :story',
+    'edit_title' => 'Редактировать Главу - :chapter',
+    'edit_heading' => 'Редактировать Главу #:number — :story',
+    'index_title' => 'Главы - :story',
+    'index_heading' => 'Главы: :story',
+    'back_to_chapters' => 'Назад к Главам',
+    'back_to_my_stories' => 'Назад к Моим Историям',
+    'add_chapter' => '+ Добавить Главу',
+    'label_title' => 'Название Главы',
+    'label_content' => 'Содержание',
+    'save_draft' => 'Сохранить как Черновик',
+    'save_changes' => 'Сохранить Изменения',
+    'save_submit' => 'Сохранить и Отправить на Рассмотрение',
+    'rejection_reason_label' => 'Причина Отклонения:',
+    'rejection_reason_inline' => 'Причина отклонения: :reason',
+    'col_title' => 'Название',
+    'col_status' => 'Статус',
+    'col_actions' => 'Действия',
+    'status_draft' => 'Черновик',
+    'status_pending' => 'На Рассмотрении',
+    'status_published' => 'Опубликовано',
+    'status_rejected' => 'Отклонено',
+    'edit' => 'Редактировать',
+    'submit' => 'Отправить',
+    'delete' => 'Удалить',
+    'confirm_delete' => 'Удалить эту главу?',
+    'empty' => 'Главы ещё не добавлены.',
+];

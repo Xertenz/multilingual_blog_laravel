@@ -1,0 +1,30 @@
+<?php
+// lang/de/pages/stories/my-stories.php
+
+return [
+    'title' => 'Meine Geschichten',
+    'heading' => 'Meine Geschichten',
+    'subtitle' => 'Erstellen, verwalten und reichen Sie Ihre Kurzgeschichten und Romane zur Überprüfung ein.',
+    'new_story' => '+ Neue Geschichte',
+    'filter_all' => 'Alle',
+    'filter_draft' => 'Entwurf',
+    'filter_pending' => 'Zur Überprüfung',
+    'filter_published' => 'Veröffentlicht',
+    'filter_rejected' => 'Abgelehnt',
+    'col_story' => 'Geschichte',
+    'col_type' => 'Typ',
+    'col_locale' => 'Sprache',
+    'col_chapters' => 'Kapitel',
+    'col_status' => 'Status',
+    'col_actions' => 'Aktionen',
+    'rejection_reason' => 'Ablehnungsgrund: :reason',
+    'short_story' => 'Kurzgeschichte',
+    'novel' => 'Roman',
+    'chapters' => 'Kapitel',
+    'edit' => 'Bearbeiten',
+    'submit' => 'Einreichen',
+    'delete' => 'Löschen',
+    'confirm_delete' => 'Diese Geschichte löschen?',
+    'empty_prefix' => 'Noch keine Geschichten gefunden. Klicken Sie auf',
+    'empty_suffix' => 'um mit dem Schreiben zu beginnen.',
+];

@@ -1,0 +1,33 @@
+<?php
+// lang/sv/pages/stories/chapters.php
+
+return [
+    'create_title' => 'Lägg till Kapitel - :story',
+    'create_heading' => 'Lägg till Kapitel #:number — :story',
+    'edit_title' => 'Redigera Kapitel - :chapter',
+    'edit_heading' => 'Redigera Kapitel #:number — :story',
+    'index_title' => 'Kapitel - :story',
+    'index_heading' => 'Kapitel: :story',
+    'back_to_chapters' => 'Tillbaka till Kapitel',
+    'back_to_my_stories' => 'Tillbaka till Mina Berättelser',
+    'add_chapter' => '+ Lägg till Kapitel',
+    'label_title' => 'Kapiteltitel',
+    'label_content' => 'Innehåll',
+    'save_draft' => 'Spara som Utkast',
+    'save_changes' => 'Spara Ändringar',
+    'save_submit' => 'Spara & Skicka för Granskning',
+    'rejection_reason_label' => 'Avvisningsorsak:',
+    'rejection_reason_inline' => 'Avvisningsorsak: :reason',
+    'col_title' => 'Titel',
+    'col_status' => 'Status',
+    'col_actions' => 'Åtgärder',
+    'status_draft' => 'Utkast',
+    'status_pending' => 'Att Granska',
+    'status_published' => 'Publicerad',
+    'status_rejected' => 'Avvisad',
+    'edit' => 'Redigera',
+    'submit' => 'Skicka In',
+    'delete' => 'Radera',
+    'confirm_delete' => 'Radera detta kapitel?',
+    'empty' => 'Inga kapitel tillagda ännu.',
+];

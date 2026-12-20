@@ -73,6 +73,8 @@ use App\Http\Controllers\Admin\TimelineController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\ContactMessageController;
+use App\Http\Controllers\Admin\StoryController as AdminStoryController;
+
 use App\Http\Controllers\Front\ContactController;
 use App\Http\Controllers\ReadingProgressController;
 use App\Livewire\Profile\MyCommunityCases;
@@ -297,6 +299,21 @@ Route::group([
         // ---------------------------------------------------------------------
         Route::group(['middleware' => ['role:super-admin|editor']], function () {
 
+
+            // Stories & Novels
+            Route::prefix('stories')->name('admin.stories.')->group(function () {
+                Route::get('/', [AdminStoryController::class, 'index'])->name('index');
+                Route::get('/{story}', [AdminStoryController::class, 'show'])->name('show');
+                Route::post('/{story}/approve', [AdminStoryController::class, 'approve'])->name('approve');
+                Route::post('/{story}/reject', [AdminStoryController::class, 'reject'])->name('reject');
+                Route::delete('/{story}', [AdminStoryController::class, 'destroy'])->name('destroy');
+
+                Route::post('/{story}/chapters/{chapter}/approve', [AdminStoryController::class, 'approveChapter'])
+                    ->name('chapters.approve');
+                Route::post('/{story}/chapters/{chapter}/reject', [AdminStoryController::class, 'rejectChapter'])
+                    ->name('chapters.reject');
+            });
+
             // Contact Messages
             Route::get('/contact-messages', [ContactMessageController::class, 'index'])->name('admin.contact-messages.index');
             Route::get('/contact-messages/{contactMessage}', [ContactMessageController::class, 'show'])->name('admin.contact-messages.show');
@@ -431,3 +448,6 @@ Route::group([
         });
     });
 });
+
+
+require __DIR__ . '/stories.php';

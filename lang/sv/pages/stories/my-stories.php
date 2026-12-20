@@ -1,0 +1,30 @@
+<?php
+// lang/sv/pages/stories/my-stories.php
+
+return [
+    'title' => 'Mina Berättelser',
+    'heading' => 'Mina Berättelser',
+    'subtitle' => 'Skapa, hantera och skicka in dina noveller och romaner för granskning.',
+    'new_story' => '+ Ny Berättelse',
+    'filter_all' => 'Alla',
+    'filter_draft' => 'Utkast',
+    'filter_pending' => 'Att Granska',
+    'filter_published' => 'Publicerad',
+    'filter_rejected' => 'Avvisad',
+    'col_story' => 'Berättelse',
+    'col_type' => 'Typ',
+    'col_locale' => 'Språk',
+    'col_chapters' => 'Kapitel',
+    'col_status' => 'Status',
+    'col_actions' => 'Åtgärder',
+    'rejection_reason' => 'Avvisningsorsak: :reason',
+    'short_story' => 'Novell',
+    'novel' => 'Roman',
+    'chapters' => 'Kapitel',
+    'edit' => 'Redigera',
+    'submit' => 'Skicka In',
+    'delete' => 'Radera',
+    'confirm_delete' => 'Radera denna berättelse?',
+    'empty_prefix' => 'Inga berättelser hittades ännu. Klicka på',
+    'empty_suffix' => 'för att börja skriva.',
+];

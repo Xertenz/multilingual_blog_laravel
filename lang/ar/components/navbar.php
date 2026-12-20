@@ -8,6 +8,7 @@ return [
     'explore' => 'استكشف',
     'suggestions' => 'الاقتراحات',
     'community' => 'المجتمع',
+    'stories' => 'القصص',
     'books' => 'الكتب',
     'media_summaries' => 'ملخصات الوسائط',
     'games' => 'الألعاب',

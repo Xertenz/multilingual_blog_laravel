@@ -43,6 +43,8 @@ class CategoryManager extends Component
             'community_case' => __('pages/admin/categories.section_community_case'),
             'game'           => __('pages/admin/categories.section_game'),
             'media_summary'  => __('pages/admin/categories.section_media_summary'),
+
+            'story'          => __('pages/admin/categories.section_story'),
         ];
     }
 

@@ -1,0 +1,33 @@
+<?php
+// lang/ar/pages/stories/chapters.php
+
+return [
+    'create_title' => 'إضافة فصل - :story',
+    'create_heading' => 'إضافة الفصل #:number — :story',
+    'edit_title' => 'تعديل الفصل - :chapter',
+    'edit_heading' => 'تعديل الفصل #:number — :story',
+    'index_title' => 'الفصول - :story',
+    'index_heading' => 'الفصول: :story',
+    'back_to_chapters' => 'العودة إلى الفصول',
+    'back_to_my_stories' => 'العودة إلى قصصي',
+    'add_chapter' => '+ إضافة فصل',
+    'label_title' => 'عنوان الفصل',
+    'label_content' => 'المحتوى',
+    'save_draft' => 'حفظ كمسودة',
+    'save_changes' => 'حفظ التعديلات',
+    'save_submit' => 'حفظ وإرسال للمراجعة',
+    'rejection_reason_label' => 'سبب الرفض:',
+    'rejection_reason_inline' => 'سبب الرفض: :reason',
+    'col_title' => 'العنوان',
+    'col_status' => 'الحالة',
+    'col_actions' => 'الإجراءات',
+    'status_draft' => 'مسودة',
+    'status_pending' => 'بانتظار المراجعة',
+    'status_published' => 'منشور',
+    'status_rejected' => 'مرفوض',
+    'edit' => 'تعديل',
+    'submit' => 'إرسال',
+    'delete' => 'حذف',
+    'confirm_delete' => 'هل أنت متأكد من حذف هذا الفصل؟',
+    'empty' => 'لا توجد فصول مضافة بعد.',
+];

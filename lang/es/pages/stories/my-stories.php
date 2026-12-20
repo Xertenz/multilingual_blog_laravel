@@ -1,0 +1,30 @@
+<?php
+// lang/es/pages/stories/my-stories.php
+
+return [
+    'title' => 'Mis Historias',
+    'heading' => 'Mis Historias',
+    'subtitle' => 'Crea, gestiona y envía tus historias cortas y novelas para revisión.',
+    'new_story' => '+ Nueva Historia',
+    'filter_all' => 'Todas',
+    'filter_draft' => 'Borrador',
+    'filter_pending' => 'En Revisión',
+    'filter_published' => 'Publicada',
+    'filter_rejected' => 'Rechazada',
+    'col_story' => 'Historia',
+    'col_type' => 'Tipo',
+    'col_locale' => 'Idioma',
+    'col_chapters' => 'Capítulos',
+    'col_status' => 'Estado',
+    'col_actions' => 'Acciones',
+    'rejection_reason' => 'Motivo de rechazo: :reason',
+    'short_story' => 'Historia Corta',
+    'novel' => 'Novela',
+    'chapters' => 'Capítulos',
+    'edit' => 'Editar',
+    'submit' => 'Enviar',
+    'delete' => 'Eliminar',
+    'confirm_delete' => '¿Eliminar esta historia?',
+    'empty_prefix' => 'Aún no hay historias. Haz clic en',
+    'empty_suffix' => 'para empezar a escribir.',
+];

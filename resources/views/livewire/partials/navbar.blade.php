@@ -303,6 +303,11 @@ new class extends Component {
                                 🎮 {{ __('components/navbar.games') }}
                             </a>
 
+                            <!-- رابط القصص والروايات (Stories) -->
+                            <a href="{{ route('stories.index') }}" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
+                                📖 {{ __('components/navbar.stories') }}
+                            </a>
+
                             <!-- 4. خريطة القضايا -->
                             <a href="{{ route('map') }}" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
                                 🗺️ {{ __('components/navbar.map') }}
@@ -560,6 +565,9 @@ new class extends Component {
                     </a>
                     <a href="{{ route('games.index') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
                         🎮 {{ __('components/navbar.games') }}
+                    </a>
+                    <a href="{{ route('stories.index') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
+                        📖 {{ __('components/navbar.stories') }}
                     </a>
                     <a href="{{ route('suggestions.index') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
                         {{ __('components/navbar.suggestions') }}

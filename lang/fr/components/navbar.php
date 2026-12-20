@@ -9,6 +9,7 @@ return [
     'explore' => 'Explorer',
     'suggestions' => 'Suggestions',
     'community' => 'Communauté',
+    'stories' => 'Histoires',
     'books' => 'Livres',
     'media_summaries' => 'Résumés de Médias',
     'games' => 'Jeux',

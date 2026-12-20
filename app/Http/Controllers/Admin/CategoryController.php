@@ -23,6 +23,8 @@ class CategoryController extends Controller
             'community_case' => 'Community Cases',
             'game'           => 'Games',
             'media_summary'  => 'Media Summaries',
+
+            'story'          => 'Stories & Novels'
         ];
     }
 

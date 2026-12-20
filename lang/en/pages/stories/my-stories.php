@@ -1,0 +1,30 @@
+<?php
+// lang/en/pages/stories/my-stories.php
+
+return [
+    'title' => 'My Stories',
+    'heading' => 'My Stories',
+    'subtitle' => 'Create, manage, and submit your short stories and novels for review.',
+    'new_story' => '+ New Story',
+    'filter_all' => 'All',
+    'filter_draft' => 'Draft',
+    'filter_pending' => 'Pending Review',
+    'filter_published' => 'Published',
+    'filter_rejected' => 'Rejected',
+    'col_story' => 'Story',
+    'col_type' => 'Type',
+    'col_locale' => 'Locale',
+    'col_chapters' => 'Chapters',
+    'col_status' => 'Status',
+    'col_actions' => 'Actions',
+    'rejection_reason' => 'Rejection reason: :reason',
+    'short_story' => 'Short Story',
+    'novel' => 'Novel',
+    'chapters' => 'Chapters',
+    'edit' => 'Edit',
+    'submit' => 'Submit',
+    'delete' => 'Delete',
+    'confirm_delete' => 'Delete this story?',
+    'empty_prefix' => 'No stories found yet. Click',
+    'empty_suffix' => 'to start writing.',
+];

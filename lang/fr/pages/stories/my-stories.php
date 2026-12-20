@@ -1,0 +1,30 @@
+<?php
+// lang/fr/pages/stories/my-stories.php
+
+return [
+    'title' => 'Mes Histoires',
+    'heading' => 'Mes Histoires',
+    'subtitle' => 'Créez, gérez et soumettez vos nouvelles et romans pour révision.',
+    'new_story' => '+ Nouvelle Histoire',
+    'filter_all' => 'Toutes',
+    'filter_draft' => 'Brouillon',
+    'filter_pending' => 'En Attente de Révision',
+    'filter_published' => 'Publiée',
+    'filter_rejected' => 'Rejetée',
+    'col_story' => 'Histoire',
+    'col_type' => 'Type',
+    'col_locale' => 'Langue',
+    'col_chapters' => 'Chapitres',
+    'col_status' => 'Statut',
+    'col_actions' => 'Actions',
+    'rejection_reason' => 'Motif de rejet : :reason',
+    'short_story' => 'Nouvelle',
+    'novel' => 'Roman',
+    'chapters' => 'Chapitres',
+    'edit' => 'Modifier',
+    'submit' => 'Soumettre',
+    'delete' => 'Supprimer',
+    'confirm_delete' => 'Supprimer cette histoire ?',
+    'empty_prefix' => 'Aucune histoire pour le moment. Cliquez sur',
+    'empty_suffix' => 'pour commencer à écrire.',
+];

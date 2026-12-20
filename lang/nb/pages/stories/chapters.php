@@ -1,0 +1,33 @@
+<?php
+// lang/nb/pages/stories/chapters.php
+
+return [
+    'create_title' => 'Legg til Kapittel - :story',
+    'create_heading' => 'Legg til Kapittel #:number — :story',
+    'edit_title' => 'Rediger Kapittel - :chapter',
+    'edit_heading' => 'Rediger Kapittel #:number — :story',
+    'index_title' => 'Kapitler - :story',
+    'index_heading' => 'Kapitler: :story',
+    'back_to_chapters' => 'Tilbake til Kapitler',
+    'back_to_my_stories' => 'Tilbake til Mine Historier',
+    'add_chapter' => '+ Legg til Kapittel',
+    'label_title' => 'Kapiteltittel',
+    'label_content' => 'Innhold',
+    'save_draft' => 'Lagre som Utkast',
+    'save_changes' => 'Lagre Endringer',
+    'save_submit' => 'Lagre & Send til Vurdering',
+    'rejection_reason_label' => 'Avvisningsgrunn:',
+    'rejection_reason_inline' => 'Avvisningsgrunn: :reason',
+    'col_title' => 'Tittel',
+    'col_status' => 'Status',
+    'col_actions' => 'Handlinger',
+    'status_draft' => 'Utkast',
+    'status_pending' => 'Til Vurdering',
+    'status_published' => 'Publisert',
+    'status_rejected' => 'Avvist',
+    'edit' => 'Rediger',
+    'submit' => 'Send Inn',
+    'delete' => 'Slett',
+    'confirm_delete' => 'Slette dette kapittelet?',
+    'empty' => 'Ingen kapitler lagt til ennå.',
+];

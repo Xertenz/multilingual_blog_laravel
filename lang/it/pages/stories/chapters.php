@@ -1,0 +1,33 @@
+<?php
+// lang/it/pages/stories/chapters.php
+
+return [
+    'create_title' => 'Aggiungi Capitolo - :story',
+    'create_heading' => 'Aggiungi Capitolo #:number — :story',
+    'edit_title' => 'Modifica Capitolo - :chapter',
+    'edit_heading' => 'Modifica Capitolo #:number — :story',
+    'index_title' => 'Capitoli - :story',
+    'index_heading' => 'Capitoli: :story',
+    'back_to_chapters' => 'Torna ai Capitoli',
+    'back_to_my_stories' => 'Torna alle Mie Storie',
+    'add_chapter' => '+ Aggiungi Capitolo',
+    'label_title' => 'Titolo del Capitolo',
+    'label_content' => 'Contenuto',
+    'save_draft' => 'Salva come Bozza',
+    'save_changes' => 'Salva Modifiche',
+    'save_submit' => 'Salva e Invia per Revisione',
+    'rejection_reason_label' => 'Motivo di Rifiuto:',
+    'rejection_reason_inline' => 'Motivo di rifiuto: :reason',
+    'col_title' => 'Titolo',
+    'col_status' => 'Stato',
+    'col_actions' => 'Azioni',
+    'status_draft' => 'Bozza',
+    'status_pending' => 'In Attesa di Revisione',
+    'status_published' => 'Pubblicato',
+    'status_rejected' => 'Rifiutato',
+    'edit' => 'Modifica',
+    'submit' => 'Invia',
+    'delete' => 'Elimina',
+    'confirm_delete' => 'Eliminare questo capitolo?',
+    'empty' => 'Nessun capitolo aggiunto ancora.',
+];
