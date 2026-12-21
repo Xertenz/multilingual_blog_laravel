@@ -2,15 +2,75 @@
 
 namespace App\Http\Controllers\Front;
 
+use App\Enums\CaseStatus;
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
+use App\Models\Article;
 use App\Models\ArticleTranslation;
 use DOMDocument;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
+use Illuminate\Http\Request;
 
 class ArticleController extends Controller
 {
+    public function index(Request $request)
+    {
+        $currentLocale = LaravelLocalization::getCurrentLocale();
+        $publishedStatus = ContentStatus::PUBLISHED->value;
+
+        $categoryId = $request->query('category');
+        $tagId = $request->query('tag');
+        $selectedCaseStatus = CaseStatus::tryFrom((string) $request->query('case_status'));
+
+        $relations = [
+            'translations' => function ($query) use ($currentLocale, $publishedStatus) {
+                $query->where('locale', $currentLocale)
+                    ->where('status', $publishedStatus);
+            },
+            'category' => function ($query) {
+                $query->where('section', 'article')->where('is_active', true);
+            },
+            'category.translations' => function ($query) use ($currentLocale) {
+                $query->where('locale', $currentLocale);
+            },
+            'media',
+            'author',
+        ];
+
+        if (auth()->check()) {
+            $relations[] = 'currentUserReadingProgress';
+        }
+
+        $articles = Article::query()
+            ->with($relations)
+            ->where('status', $publishedStatus)
+            ->whereHas('translations', function ($query) use ($currentLocale, $publishedStatus) {
+                $query->where('locale', $currentLocale)
+                    ->where('status', $publishedStatus);
+            })
+            ->when(is_numeric($categoryId), function ($query) use ($categoryId) {
+                $query->where('category_id', (int) $categoryId);
+            })
+            ->when(is_numeric($tagId), function ($query) use ($tagId) {
+                $query->whereHas('tags', function ($q) use ($tagId) {
+                    $q->where('tags.id', (int) $tagId)
+                        ->where('tags.section', 'article');
+                });
+            })
+            ->when($selectedCaseStatus, function ($query) use ($selectedCaseStatus) {
+                $query->where('case_status', $selectedCaseStatus->value);
+            })
+            ->latest()
+            ->paginate(12)
+            ->withQueryString();
+
+        return view('articles.index', compact(
+            'articles',
+            'selectedCaseStatus'
+        ));
+    }
+
     public function show(int $article_trans_id, ?string $article_trans_slug = null)
     {
         $currentLocale = LaravelLocalization::getCurrentLocale();

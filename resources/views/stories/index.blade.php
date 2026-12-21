@@ -18,65 +18,6 @@
         @endauth
     </div>
 
-    {{-- Filters --}}
-    <form method="GET" action="{{ route('stories.index') }}"
-          class="bg-[#0f1526] border border-slate-800 rounded-xl p-4 mb-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
-        <div class="lg:col-span-2">
-            <label for="q" class="block text-xs font-semibold text-slate-400 mb-1">{{ __('pages/stories/index.search_label') }}</label>
-            <input type="text" id="q" name="q" value="{{ $search }}" placeholder="{{ __('pages/stories/index.search_placeholder') }}"
-                   class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white focus:border-red-500 focus:outline-none">
-        </div>
-
-        <div>
-            <label for="type" class="block text-xs font-semibold text-slate-400 mb-1">{{ __('pages/stories/index.type_label') }}</label>
-            <select id="type" name="type" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
-                <option value="">{{ __('pages/stories/index.all_types') }}</option>
-                <option value="short_story" @selected($type === 'short_story')>{{ __('pages/stories/index.short_story') }}</option>
-                <option value="novel" @selected($type === 'novel')>{{ __('pages/stories/index.novel') }}</option>
-            </select>
-        </div>
-
-        <div>
-            <label for="locale" class="block text-xs font-semibold text-slate-400 mb-1">{{ __('pages/stories/index.locale_label') }}</label>
-            <select id="locale" name="locale" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
-                <option value="">{{ __('pages/stories/index.all_languages') }}</option>
-                @foreach($locales as $code => $props)
-                    <option value="{{ $code }}" @selected($locale === $code)>
-                        {{ $props['native'] ?? strtoupper($code) }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div>
-            <label for="category" class="block text-xs font-semibold text-slate-400 mb-1">{{ __('pages/stories/index.category_label') }}</label>
-            <select id="category" name="category" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm text-white">
-                <option value="">{{ __('pages/stories/index.all_categories') }}</option>
-                @foreach($categories as $category)
-                    @php
-                        $catName = $category->currentTranslation?->name
-                            ?? $category->translations->firstWhere('locale', app()->getLocale())?->name
-                            ?? $category->label;
-                    @endphp
-                    <option value="{{ $category->id }}" @selected((string) $categoryId === (string) $category->id)>
-                        {{ $catName }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-
-        <div class="flex items-center gap-2">
-            <button type="submit"
-                    class="flex-1 py-2 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition cursor-pointer">
-                {{ __('pages/stories/index.filter') }}
-            </button>
-            <a href="{{ route('stories.index') }}"
-               class="py-2 px-3 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
-                {{ __('pages/stories/index.reset') }}
-            </a>
-        </div>
-    </form>
-
     {{-- Grid --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         @forelse($stories as $story)

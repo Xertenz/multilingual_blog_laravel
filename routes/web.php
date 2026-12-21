@@ -105,6 +105,7 @@ Route::group([
         ->name('series.show');
 
     // المقالات (Articles)
+    Route::get('/articles', [FrontArticleController::class, 'index'])->name('articles.index');
     Route::get('/articles/categories', [FrontCategoryController::class, 'index'])
         ->name('article-categories.index');
     Route::get('/articles/category/{id}/{slug?}', [FrontArticleCategoryTranslationController::class, 'show'])
