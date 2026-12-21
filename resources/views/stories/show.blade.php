@@ -18,8 +18,8 @@
     <div class="bg-[#0f1526] border border-slate-800 rounded-2xl p-6 flex flex-col md:flex-row gap-6 items-start">
         <div class="w-44 shrink-0 mx-auto md:mx-0">
             @if($story->hasMedia('cover_imgs'))
-                <img src="{{ $story->getFirstMediaUrl('cover_imgs') }}" alt="{{ $story->title }}"
-                     class="w-44 aspect-[3/4] object-cover rounded-xl border border-slate-700">
+                <img src="{{ $story->getFirstMediaUrl('cover_imgs', 'large') ?: $story->getFirstMediaUrl('cover_imgs') }}" alt="{{ $story->title }}"
+                    class="w-44 aspect-[3/4] object-cover rounded-xl border border-slate-700">
             @else
                 <div class="w-44 aspect-[3/4] rounded-xl border border-dashed border-slate-700 bg-slate-900 flex items-center justify-center text-xs text-slate-500">
                     {{ __('pages/stories/show.no_cover') }}
@@ -65,7 +65,7 @@
             </p>
 
             @if($story->tags->isNotEmpty())
-                <div class="flex flex-wrap gap-1.5 pt-1">
+                <div class="flex flex-wrap items-center gap-2 pt-1">
                     @foreach($story->tags as $tag)
                         @php
                             $tagTrans = $tag->currentTranslation
@@ -76,8 +76,12 @@
                             $tagSlug = $tagTrans?->slug;
                         @endphp
                         <a href="{{ route('stories.tags.show', array_filter(['id' => $tag->id, 'slug' => $tagSlug])) }}"
-                        class="px-2.5 py-1 rounded-md text-xs bg-slate-900 border border-slate-700 text-slate-300 hover:border-slate-500">
-                            #{{ $tagName }}
+                        class="inline-flex items-center gap-1 bg-slate-900 text-slate-300 hover:bg-slate-800 hover:text-white px-2.5 py-1 rounded-md text-xs font-medium transition duration-200 border border-slate-800 hover:border-slate-600">
+                            <svg class="w-3 h-3 text-slate-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581a1.125 1.125 0 001.591 0l7.182-7.182a1.125 1.125 0 000-1.59l-9.581-9.581A2.25 2.25 0 009.568 3z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"></path>
+                            </svg>
+                            <span>{{ $tagName }}</span>
                         </a>
                     @endforeach
                 </div>

@@ -90,7 +90,7 @@
                 <div class="relative aspect-[3/4] bg-slate-950 overflow-hidden">
                     <a href="{{ route('stories.show', ['id' => $story->id, 'slug' => $story->slug]) }}" class="block w-full h-full">
                         @if($story->hasMedia('cover_imgs'))
-                            <img src="{{ $story->getFirstMediaUrl('cover_imgs') }}" alt="{{ $story->title }}"
+                            <img src="{{ $story->getFirstMediaUrl('cover_imgs', 'medium') ?: $story->getFirstMediaUrl('cover_imgs') }}" alt="{{ $story->title }}"
                                 class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
                         @else
                             <div class="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center bg-gradient-to-b from-slate-900 to-[#0a0f1f]">
