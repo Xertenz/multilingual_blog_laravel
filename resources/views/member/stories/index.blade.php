@@ -4,15 +4,25 @@
 
 @section('content')
 <div class="container mx-auto px-4 py-8 max-w-6xl">
-    <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
-        <div>
-            <h1 class="text-2xl font-bold text-white">{{ __('pages/stories/my-stories.heading') }}</h1>
-            <p class="text-sm text-slate-400 mt-1">{{ __('pages/stories/my-stories.subtitle') }}</p>
+    <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-4 mb-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
+                <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
+                    {{ __('pages/stories/my-stories.heading') }}
+                </h1>
+            </div>
+            <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
+                {{ __('pages/stories/my-stories.subtitle') }}
+            </p>
         </div>
-        <a href="{{ route('member.stories.create') }}"
-           class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">
-            {{ __('pages/stories/my-stories.new_story') }}
-        </a>
+
+        <div class="shrink-0 self-start sm:self-center">
+            <a href="{{ route('member.stories.create') }}"
+               class="inline-flex items-center px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold transition">
+                {{ __('pages/stories/my-stories.new_story') }}
+            </a>
+        </div>
     </div>
 
     @if(session('success'))
@@ -112,10 +122,18 @@
                             </td>
                             <td class="px-4 py-3.5 text-right">
                                 <div class="inline-flex items-center justify-end gap-2 flex-wrap">
-                                    <a href="{{ route('member.stories.chapters.index', $story) }}"
-                                       class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">
-                                        {{ __('pages/stories/my-stories.chapters') }}
-                                    </a>
+                                    @php
+                                        $hideChaptersButton = $story->type === 'short_story'
+                                            && (bool) $story->is_completed
+                                            && (int) $story->chapters_count === 0;
+                                    @endphp
+
+                                    @unless($hideChaptersButton)
+                                        <a href="{{ route('member.stories.chapters.index', $story) }}"
+                                        class="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs text-slate-200">
+                                            {{ __('pages/stories/my-stories.chapters') }}
+                                        </a>
+                                    @endunless
                                     <a href="{{ route('member.stories.edit', $story) }}"
                                        class="px-2.5 py-1 rounded bg-indigo-600/80 hover:bg-indigo-600 text-xs text-white">
                                         {{ __('pages/stories/my-stories.edit') }}

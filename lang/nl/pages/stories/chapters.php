@@ -30,4 +30,7 @@ return [
     'delete' => 'Verwijderen',
     'confirm_delete' => 'Dit hoofdstuk verwijderen?',
     'empty' => 'Nog geen hoofdstukken toegevoegd.',
+    'short_story_no_chapters_heading' => 'Dit is een kort verhaal zonder losse hoofdstukken',
+    'edit_story_synopsis' => 'Verhaalgegevens en samenvatting bewerken',
+    'no_synopsis' => 'Er is nog geen samenvatting toegevoegd.',
 ];

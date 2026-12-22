@@ -27,6 +27,7 @@ return [
     'no_notifications' => 'Ingen nye notifikationer',
     'load_more' => 'Indlæs Mere',
     'profile_settings' => 'Profilindstillinger',
+    'my_stories' => 'Mine historier',
     'admin_dashboard' => 'Admin Dashboard',
     'log_out' => 'Log Ud',
     'log_in' => 'Log Ind',

@@ -30,4 +30,7 @@ return [
     'delete' => 'Elimina',
     'confirm_delete' => 'Eliminare questo capitolo?',
     'empty' => 'Nessun capitolo aggiunto ancora.',
+    'short_story_no_chapters_heading' => 'Questo è un racconto breve senza capitoli separati',
+    'edit_story_synopsis' => 'Modifica dettagli della storia e sinossi',
+    'no_synopsis' => 'Nessuna sinossi è stata ancora aggiunta.',
 ];

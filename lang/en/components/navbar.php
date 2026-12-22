@@ -26,6 +26,7 @@ return [
     'no_notifications' => 'No new notifications',
     'load_more' => 'Load More',
     'profile_settings' => 'Profile Settings',
+    'my_stories' => 'My Stories',
     'admin_dashboard' => 'Admin Dashboard',
     'log_out' => 'Log Out',
     'log_in' => 'Log In',

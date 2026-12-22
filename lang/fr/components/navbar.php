@@ -27,6 +27,7 @@ return [
     'no_notifications' => 'Aucune nouvelle notification',
     'load_more' => 'Charger Plus',
     'profile_settings' => 'Paramètres du Profil',
+    'my_stories' => 'Mes histoires',
     'admin_dashboard' => 'Tableau de Bord Admin',
     'log_out' => 'Se Déconnecter',
     'log_in' => 'Se Connecter',

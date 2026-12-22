@@ -26,6 +26,7 @@ return [
     'no_notifications' => 'Нет новых уведомлений',
     'load_more' => 'Загрузить ещё',
     'profile_settings' => 'Настройки профиля',
+    'my_stories' => 'Мои истории',
     'admin_dashboard' => 'Панель администратора',
     'log_out' => 'Выйти',
     'log_in' => 'Войти',

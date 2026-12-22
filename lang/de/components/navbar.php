@@ -27,6 +27,7 @@ return [
     'no_notifications' => 'Keine neuen Benachrichtigungen',
     'load_more' => 'Mehr Laden',
     'profile_settings' => 'Profileinstellungen',
+    'my_stories' => 'Meine Geschichten',
     'admin_dashboard' => 'Admin-Dashboard',
     'log_out' => 'Abmelden',
     'log_in' => 'Anmelden',

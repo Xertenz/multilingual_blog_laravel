@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\ReadingProgress;
 use App\Models\Story;
 use App\Models\StoryChapter;
 use App\Models\Tag;
@@ -19,7 +20,6 @@ class StoryController extends Controller
         $categoryId = $request->query('category');
         $tagId = $request->query('tag');
         $completed = $request->query('completed');
-        $search = trim((string) $request->query('q', ''));
 
         $supportedLocales = LaravelLocalization::getSupportedLanguagesKeys();
 
@@ -56,19 +56,53 @@ class StoryController extends Controller
                 $completed === '1',
                 fn($q) => $q->where('is_completed', true)
             )
-            ->when(
-                $search !== '',
-                function ($q) use ($search) {
-                    $q->where(function ($sub) use ($search) {
-                        $sub->where('title', 'LIKE', "%{$search}%")
-                            ->orWhere('synopsis', 'LIKE', "%{$search}%");
-                    });
-                }
-            )
             ->latest('published_at')
             ->latest('id')
             ->paginate(12)
             ->withQueryString();
+
+        $storyProgressMap = collect();
+        $userId = auth()->id();
+
+        if ($userId && $stories->isNotEmpty()) {
+            $storyIds = $stories->pluck('id')->all();
+
+            // 1. التقدم المباشر للقصص القصيرة (بدون فصول)
+            $directStoryProgress = ReadingProgress::query()
+                ->where('user_id', $userId)
+                ->whereIn('readable_type', ['story', Story::class])
+                ->whereIn('readable_id', $storyIds)
+                ->pluck('progress_percent', 'readable_id');
+
+            foreach ($directStoryProgress as $storyId => $percent) {
+                $storyProgressMap[(int) $storyId] = (int) $percent;
+            }
+
+            // 2. متوسط تقدم الفصول المنشورة للقصص التي تملك فصولاً
+            $chaptersByStory = StoryChapter::query()
+                ->published()
+                ->whereIn('story_id', $storyIds)
+                ->get(['id', 'story_id'])
+                ->groupBy('story_id');
+
+            $chapterIds = $chaptersByStory->flatten(1)->pluck('id')->all();
+
+            if (!empty($chapterIds)) {
+                $progressByChapterId = ReadingProgress::query()
+                    ->where('user_id', $userId)
+                    ->whereIn('readable_type', ['story_chapter', StoryChapter::class])
+                    ->whereIn('readable_id', $chapterIds)
+                    ->pluck('progress_percent', 'readable_id');
+
+                foreach ($chaptersByStory as $storyId => $chapters) {
+                    $totalChapters = $chapters->count();
+                    if ($totalChapters > 0) {
+                        $sum = $chapters->sum(fn($ch) => (int) ($progressByChapterId[$ch->id] ?? 0));
+                        $storyProgressMap[(int) $storyId] = (int) round($sum / $totalChapters);
+                    }
+                }
+            }
+        }
 
         $categories = Category::forSection('story')
             ->active()
@@ -85,6 +119,7 @@ class StoryController extends Controller
 
         return view('stories.index', compact(
             'stories',
+            'storyProgressMap',
             'categories',
             'tags',
             'locales',
@@ -92,8 +127,7 @@ class StoryController extends Controller
             'locale',
             'categoryId',
             'tagId',
-            'completed',
-            'search'
+            'completed'
         ));
     }
 
@@ -140,9 +174,9 @@ class StoryController extends Controller
 
         if ($slug !== $story->slug) {
             return redirect()->route('stories.chapters.show', [
-                'id'             => $story->id,
-                'slug'           => $story->slug,
-                'chapterNumber'  => $chapterNumber,
+                'id'            => $story->id,
+                'slug'          => $story->slug,
+                'chapterNumber' => $chapterNumber,
             ], 301);
         }
 

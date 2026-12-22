@@ -7,6 +7,10 @@
     $storyDir = in_array($story->locale, ['ar', 'fa', 'ur'], true) ? 'rtl' : 'ltr';
 @endphp
 
+<div class="fixed top-0 left-0 right-0 z-50 h-1 bg-transparent pointer-events-none">
+    <div id="chapterReadingProgress" class="h-full w-0 bg-red-600 transition-[width] duration-150"></div>
+</div>
+
 <div class="container mx-auto px-4 py-10 max-w-4xl space-y-8">
     <div class="flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
         <a href="{{ route('stories.show', ['id' => $story->id, 'slug' => $story->slug]) }}" class="hover:text-white">
@@ -39,7 +43,7 @@
             </div>
         </header>
 
-        <div dir="{{ $storyDir }}" class="text-base sm:text-lg text-slate-200 leading-9 whitespace-pre-line">
+        <div id="chapterBody" dir="{{ $storyDir }}" class="text-base sm:text-lg text-slate-200 leading-9 whitespace-pre-line">
             {{ $chapter->content }}
         </div>
     </article>
@@ -69,3 +73,25 @@
     </div>
 </div>
 @endsection
+
+@push('scripts')
+    @php
+        $chapterInitial = (auth()->check() && method_exists($chapter, 'readingProgressPercentFor'))
+            ? (int) $chapter->readingProgressPercentFor(auth()->id())
+            : 0;
+    @endphp
+
+    <div
+        data-reading-tracker
+        data-type="story_chapter"
+        data-id="{{ $chapter->id }}"
+        data-initial-progress="{{ $chapterInitial }}"
+        data-authenticated="{{ auth()->check() ? '1' : '0' }}"
+        data-endpoint="{{ route('reading-progress.store') }}"
+        data-mode="article"
+        data-progress-bar-id="chapterReadingProgress"
+        data-body-id="chapterBody">
+    </div>
+
+    @vite(['resources/js/components/reading-tracker.js'])
+@endpush

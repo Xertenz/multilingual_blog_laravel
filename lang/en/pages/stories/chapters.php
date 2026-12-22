@@ -30,4 +30,7 @@ return [
     'delete' => 'Delete',
     'confirm_delete' => 'Delete this chapter?',
     'empty' => 'No chapters added yet.',
+    'short_story_no_chapters_heading' => 'This is a short story without separate chapters',
+    'edit_story_synopsis' => 'Edit story details and synopsis',
+    'no_synopsis' => 'No synopsis has been added yet.',
 ];

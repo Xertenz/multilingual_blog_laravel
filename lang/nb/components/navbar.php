@@ -27,6 +27,7 @@ return [
     'no_notifications' => 'Ingen nye varsler',
     'load_more' => 'Last Mer',
     'profile_settings' => 'Profilinnstillinger',
+    'my_stories' => 'Mine historier',
     'admin_dashboard' => 'Admin Dashbord',
     'log_out' => 'Logg Ut',
     'log_in' => 'Logg Inn',

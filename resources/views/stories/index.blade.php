@@ -3,18 +3,27 @@
 @section('title', __('pages/stories/index.page_title'))
 
 @section('content')
-<div class="container mx-auto px-4 py-10 max-w-7xl">
-    <div class="flex flex-wrap items-end justify-between gap-4 mb-8">
-        <div>
-            <h1 class="text-3xl font-bold text-white">{{ __('pages/stories/index.heading') }}</h1>
-            <p class="text-sm text-slate-400 mt-1">{{ __('pages/stories/index.subtitle') }}</p>
+<div class="container mx-auto px-4 py-8 max-w-7xl">
+    <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-4 mb-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
+                <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
+                    {{ __('pages/stories/index.heading') }}
+                </h1>
+            </div>
+            <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
+                {{ __('pages/stories/index.subtitle') }}
+            </p>
         </div>
 
         @auth
-            <a href="{{ route('member.stories.create') }}"
-               class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-semibold transition">
-                {{ __('pages/stories/index.write_story') }}
-            </a>
+            <div class="shrink-0 self-start sm:self-center">
+                <a href="{{ route('member.stories.create') }}"
+                   class="inline-flex items-center px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold transition">
+                    {{ __('pages/stories/index.write_story') }}
+                </a>
+            </div>
         @endauth
     </div>
 
@@ -54,6 +63,11 @@
                     @endif
                 </div>
 
+                <x-reading-progress-bar
+                    type="story"
+                    :model="$story"
+                    :progress="$storyProgressMap[$story->id] ?? 0" />
+
                 <div class="p-4 flex-1 flex flex-col justify-between gap-3">
                     <div class="space-y-2">
                         <div class="flex items-center justify-between gap-2 text-[11px] font-semibold">
@@ -78,7 +92,9 @@
 
                     <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 text-xs text-slate-400">
                         <span class="truncate">{{ $story->author?->name ?? __('pages/stories/index.anonymous') }}</span>
-                        <span class="shrink-0">{{ __('pages/stories/index.chapters_short', ['count' => $story->published_chapters_count]) }}</span>
+                        <span class="shrink-0">
+                            {{ __('pages/stories/index.chapters_short', ['count' => max(1, (int) $story->published_chapters_count)]) }}
+                        </span>
                     </div>
                 </div>
             </article>

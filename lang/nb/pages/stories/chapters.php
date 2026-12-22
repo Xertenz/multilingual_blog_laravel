@@ -30,4 +30,7 @@ return [
     'delete' => 'Slett',
     'confirm_delete' => 'Slette dette kapittelet?',
     'empty' => 'Ingen kapitler lagt til ennå.',
+    'short_story_no_chapters_heading' => 'Dette er en novelle uten separate kapitler',
+    'edit_story_synopsis' => 'Rediger historiens detaljer og sammendrag',
+    'no_synopsis' => 'Det er ikke lagt til noe sammendrag ennå.',
 ];

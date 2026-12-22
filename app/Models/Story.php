@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\ContentStatus;
+use App\Models\Concerns\HasReadingProgress;
 use App\Models\Concerns\HasStandardMediaConversions;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,7 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Story extends Model implements HasMedia
 {
-    use HasFactory, SoftDeletes, InteractsWithMedia, HasStandardMediaConversions;
+    use HasFactory, SoftDeletes, InteractsWithMedia, HasStandardMediaConversions, HasReadingProgress;
 
     protected $fillable = [
         'user_id',

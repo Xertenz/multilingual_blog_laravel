@@ -30,4 +30,7 @@ return [
     'delete' => 'Supprimer',
     'confirm_delete' => 'Supprimer ce chapitre ?',
     'empty' => 'Aucun chapitre ajouté pour le moment.',
+    'short_story_no_chapters_heading' => 'Il s\'agit d\'une nouvelle sans chapitres séparés',
+    'edit_story_synopsis' => 'Modifier les informations de l\'histoire et le résumé',
+    'no_synopsis' => 'Aucun résumé n\'a encore été ajouté.',
 ];

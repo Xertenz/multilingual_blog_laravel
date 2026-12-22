@@ -298,6 +298,11 @@ new class extends Component {
                                 </div>
                             </div>
 
+                            <!-- Article -->
+                            <a href="{{ route('articles.index') }}" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
+                                📰 {{ __('components/navbar.articles') }}
+                            </a>
+
                             <!-- 3. رابط الألعاب الأساسي (Games) -->
                             <a href="{{ route('games.index') }}" class="flex items-center gap-1 text-gray-300 hover:text-red-500 hover:bg-slate-900/50 px-2.5 py-1.5 rounded-lg transition-all text-xs font-medium">
                                 🎮 {{ __('components/navbar.games') }}
@@ -423,6 +428,13 @@ new class extends Component {
                                         <a href="/profile" class="flex items-center gap-2 px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white transition">
                                             <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
                                             <span>{{ __('components/navbar.profile_settings') }}</span>
+                                        </a>
+
+                                        <a href="{{ route('member.stories.index') }}" class="flex items-center gap-2 px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white transition">
+                                            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                                            </svg>
+                                            <span>{{ __('components/navbar.my_stories') }}</span>
                                         </a>
 
                                         @if(Auth::user()->hasAnyRole(['super-admin', 'editor']))
@@ -562,6 +574,9 @@ new class extends Component {
                 <div class="space-y-1">
                     <a href="{{ route('categories.index') }}" class="flex items-center gap-2 text-red-400 hover:text-red-300 bg-red-950/20 hover:bg-red-950/40 px-3 py-2 rounded-lg text-xs font-bold border border-red-900/30 transition">
                         <span>📁</span> {{ __('components/navbar.view_all_categories') }}
+                    </a>
+                    <a href="{{ route('articles.index') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
+                        📰 {{ __('components/navbar.articles') }}
                     </a>
                     <a href="{{ route('games.index') }}" class="block text-gray-300 hover:text-red-500 hover:bg-slate-900/60 px-3 py-2 rounded-lg text-xs font-medium transition">
                         🎮 {{ __('components/navbar.games') }}

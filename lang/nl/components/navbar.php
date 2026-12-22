@@ -27,6 +27,7 @@ return [
     'no_notifications' => 'Geen nieuwe meldingen',
     'load_more' => 'Meer Laden',
     'profile_settings' => 'Profielinstellingen',
+    'my_stories' => 'Mijn verhalen',
     'admin_dashboard' => 'Admin Dashboard',
     'log_out' => 'Uitloggen',
     'log_in' => 'Inloggen',

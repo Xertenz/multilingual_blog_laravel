@@ -30,4 +30,7 @@ return [
     'delete' => 'Radera',
     'confirm_delete' => 'Radera detta kapitel?',
     'empty' => 'Inga kapitel tillagda ännu.',
+    'short_story_no_chapters_heading' => 'Detta är en novell utan separata kapitel',
+    'edit_story_synopsis' => 'Redigera berättelsens uppgifter och sammanfattning',
+    'no_synopsis' => 'Ingen sammanfattning har lagts till ännu.',
 ];

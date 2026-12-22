@@ -30,4 +30,7 @@ return [
     'delete' => 'Löschen',
     'confirm_delete' => 'Dieses Kapitel löschen?',
     'empty' => 'Noch keine Kapitel hinzugefügt.',
+    'short_story_no_chapters_heading' => 'Dies ist eine Kurzgeschichte ohne separate Kapitel',
+    'edit_story_synopsis' => 'Geschichte und Zusammenfassung bearbeiten',
+    'no_synopsis' => 'Es wurde noch keine Zusammenfassung hinzugefügt.',
 ];

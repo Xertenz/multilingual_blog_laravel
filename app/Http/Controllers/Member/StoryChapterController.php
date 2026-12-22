@@ -17,6 +17,12 @@ class StoryChapterController extends Controller
     {
         $this->authorizeOwner($request, $story);
 
+        if ($this->isCompletedShortStoryWithoutChapters($request, $story)) {
+            return redirect()
+                ->route('member.stories.edit', $story)
+                ->with('info', 'القصص القصيرة المكتملة بدون فصول لا تحتاج إلى إدارة فصول منفصلة.');
+        }
+
         $statusFilter = $request->query('status');
 
         $chapters = $story->chapters()
@@ -33,6 +39,7 @@ class StoryChapterController extends Controller
     public function create(Request $request, Story $story)
     {
         $this->authorizeOwner($request, $story);
+        $this->ensureChaptersAllowed($request, $story);
 
         $nextChapterNumber = ($story->chapters()->withTrashed()->max('chapter_number') ?? 0) + 1;
 
@@ -42,6 +49,7 @@ class StoryChapterController extends Controller
     public function store(Request $request, Story $story)
     {
         $this->authorizeOwner($request, $story);
+        $this->ensureChaptersAllowed($request, $story);
 
         $validated = $request->validate([
             'title'   => ['required', 'string', 'min:2', 'max:255'],
@@ -83,6 +91,7 @@ class StoryChapterController extends Controller
     public function edit(Request $request, Story $story, StoryChapter $chapter)
     {
         $this->authorizeOwner($request, $story);
+        $this->ensureChaptersAllowed($request, $story);
         $this->ensureChapterBelongsToStory($story, $chapter);
 
         return view('member.stories.chapters.edit', compact('story', 'chapter'));
@@ -91,6 +100,7 @@ class StoryChapterController extends Controller
     public function update(Request $request, Story $story, StoryChapter $chapter)
     {
         $this->authorizeOwner($request, $story);
+        $this->ensureChaptersAllowed($request, $story);
         $this->ensureChapterBelongsToStory($story, $chapter);
 
         $validated = $request->validate([
@@ -128,6 +138,7 @@ class StoryChapterController extends Controller
     public function submitForReview(Request $request, Story $story, StoryChapter $chapter)
     {
         $this->authorizeOwner($request, $story);
+        $this->ensureChaptersAllowed($request, $story);
         $this->ensureChapterBelongsToStory($story, $chapter);
 
         if ($chapter->status === ContentStatus::PUBLISHED) {
@@ -145,6 +156,7 @@ class StoryChapterController extends Controller
     public function destroy(Request $request, Story $story, StoryChapter $chapter)
     {
         $this->authorizeOwner($request, $story);
+        $this->ensureChaptersAllowed($request, $story);
         $this->ensureChapterBelongsToStory($story, $chapter);
 
         $chapter->delete();
@@ -152,6 +164,24 @@ class StoryChapterController extends Controller
         return redirect()
             ->route('member.stories.chapters.index', $story)
             ->with('success', 'تم حذف الفصل.');
+    }
+
+    private function isCompletedShortStoryWithoutChapters(Request $request, Story $story): bool
+    {
+        if ($this->isStaff($request)) {
+            return false;
+        }
+
+        return $story->type === 'short_story'
+            && (bool) $story->is_completed
+            && !$story->chapters()->withTrashed()->exists();
+    }
+
+    private function ensureChaptersAllowed(Request $request, Story $story): void
+    {
+        if ($this->isCompletedShortStoryWithoutChapters($request, $story)) {
+            abort(403, 'لا يمكن إدارة فصول لقصة قصيرة مكتملة بدون فصول.');
+        }
     }
 
     private function isStaff(Request $request): bool

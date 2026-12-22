@@ -27,6 +27,7 @@ return [
     'no_notifications' => 'Inga nya aviseringar',
     'load_more' => 'Ladda Mer',
     'profile_settings' => 'Profilinställningar',
+    'my_stories' => 'Mina berättelser',
     'admin_dashboard' => 'Adminpanel',
     'log_out' => 'Logga Ut',
     'log_in' => 'Logga In',

@@ -30,4 +30,7 @@ return [
     'delete' => 'حذف',
     'confirm_delete' => 'هل أنت متأكد من حذف هذا الفصل؟',
     'empty' => 'لا توجد فصول مضافة بعد.',
+    'short_story_no_chapters_heading' => 'هذه قصة قصيرة بدون فصول منفصلة',
+    'edit_story_synopsis' => 'تعديل بيانات القصة والملخص',
+    'no_synopsis' => 'لم يتم إدخال ملخص للقصة بعد.',
 ];

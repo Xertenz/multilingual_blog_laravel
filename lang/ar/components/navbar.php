@@ -26,6 +26,7 @@ return [
     'no_notifications' => 'لا توجد إشعارات جديدة',
     'load_more' => 'عرض المزيد',
     'profile_settings' => 'إعدادات الحساب',
+    'my_stories' => 'قصصي',
     'admin_dashboard' => 'لوحة التحكم',
     'log_out' => 'تسجيل الخروج',
     'log_in' => 'تسجيل الدخول',

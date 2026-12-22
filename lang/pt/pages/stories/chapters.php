@@ -30,4 +30,7 @@ return [
     'delete' => 'Excluir',
     'confirm_delete' => 'Excluir este capítulo?',
     'empty' => 'Nenhum capítulo adicionado ainda.',
+    'short_story_no_chapters_heading' => 'Este é um conto sem capítulos separados',
+    'edit_story_synopsis' => 'Editar dados da história e sinopse',
+    'no_synopsis' => 'Ainda não foi adicionada nenhuma sinopse.',
 ];

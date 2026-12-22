@@ -36,7 +36,7 @@ Route::group([
     // =========================================================================
     // 2. إدارة قصص وفصول العضو (Authenticated Members)
     // =========================================================================
-    Route::middleware('auth')->prefix('dashboard/stories')->name('member.stories.')->group(function () {
+    Route::middleware(['auth', 'verified'])->prefix('dashboard/stories')->name('member.stories.')->group(function () {
         Route::get('/', [StoryController::class, 'index'])->name('index');
         Route::get('/create', [StoryController::class, 'create'])->name('create');
         Route::post('/', [StoryController::class, 'store'])->name('store');

@@ -8,6 +8,8 @@ use App\Models\CommunityCase;
 use App\Models\Game;
 use App\Models\MediaSummary;
 use App\Models\ReadingProgress;
+use App\Models\Story;
+use App\Models\StoryChapter;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,6 +25,9 @@ class ReadingProgressController extends Controller
         'media_summary' => MediaSummary::class,
         'game' => Game::class,
         'community_case' => CommunityCase::class,
+
+        'story' => Story::class,
+        'story_chapter' => StoryChapter::class,
     ];
 
     public function store(Request $request): JsonResponse
