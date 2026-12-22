@@ -63,6 +63,11 @@ class Story extends Model implements HasMedia
         return $this->morphToMany(Tag::class, 'taggable');
     }
 
+    public function comments()
+    {
+        return $this->morphMany(Comment::class, 'commentable');
+    }
+
     public function chapters(): HasMany
     {
         return $this->hasMany(StoryChapter::class)->orderBy('chapter_number');

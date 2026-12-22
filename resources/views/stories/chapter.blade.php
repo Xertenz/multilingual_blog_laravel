@@ -63,6 +63,7 @@
         </div>
     </article>
 
+
     <div class="flex items-center justify-between gap-4">
         @if($previousChapter)
             <a href="{{ route('stories.chapters.show', ['id' => $story->id, 'slug' => $story->slug, 'chapterNumber' => $previousChapter->chapter_number]) }}"
@@ -86,7 +87,11 @@
             </span>
         @endif
     </div>
+
+    <livewire:comments-section :model="$chapter" wire:key="comments-chapter-{{ $chapter->id }}" />
 </div>
+
+
 @endsection
 
 @push('scripts')

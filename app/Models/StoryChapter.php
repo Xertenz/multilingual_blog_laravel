@@ -37,6 +37,11 @@ class StoryChapter extends Model
         return $this->belongsTo(Story::class);
     }
 
+    public function comments()
+    {
+        return $this->morphMany(Comment::class, 'commentable');
+    }
+
     public function scopePublished(object $query)
     {
         return $query->where('status', ContentStatus::PUBLISHED->value);

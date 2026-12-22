@@ -48,23 +48,30 @@ class UserMentionedNotification extends Notification implements ShouldQueue
         $commentable = $comment->commentable ?? null;
         $isReply = $comment->parent_id !== null;
 
+        $authorName = $comment->author?->name ?? '';
         $data = [
-            'comment_id' => $comment->id,
-            'user_name'  => $comment->author->name,
+            'comment_id'    => $comment->id,
+            'user_name'     => $authorName,
             'sender_locale' => $comment->locale,
-            'message'    => 'أشار إليك ' . $comment->author->name . ' في ' . ($isReply ? 'رد' : 'تعليق') . '.',
+            'message'       => 'أشار إليك ' . $authorName . ' في ' . ($isReply ? 'رد' : 'تعليق') . '.',
         ];
 
-        // إذا كانت الإشارة داخل مقال (Article)
         if ($commentable instanceof \App\Models\Article) {
             $translation = $commentable->translations()->first();
             $data['article_id'] = $commentable->id;
-            $data['article_trans_id'] = $translation ? $translation->id : null;
-            $data['article_trans_slug'] = $translation ? $translation->slug : null;
-        }
-        // إذا كانت الإشارة داخل قضية في لوحة المحققين (CommunityCase)
-        elseif ($commentable instanceof \App\Models\CommunityCase) {
+            $data['article_trans_id'] = $translation?->id;
+            $data['article_trans_slug'] = $translation?->slug;
+        } elseif ($commentable instanceof \App\Models\CommunityCase) {
             $data['community_case_slug'] = $commentable->slug;
+        } elseif ($commentable instanceof \App\Models\Story) {
+            $data['story_id'] = $commentable->id;
+            $data['story_slug'] = $commentable->slug;
+        } elseif ($commentable instanceof \App\Models\StoryChapter) {
+            $story = $commentable->story;
+            $data['story_id'] = $story?->id;
+            $data['story_slug'] = $story?->slug;
+            $data['chapter_id'] = $commentable->id;
+            $data['chapter_number'] = $commentable->chapter_number;
         }
 
         return $data;

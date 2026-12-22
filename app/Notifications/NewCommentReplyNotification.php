@@ -73,12 +73,36 @@ class NewCommentReplyNotification extends Notification
         */
     public function toArray(object $notifiable): array
     {
-        return [
-            'reply_author_name' => Auth::user()->name,
-            'comment_body'      => $this->reply_item->body,
-            'reply_id'          => $this->reply_item->id,
-            'sender_locale'     => $this->original_comment_locale, // لغة المرسل لتحديد الترجمة بذكاء
-            'message'           => 'replied on your comment in this article'
+        $reply = $this->reply_item;
+        $commentable = $reply->commentable ?? null;
+        $replyAuthorName = $reply->author?->name ?? Auth::user()?->name;
+
+        $data = [
+            'reply_author_name' => $replyAuthorName,
+            'comment_body'      => $reply->body,
+            'reply_id'          => $reply->id,
+            'sender_locale'     => $this->original_comment_locale,
+            'message'           => 'replied on your comment in this article',
         ];
+
+        if ($commentable instanceof \App\Models\Article) {
+            $translation = $commentable->translations()->first();
+            $data['article_id'] = $commentable->id;
+            $data['article_trans_id'] = $translation?->id;
+            $data['article_trans_slug'] = $translation?->slug;
+        } elseif ($commentable instanceof \App\Models\CommunityCase) {
+            $data['community_case_slug'] = $commentable->slug;
+        } elseif ($commentable instanceof \App\Models\Story) {
+            $data['story_id'] = $commentable->id;
+            $data['story_slug'] = $commentable->slug;
+        } elseif ($commentable instanceof \App\Models\StoryChapter) {
+            $story = $commentable->story;
+            $data['story_id'] = $story?->id;
+            $data['story_slug'] = $story?->slug;
+            $data['chapter_id'] = $commentable->id;
+            $data['chapter_number'] = $commentable->chapter_number;
+        }
+
+        return $data;
     }
 }

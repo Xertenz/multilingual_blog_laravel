@@ -155,6 +155,8 @@
         @endif
     </div>
 
+    <livewire:comments-section :model="$story" wire:key="comments-story-{{ $story->id }}" />
+
     {{-- Chapters Table --}}
     @if($chaptersCount > 1)
         <section class="bg-[#0f1526] border border-slate-800 rounded-2xl overflow-hidden">

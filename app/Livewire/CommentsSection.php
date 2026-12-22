@@ -9,6 +9,7 @@ use App\Notifications\NewCommentReplyNotification;
 use App\Notifications\UserMentionedNotification;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
@@ -219,6 +220,7 @@ class CommentsSection extends Component
         $this->hideEditForm();
     }
 
+    /*
     public function deleteComment(int $commentId)
     {
         if (!Auth::check()) {
@@ -234,6 +236,58 @@ class CommentsSection extends Component
         $comment->votes()->delete();
         $comment->reactions()->delete();
         $comment->delete();
+    }
+    */
+
+    public function deleteComment(int $commentId)
+    {
+        if (!Auth::check()) {
+            return;
+        }
+
+        $comment = Comment::findOrFail($commentId);
+
+        if ((int) Auth::id() !== (int) $comment->user_id) {
+            abort(403);
+        }
+
+        DB::transaction(function () use ($comment) {
+            $idsToDelete = $this->collectDescendantCommentIds($comment->id);
+            $idsToDelete[] = $comment->id;
+
+            Comment::whereIn('id', $idsToDelete)->each(function (Comment $item) {
+                $item->votes()->delete();
+                $item->reactions()->delete();
+
+                if (method_exists($item, 'mentionedUsers')) {
+                    $item->mentionedUsers()->detach();
+                }
+            });
+
+            Comment::whereIn('id', $idsToDelete)->delete();
+        });
+
+        if ($this->replyToCommentId && in_array($this->replyToCommentId, $idsToDelete ?? [], true)) {
+            $this->hideReplyForm();
+        }
+
+        if ($this->editingCommentId && in_array($this->editingCommentId, $idsToDelete ?? [], true)) {
+            $this->hideEditForm();
+        }
+    }
+
+    private function collectDescendantCommentIds(int $parentId): array
+    {
+        $ids = [];
+        $children = Comment::where('parent_id', $parentId)->pluck('id');
+
+        foreach ($children as $childId) {
+            $childId = (int) $childId;
+            $ids[] = $childId;
+            $ids = array_merge($ids, $this->collectDescendantCommentIds($childId));
+        }
+
+        return $ids;
     }
 
     public function toggleReaction(int $commentId, string $type)

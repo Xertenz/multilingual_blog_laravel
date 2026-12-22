@@ -109,12 +109,19 @@ class NewCommentReactionNotification extends Notification implements ShouldQueue
         if ($commentable instanceof \App\Models\Article) {
             $translation = $commentable->translations()->first();
             $data['article_id'] = $commentable->id;
-            $data['article_trans_id'] = $translation ? $translation->id : null;
-            $data['article_trans_slug'] = $translation ? $translation->slug : null;
-        }
-        // وإذا كان قضية في لوحة المحققين، نخزن الـ slug الخاص بها
-        elseif ($commentable instanceof \App\Models\CommunityCase) {
+            $data['article_trans_id'] = $translation?->id;
+            $data['article_trans_slug'] = $translation?->slug;
+        } elseif ($commentable instanceof \App\Models\CommunityCase) {
             $data['community_case_slug'] = $commentable->slug;
+        } elseif ($commentable instanceof \App\Models\Story) {
+            $data['story_id'] = $commentable->id;
+            $data['story_slug'] = $commentable->slug;
+        } elseif ($commentable instanceof \App\Models\StoryChapter) {
+            $story = $commentable->story;
+            $data['story_id'] = $story?->id;
+            $data['story_slug'] = $story?->slug;
+            $data['chapter_id'] = $commentable->id;
+            $data['chapter_number'] = $commentable->chapter_number;
         }
 
         return $data;
