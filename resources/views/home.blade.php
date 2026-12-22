@@ -98,7 +98,7 @@
                                     <span>{{ __('pages/home/index.reading_progress') }}</span>
                                     <span data-reading-progress-label>{{ $featuredProgress }}%</span>
                                 </div>
-                                <div class="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden">
+                                <div class="w-full h-1 bg-slate-800/90 rounded-full overflow-hidden">
                                     <div data-reading-progress-fill
                                          class="h-full bg-red-600 transition-all duration-300"
                                          style="width: {{ $featuredProgress }}%"></div>
@@ -220,7 +220,7 @@
                                             <span>{{ __('pages/home/index.reading_progress') }}</span>
                                             <span data-reading-progress-label>{{ $cardProgress }}%</span>
                                         </div>
-                                        <div class="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden">
+                                        <div class="w-full h-1 bg-slate-800/90 rounded-full overflow-hidden">
                                             <div data-reading-progress-fill
                                                  class="h-full bg-red-600 transition-all duration-300"
                                                  style="width: {{ $cardProgress }}%"></div>

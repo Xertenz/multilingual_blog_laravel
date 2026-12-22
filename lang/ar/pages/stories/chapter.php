@@ -11,4 +11,6 @@ return [
     'views_count'      => ':count مشاهدة',
     'previous_chapter' => 'الفصل السابق',
     'next_chapter'     => 'الفصل التالي',
+    'edit_story'   => 'تعديل القصة',
+    'edit_chapter' => 'تعديل الفصل',
 ];

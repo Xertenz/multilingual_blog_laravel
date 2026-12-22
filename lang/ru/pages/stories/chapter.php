@@ -11,4 +11,6 @@ return [
     'views_count'      => ':count просмотров',
     'previous_chapter' => 'Предыдущая Глава',
     'next_chapter'     => 'Следующая Глава',
+    'edit_story'   => 'Редактировать историю',
+    'edit_chapter' => 'Редактировать главу',
 ];

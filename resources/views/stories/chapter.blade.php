@@ -5,6 +5,7 @@
 @section('content')
 @php
     $storyDir = in_array($story->locale, ['ar', 'fa', 'ur'], true) ? 'rtl' : 'ltr';
+    $isOwner = auth()->check() && (int) auth()->id() === (int) $story->user_id;
 @endphp
 
 <div class="fixed top-0 left-0 right-0 z-50 h-1 bg-transparent pointer-events-none">
@@ -17,17 +18,31 @@
             &larr; {{ __('pages/stories/chapter.back_to_story', ['story' => $story->title]) }}
         </a>
 
-        <form method="GET" action="" onsubmit="if(this.url.value) window.location=this.url.value; return false;">
-            <select name="url" onchange="if(this.value) window.location=this.value;"
-                    class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-200">
-                @foreach($chapters as $ch)
-                    <option value="{{ route('stories.chapters.show', ['id' => $story->id, 'slug' => $story->slug, 'chapterNumber' => $ch->chapter_number]) }}"
-                            @selected($ch->id === $chapter->id)>
-                        {{ __('pages/stories/chapter.chapter_option', ['number' => $ch->chapter_number, 'title' => $ch->title]) }}
-                    </option>
-                @endforeach
-            </select>
-        </form>
+        <div class="flex flex-wrap items-center gap-2">
+            @if($isOwner)
+                <a href="{{ route('member.stories.edit', $story) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-indigo-600 text-white text-xs font-semibold border border-slate-700 transition">
+                    <span>✎</span>
+                    <span>{{ __('pages/stories/chapter.edit_story') }}</span>
+                </a>
+                <a href="{{ route('member.stories.chapters.edit', [$story, $chapter]) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold border border-slate-700 transition">
+                    <span>{{ __('pages/stories/chapter.edit_chapter') }}</span>
+                </a>
+            @endif
+
+            <form method="GET" action="" onsubmit="if(this.url.value) window.location=this.url.value; return false;">
+                <select name="url" onchange="if(this.value) window.location=this.value;"
+                        class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-slate-200">
+                    @foreach($chapters as $ch)
+                        <option value="{{ route('stories.chapters.show', ['id' => $story->id, 'slug' => $story->slug, 'chapterNumber' => $ch->chapter_number]) }}"
+                                @selected($ch->id === $chapter->id)>
+                            {{ __('pages/stories/chapter.chapter_option', ['number' => $ch->chapter_number, 'title' => $ch->title]) }}
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+        </div>
     </div>
 
     <article class="bg-[#0f1526] border border-slate-800 rounded-2xl p-6 sm:p-10 space-y-6">

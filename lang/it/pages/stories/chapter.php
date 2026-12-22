@@ -11,4 +11,6 @@ return [
     'views_count'      => ':count visualizzazioni',
     'previous_chapter' => 'Capitolo Precedente',
     'next_chapter'     => 'Capitolo Successivo',
+    'edit_story'   => 'Modifica storia',
+    'edit_chapter' => 'Modifica capitolo',
 ];

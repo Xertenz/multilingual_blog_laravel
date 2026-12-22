@@ -11,4 +11,6 @@ return [
     'views_count'      => ':count visninger',
     'previous_chapter' => 'Forrige Kapitel',
     'next_chapter'     => 'Næste Kapitel',
+    'edit_story'   => 'Rediger historie',
+    'edit_chapter' => 'Rediger kapitel',
 ];

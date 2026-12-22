@@ -3,6 +3,12 @@
 @section('title', __('pages/stories/edit.title'))
 
 @section('content')
+@php
+    $isLockedShortStory = $story->type === 'short_story'
+        && (bool) $story->is_completed
+        && $story->chapters->count() === 0;
+@endphp
+
 <div class="container mx-auto px-4 py-8 max-w-4xl">
     <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
@@ -11,15 +17,24 @@
             </a>
             <h1 class="text-2xl font-bold text-white mt-2">{{ __('pages/stories/edit.heading', ['title' => $story->title]) }}</h1>
         </div>
-        <a href="{{ route('member.stories.chapters.index', $story) }}"
-           class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-white">
-            {{ __('pages/stories/edit.manage_chapters', ['count' => $story->chapters->count()]) }}
-        </a>
+
+        @unless($isLockedShortStory)
+            <a href="{{ route('member.stories.chapters.index', $story) }}"
+               class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm font-semibold text-white">
+                {{ __('pages/stories/edit.manage_chapters', ['count' => $story->chapters->count()]) }}
+            </a>
+        @endunless
     </div>
 
     @if(session('success'))
         <div class="mb-4 rounded-lg border border-emerald-700/60 bg-emerald-950/50 px-4 py-3 text-sm text-emerald-300">
             {{ session('success') }}
+        </div>
+    @endif
+
+    @if(session('info'))
+        <div class="mb-4 rounded-lg border border-sky-700/60 bg-sky-950/50 px-4 py-3 text-sm text-sky-300">
+            {{ session('info') }}
         </div>
     @endif
 

@@ -11,4 +11,6 @@ return [
     'views_count'      => ':count views',
     'previous_chapter' => 'Previous Chapter',
     'next_chapter'     => 'Next Chapter',
+    'edit_story'   => 'Edit Story',
+    'edit_chapter' => 'Edit Chapter',
 ];

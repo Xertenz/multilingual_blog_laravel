@@ -11,4 +11,6 @@ return [
     'views_count'      => ':count weergaven',
     'previous_chapter' => 'Vorig Hoofdstuk',
     'next_chapter'     => 'Volgend Hoofdstuk',
+    'edit_story'   => 'Verhaal bewerken',
+    'edit_chapter' => 'Hoofdstuk bewerken',
 ];
