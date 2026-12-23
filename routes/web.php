@@ -250,7 +250,9 @@ Route::group([
         Route::post('/reactions/toggle', [ReactionController::class, 'toggle'])
             ->middleware('throttle:30,1')
             ->name('reactions.toggle');
-        Route::post('/reports', [UserReportController::class, 'store'])->name('reports.store');
+        Route::post('/reports', [UserReportController::class, 'store'])
+            ->middleware('throttle:10,1')
+            ->name('reports.store');
 
         // الإشعارات (Notifications)
         Route::get('/notifications/fetch', [NotificationController::class, 'fetch'])->name('notifications.fetch');

@@ -4,12 +4,13 @@ namespace App\Http\Controllers\Member;
 
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Member\StoreChapterRequest;
+use App\Http\Requests\Member\UpdateChapterRequest;
 use App\Models\Story;
 use App\Models\StoryChapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class StoryChapterController extends Controller
 {
@@ -46,16 +47,11 @@ class StoryChapterController extends Controller
         return view('member.stories.chapters.create', compact('story', 'nextChapterNumber'));
     }
 
-    public function store(Request $request, Story $story)
+    public function store(StoreChapterRequest $request, Story $story)
     {
-        $this->authorizeOwner($request, $story);
         $this->ensureChaptersAllowed($request, $story);
 
-        $validated = $request->validate([
-            'title'   => ['required', 'string', 'min:2', 'max:255'],
-            'content' => ['required', 'string', 'min:50'],
-            'action'  => ['nullable', Rule::in(['draft', 'submit'])],
-        ]);
+        $validated = $request->validated();
 
         $status = ($validated['action'] ?? 'draft') === 'submit'
             ? ContentStatus::PENDING
@@ -72,7 +68,7 @@ class StoryChapterController extends Controller
 
             return $story->chapters()->create([
                 'chapter_number'   => $nextChapterNumber,
-                'title'            => trim($validated['title']),
+                'title'            => $validated['title'],
                 'slug'             => $slug,
                 'content'          => $validated['content'],
                 'status'           => $status,
@@ -97,17 +93,11 @@ class StoryChapterController extends Controller
         return view('member.stories.chapters.edit', compact('story', 'chapter'));
     }
 
-    public function update(Request $request, Story $story, StoryChapter $chapter)
+    public function update(UpdateChapterRequest $request, Story $story, StoryChapter $chapter)
     {
-        $this->authorizeOwner($request, $story);
         $this->ensureChaptersAllowed($request, $story);
-        $this->ensureChapterBelongsToStory($story, $chapter);
 
-        $validated = $request->validate([
-            'title'   => ['required', 'string', 'min:2', 'max:255'],
-            'content' => ['required', 'string', 'min:50'],
-            'action'  => ['nullable', Rule::in(['keep', 'submit'])],
-        ]);
+        $validated = $request->validated();
 
         $slug = (string) Str::of($validated['title'])->slug('-');
         $slug = $slug !== '' ? $slug : $chapter->slug;
@@ -123,7 +113,7 @@ class StoryChapterController extends Controller
         }
 
         $chapter->update([
-            'title'            => trim($validated['title']),
+            'title'            => $validated['title'],
             'slug'             => $slug,
             'content'          => $validated['content'],
             'status'           => $nextStatus,
@@ -198,6 +188,10 @@ class StoryChapterController extends Controller
         $user = $request->user();
         if (!$user) {
             abort(403);
+        }
+
+        if (method_exists($user, 'isBanned') && $user->isBanned()) {
+            abort(403, 'حسابك مقيّد حالياً ولا يمكنك إدارة فصول هذه القصة.');
         }
 
         if (!$this->isStaff($request) && (int) $story->user_id !== (int) $user->id) {

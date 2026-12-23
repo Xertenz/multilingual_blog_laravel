@@ -37,25 +37,31 @@ Route::group([
     // 2. إدارة قصص وفصول العضو (Authenticated Members)
     // =========================================================================
     Route::middleware(['auth', 'verified'])->prefix('dashboard/stories')->name('member.stories.')->group(function () {
+        // مسارات القراءة (بدون تقييد صارم)
         Route::get('/', [StoryController::class, 'index'])->name('index');
         Route::get('/create', [StoryController::class, 'create'])->name('create');
-        Route::post('/', [StoryController::class, 'store'])->name('store');
         Route::get('/{story}/edit', [StoryController::class, 'edit'])->name('edit');
-        Route::put('/{story}', [StoryController::class, 'update'])->name('update');
-        Route::delete('/{story}', [StoryController::class, 'destroy'])->name('destroy');
 
-        // إرسال القصة للمراجعة (من draft أو rejected إلى pending)
-        Route::post('/{story}/submit', [StoryController::class, 'submitForReview'])->name('submit');
+        // مسارات الكتابة والتعديل والحذف والإرسال للمراجعة (مع throttle:20,1)
+        Route::middleware('throttle:20,1')->group(function () {
+            Route::post('/', [StoryController::class, 'store'])->name('store');
+            Route::put('/{story}', [StoryController::class, 'update'])->name('update');
+            Route::delete('/{story}', [StoryController::class, 'destroy'])->name('destroy');
+            Route::post('/{story}/submit', [StoryController::class, 'submitForReview'])->name('submit');
+        });
 
         // إدارة فصول الرواية أو القصة
         Route::prefix('/{story}/chapters')->name('chapters.')->group(function () {
             Route::get('/', [StoryChapterController::class, 'index'])->name('index');
             Route::get('/create', [StoryChapterController::class, 'create'])->name('create');
-            Route::post('/', [StoryChapterController::class, 'store'])->name('store');
             Route::get('/{chapter}/edit', [StoryChapterController::class, 'edit'])->name('edit');
-            Route::put('/{chapter}', [StoryChapterController::class, 'update'])->name('update');
-            Route::delete('/{chapter}', [StoryChapterController::class, 'destroy'])->name('destroy');
-            Route::post('/{chapter}/submit', [StoryChapterController::class, 'submitForReview'])->name('submit');
+
+            Route::middleware('throttle:20,1')->group(function () {
+                Route::post('/', [StoryChapterController::class, 'store'])->name('store');
+                Route::put('/{chapter}', [StoryChapterController::class, 'update'])->name('update');
+                Route::delete('/{chapter}', [StoryChapterController::class, 'destroy'])->name('destroy');
+                Route::post('/{chapter}/submit', [StoryChapterController::class, 'submitForReview'])->name('submit');
+            });
         });
     });
 });

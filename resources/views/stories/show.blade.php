@@ -13,6 +13,13 @@
     $displayChaptersCount = max(1, $chaptersCount);
     $isSingleChapter = $chaptersCount === 1 && $firstChapter;
 
+    $hasCover = $story->hasMedia('cover_imgs');
+    $coverUrl = $hasCover
+        ? ($story->getFirstMediaUrl('cover_imgs', 'large')
+            ?: $story->getFirstMediaUrl('cover_imgs', 'medium')
+            ?: $story->getFirstMediaUrl('cover_imgs'))
+        : asset('images/default-article.jpg');
+
     $storyProgressPercent = null;
     if (auth()->check()) {
         if ($isSingleChapter && method_exists($firstChapter, 'readingProgressPercentFor')) {
@@ -59,14 +66,18 @@
         <div class="p-6 space-y-6">
             <div class="flex flex-col md:flex-row gap-6 items-start">
                 <div class="w-44 shrink-0 mx-auto md:mx-0">
-                    @if($story->hasMedia('cover_imgs'))
-                        <img src="{{ $story->getFirstMediaUrl('cover_imgs', 'large') ?: $story->getFirstMediaUrl('cover_imgs') }}" alt="{{ $story->title }}"
-                            class="w-44 aspect-[3/4] object-cover rounded-xl border border-slate-700">
-                    @else
-                        <div class="w-44 aspect-[3/4] rounded-xl border border-dashed border-slate-700 bg-slate-900 flex items-center justify-center text-xs text-slate-500">
-                            {{ __('pages/stories/show.no_cover') }}
-                        </div>
-                    @endif
+                    <div class="relative w-44 aspect-[3/4] rounded-xl overflow-hidden border border-slate-700 bg-slate-950">
+                        <img src="{{ $coverUrl }}"
+                             alt="{{ $story->title }}"
+                             loading="lazy"
+                             class="w-full h-full object-cover {{ $hasCover ? '' : 'opacity-80' }}">
+
+                        @unless($hasCover)
+                            <span class="absolute bottom-2.5 inset-x-2.5 text-center bg-slate-950/85 backdrop-blur-sm border border-slate-800 text-slate-300 text-[10px] font-medium px-2 py-1 rounded-md">
+                                {{ __('pages/stories/show.no_cover') }}
+                            </span>
+                        @endunless
+                    </div>
                 </div>
 
                 <div class="flex-1 space-y-4">
@@ -86,18 +97,18 @@
                             $catSlug = $catTrans?->slug;
                         @endphp
 
-@if($catName && $story->category_id && $story->category)
-    <div class="inline-flex items-center gap-1.5">
-        <a href="{{ route('stories.categories.show', array_filter(['id' => $story->category_id, 'slug' => $catSlug])) }}"
-           class="px-2.5 py-0.5 rounded bg-indigo-950 text-indigo-300 hover:bg-indigo-900 hover:text-indigo-200 transition">
-            {{ $catName }}
-        </a>
+                        @if($catName && $story->category_id && $story->category)
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{{ route('stories.categories.show', array_filter(['id' => $story->category_id, 'slug' => $catSlug])) }}"
+                                class="px-2.5 py-0.5 rounded bg-indigo-950 text-indigo-300 hover:bg-indigo-900 hover:text-indigo-200 transition">
+                                    {{ $catName }}
+                                </a>
 
-        @auth
-            <x-follow-button type="story_category" :model="$story->category" />
-        @endauth
-    </div>
-@endif
+                                @auth
+                                    <x-follow-button type="story_category" :model="$story->category" />
+                                @endauth
+                            </div>
+                        @endif
                     </div>
 
                     <h1 dir="{{ $storyDir }}" class="text-3xl font-bold text-white">{{ $story->title }}</h1>

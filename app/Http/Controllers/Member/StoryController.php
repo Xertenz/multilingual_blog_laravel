@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Member;
 
 use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Member\StoreStoryRequest;
+use App\Http\Requests\Member\UpdateStoryRequest;
 use App\Models\Category;
 use App\Models\Story;
 use App\Models\Tag;
@@ -55,29 +57,9 @@ class StoryController extends Controller
         return view('member.stories.create', compact('locales', 'categories', 'tags'));
     }
 
-    public function store(Request $request)
+    public function store(StoreStoryRequest $request)
     {
-        $validLocales = LaravelLocalization::getSupportedLanguagesKeys();
-
-        $validated = $request->validate([
-            'title'       => ['required', 'string', 'min:3', 'max:255'],
-            'type'        => ['required', Rule::in(['short_story', 'novel'])],
-            'locale'      => ['required', 'string', Rule::in($validLocales)],
-            'category_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('categories', 'id')->where(fn($q) => $q->where('section', 'story')->where('is_active', true)),
-            ],
-            'tags'        => ['nullable', 'array', 'max:5'],
-            'tags.*'      => [
-                'integer',
-                Rule::exists('tags', 'id')->where(fn($q) => $q->where('section', 'story')->where('is_active', true)),
-            ],
-            'synopsis'    => ['nullable', 'string', 'max:5000'],
-            'is_completed' => ['nullable', 'boolean'],
-            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'action'      => ['nullable', Rule::in(['draft', 'submit'])],
-        ]);
+        $validated = $request->validated();
 
         $status = ($validated['action'] ?? 'draft') === 'submit'
             ? ContentStatus::PENDING
@@ -92,16 +74,16 @@ class StoryController extends Controller
                 'category_id'      => $validated['category_id'] ?? null,
                 'type'             => $validated['type'],
                 'locale'           => $validated['locale'],
-                'title'            => trim($validated['title']),
+                'title'            => $validated['title'],
                 'slug'             => $slug,
-                'synopsis'         => isset($validated['synopsis']) ? trim($validated['synopsis']) : null,
+                'synopsis'         => $validated['synopsis'] !== '' ? $validated['synopsis'] : null,
                 'status'           => $status,
                 'rejection_reason' => null,
                 'is_completed'     => (bool) ($validated['is_completed'] ?? false),
                 'views'            => 0,
             ]);
 
-            if (!empty($validated['tags'])) {
+            if (! empty($validated['tags'])) {
                 $story->tags()->sync($validated['tags']);
             }
 
@@ -141,31 +123,9 @@ class StoryController extends Controller
         return view('member.stories.edit', compact('story', 'locales', 'categories', 'tags'));
     }
 
-    public function update(Request $request, Story $story)
+    public function update(UpdateStoryRequest $request, Story $story)
     {
-        $this->authorizeOwner($request, $story);
-
-        $validLocales = LaravelLocalization::getSupportedLanguagesKeys();
-
-        $validated = $request->validate([
-            'title'       => ['required', 'string', 'min:3', 'max:255'],
-            'type'        => ['required', Rule::in(['short_story', 'novel'])],
-            'locale'      => ['required', 'string', Rule::in($validLocales)],
-            'category_id' => [
-                'nullable',
-                'integer',
-                Rule::exists('categories', 'id')->where(fn($q) => $q->where('section', 'story')->where('is_active', true)),
-            ],
-            'tags'        => ['nullable', 'array', 'max:5'],
-            'tags.*'      => [
-                'integer',
-                Rule::exists('tags', 'id')->where(fn($q) => $q->where('section', 'story')->where('is_active', true)),
-            ],
-            'synopsis'    => ['nullable', 'string', 'max:5000'],
-            'is_completed' => ['nullable', 'boolean'],
-            'cover_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'action'      => ['nullable', Rule::in(['keep', 'submit'])],
-        ]);
+        $validated = $request->validated();
 
         $slug = (string) Str::of($validated['title'])->slug('-');
         $slug = $slug !== '' ? $slug : $story->slug;
@@ -178,7 +138,6 @@ class StoryController extends Controller
                 $nextStatus = ContentStatus::PENDING;
                 $rejectionReason = null;
             } elseif ($story->status === ContentStatus::PUBLISHED && ! $this->isStaff($request)) {
-                // تعديل قصة منشورة من عضو يعيدها للمراجعة لحماية الجودة
                 $nextStatus = ContentStatus::PENDING;
             }
 
@@ -186,9 +145,9 @@ class StoryController extends Controller
                 'category_id'      => $validated['category_id'] ?? null,
                 'type'             => $validated['type'],
                 'locale'           => $validated['locale'],
-                'title'            => trim($validated['title']),
+                'title'            => $validated['title'],
                 'slug'             => $slug,
-                'synopsis'         => isset($validated['synopsis']) ? trim($validated['synopsis']) : null,
+                'synopsis'         => $validated['synopsis'] !== '' ? $validated['synopsis'] : null,
                 'status'           => $nextStatus,
                 'rejection_reason' => $rejectionReason,
                 'is_completed'     => (bool) ($validated['is_completed'] ?? false),
@@ -247,11 +206,15 @@ class StoryController extends Controller
     private function authorizeOwner(Request $request, Story $story): void
     {
         $user = $request->user();
-        if (!$user) {
+        if (! $user) {
             abort(403);
         }
 
-        if (!$this->isStaff($request) && (int) $story->user_id !== (int) $user->id) {
+        if (method_exists($user, 'isBanned') && $user->isBanned()) {
+            abort(403, 'حسابك مقيّد حالياً ولا يمكنك تعديل القصص.');
+        }
+
+        if (! $this->isStaff($request) && (int) $story->user_id !== (int) $user->id) {
             abort(403, 'غير مسموح لك بالوصول إلى هذه القصة.');
         }
     }
