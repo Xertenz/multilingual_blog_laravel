@@ -10,10 +10,6 @@ enum ReportStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::PENDING   => __('Pending'),
-            self::RESOLVED  => __('Resolved'),
-            self::DISMISSED => __('Dismissed'),
-        };
+        return __('reports.statuses.' . $this->value);
     }
 }
