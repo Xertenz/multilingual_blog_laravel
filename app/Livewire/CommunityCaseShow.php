@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\CommunityCaseStatus;
+use App\Livewire\Concerns\GuardsMemberActions;
 use App\Models\Category;
 use App\Models\CommunityCase;
 use Illuminate\Support\Facades\Auth;
@@ -13,6 +14,8 @@ use Livewire\Component;
 
 class CommunityCaseShow extends Component
 {
+    use GuardsMemberActions;
+
     public CommunityCase $communityCase;
 
     // خصائص Modal التعديل
@@ -37,6 +40,10 @@ class CommunityCaseShow extends Component
 
     public function addEditLocation(): void
     {
+        if (count($this->edit_locations) >= 10) {
+            return;
+        }
+
         $this->edit_locations[] = [
             'id'          => null,
             'title'       => '',
@@ -70,11 +77,15 @@ class CommunityCaseShow extends Component
 
     public function openEditModal()
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
         }
 
-        if ($this->communityCase->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
+        if (! $this->ensureNotBanned('error', 'pages/community/board.account_banned_flash')) {
+            return;
+        }
+
+        if ($this->communityCase->user_id !== Auth::id() && ! Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
             abort(403, __('pages/community/case.unauthorized_edit'));
         }
 
@@ -112,24 +123,36 @@ class CommunityCaseShow extends Component
 
     public function updateCase()
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
         }
 
-        if ($this->communityCase->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
+        if (! $this->ensureNotBanned('error', 'pages/community/board.account_banned_flash')) {
+            return;
+        }
+
+        if (! $this->hitRateLimit('community-write', 15, 60)) {
+            return;
+        }
+
+        if ($this->communityCase->user_id !== Auth::id() && ! Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
             abort(403, __('pages/community/case.unauthorized_action'));
         }
 
+        $this->edit_title = $this->cleanText($this->edit_title);
+        $this->edit_body = $this->cleanBody($this->edit_body);
+        $this->edit_locations = $this->sanitizeLocationsInput($this->edit_locations);
+
         $caseCategoryRule = Rule::exists('categories', 'id')
-            ->where(fn($q) => $q->where('section', 'community_case'));
+            ->where(fn($q) => $q->where('section', 'community_case')->where('is_active', true));
 
         $this->validate([
             'edit_title'                   => 'required|string|max:255',
             'edit_category_id'             => ['required', $caseCategoryRule],
-            'edit_body'                    => 'required|string|min:50',
+            'edit_body'                    => 'required|string|min:50|max:50000',
             'edit_case_status'             => ['required', new Enum(CommunityCaseStatus::class)],
 
-            'edit_locations'               => 'nullable|array',
+            'edit_locations'               => 'nullable|array|max:10',
             'edit_locations.*.id'          => 'nullable|integer',
             'edit_locations.*.title'       => 'nullable|string|max:255',
             'edit_locations.*.description' => 'nullable|string|max:2000',
@@ -138,19 +161,21 @@ class CommunityCaseShow extends Component
         ]);
 
         $newStatus = $this->communityCase->moderation_status;
-        if (!Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
+        if (! Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
             $newStatus = 'pending';
         }
 
-        $this->communityCase->update([
-            'title'             => $this->edit_title,
-            'category_id'       => $this->edit_category_id,
-            'body'              => $this->edit_body,
-            'moderation_status' => $newStatus,
-            'case_status'       => $this->edit_case_status,
-        ]);
+        DB::transaction(function () use ($newStatus) {
+            $this->communityCase->update([
+                'title'             => $this->edit_title,
+                'category_id'       => $this->edit_category_id,
+                'body'              => $this->edit_body,
+                'moderation_status' => $newStatus,
+                'case_status'       => $this->edit_case_status,
+            ]);
 
-        $this->syncCaseLocations($this->communityCase, $this->edit_locations);
+            $this->syncCaseLocations($this->communityCase, $this->edit_locations);
+        });
 
         $this->communityCase->load('locations.translations');
         $this->dispatch('case-locations-updated', locations: $this->formatCaseLocations());
@@ -164,11 +189,19 @@ class CommunityCaseShow extends Component
 
     public function deleteCase()
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
         }
 
-        if ($this->communityCase->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
+        if (! $this->ensureNotBanned('error', 'pages/community/board.account_banned_flash')) {
+            return;
+        }
+
+        if (! $this->hitRateLimit('community-delete', 20, 60)) {
+            return;
+        }
+
+        if ($this->communityCase->user_id !== Auth::id() && ! Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
             abort(403, __('pages/community/case.unauthorized_delete'));
         }
 
@@ -189,6 +222,19 @@ class CommunityCaseShow extends Component
         return redirect()->route('community.cases.index');
     }
 
+    protected function sanitizeLocationsInput(array $items): array
+    {
+        return array_values(array_map(function ($item) {
+            return [
+                'id'          => $item['id'] ?? null,
+                'title'       => $this->cleanText($item['title'] ?? ''),
+                'latitude'    => $item['latitude'] ?? '',
+                'longitude'   => $item['longitude'] ?? '',
+                'description' => $this->cleanBody($item['description'] ?? ''),
+            ];
+        }, $items));
+    }
+
     protected function syncCaseLocations(CommunityCase $case, array $items): void
     {
         $locale = $case->locale ?: app()->getLocale();
@@ -197,19 +243,17 @@ class CommunityCaseShow extends Component
         foreach ($items as $item) {
             $lat = $item['latitude'] ?? null;
             $lng = $item['longitude'] ?? null;
-            $title = trim((string) ($item['title'] ?? ''));
-            $desc = trim((string) ($item['description'] ?? ''));
+            $title = $this->cleanText($item['title'] ?? '');
+            $desc = $this->cleanBody($item['description'] ?? '');
 
-            if (!filled($lat) || !filled($lng)) {
+            if (! filled($lat) || ! filled($lng)) {
                 continue;
             }
 
             $locationId = $item['id'] ?? null;
-            $location = null;
-
-            if ($locationId) {
-                $location = $case->locations()->where('id', $locationId)->first();
-            }
+            $location = $locationId
+                ? $case->locations()->where('id', $locationId)->first()
+                : null;
 
             if ($location) {
                 $location->update([
@@ -259,11 +303,19 @@ class CommunityCaseShow extends Component
 
     public function vote(int $requestedVote)
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
         }
 
-        if (!in_array($requestedVote, [1, -1], true)) {
+        if (! $this->ensureNotBanned('error', 'pages/community/board.account_banned_flash')) {
+            return;
+        }
+
+        if (! $this->hitRateLimit('community-vote', 40, 60)) {
+            return;
+        }
+
+        if (! in_array($requestedVote, [1, -1], true)) {
             return;
         }
 

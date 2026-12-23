@@ -48,6 +48,10 @@
     </style>
 @endpush
 
+@php
+    $isBanned = auth()->check() && method_exists(auth()->user(), 'isBanned') && auth()->user()->isBanned();
+@endphp
+
 <div class="container mx-auto px-4 py-10 max-w-4xl text-white">
 
     {{-- رسالة النجاح --}}
@@ -75,7 +79,7 @@
 
         {{-- أزرار تعديل وحذف القضية --}}
         @auth
-            @if($communityCase->user_id === auth()->id() || auth()->user()->hasAnyRole(['super-admin', 'editor']))
+            @if(! $isBanned && ($communityCase->user_id === auth()->id() || auth()->user()->hasAnyRole(['super-admin', 'editor'])))
                 <div class="flex items-center gap-2">
                     <button wire:click="openEditModal"
                             class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-xs font-semibold transition shadow-lg shadow-blue-600/20">
@@ -133,8 +137,8 @@
 
                 <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 text-xs">
                     <button type="button"
-                            wire:click="vote(1)"
-                            class="px-1.5 py-0.5 rounded transition {{ $caseUserVote === 1 ? 'bg-emerald-600/30 text-emerald-400 font-bold' : 'text-gray-400 hover:text-emerald-400' }}"
+                            @if($isBanned) disabled @else wire:click="vote(1)" @endif
+                            class="px-1.5 py-0.5 rounded transition {{ $isBanned ? 'opacity-40 cursor-not-allowed text-gray-500' : ($caseUserVote === 1 ? 'bg-emerald-600/30 text-emerald-400 font-bold' : 'text-gray-400 hover:text-emerald-400') }}"
                             title="{{ __('pages/community/case.upvote') }}">
                         ▲
                     </button>
@@ -144,13 +148,13 @@
                     </span>
 
                     <button type="button"
-                            wire:click="vote(-1)"
-                            class="px-1.5 py-0.5 rounded transition {{ $caseUserVote === -1 ? 'bg-rose-600/30 text-rose-400 font-bold' : 'text-gray-400 hover:text-rose-400' }}"
+                            @if($isBanned) disabled @else wire:click="vote(-1)" @endif
+                            class="px-1.5 py-0.5 rounded transition {{ $isBanned ? 'opacity-40 cursor-not-allowed text-gray-500' : ($caseUserVote === -1 ? 'bg-rose-600/30 text-rose-400 font-bold' : 'text-gray-400 hover:text-rose-400') }}"
                             title="{{ __('pages/community/case.downvote') }}">
                         ▼
                     </button>
                 </div>
-                <span>{{ __('pages/community/case.by_author', ['name' => $communityCase->author->name]) }}</span>
+                <span>{{ __('pages/community/case.by_author', ['name' => $communityCase->author?->name ?? __('pages/community/board.anonymous_detective')]) }}</span>
                 <span>•</span>
                 <span>{{ $communityCase->created_at->translatedFormat('F j, Y') }}</span>
                 <span>•</span>
@@ -172,8 +176,8 @@
             {{ $communityCase->title }}
         </h1>
 
-        <div class="prose prose-invert max-w-none text-gray-300 leading-relaxed text-sm md:text-base space-y-4 pt-2">
-            {!! $communityCase->body !!}
+        <div class="prose prose-invert max-w-none text-gray-300 leading-relaxed text-sm md:text-base space-y-4 pt-2 whitespace-pre-line">
+            {{ $communityCase->body }}
         </div>
     </div>
 
@@ -225,7 +229,7 @@
 
     {{-- Modal تعديل القضية --}}
     @auth
-        @if($showEditModal)
+        @if($showEditModal && ! $isBanned)
             <div class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4"
                  wire:click.self="closeEditModal">
 
@@ -352,7 +356,6 @@
                             </div>
                         </form>
                     </div>
-                    
                 </div>
             </div>
         @endif

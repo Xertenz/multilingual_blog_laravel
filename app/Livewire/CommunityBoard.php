@@ -3,9 +3,11 @@
 namespace App\Livewire;
 
 use App\Enums\CommunityCaseStatus;
+use App\Livewire\Concerns\GuardsMemberActions;
 use App\Models\Category;
 use App\Models\CommunityCase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
@@ -15,29 +17,24 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class CommunityBoard extends Component
 {
+    use GuardsMemberActions;
     use WithPagination;
 
-    // متغيرات نموذج إضافة قضية جديدة
     public $category_id = '';
     public string $case_status = CommunityCaseStatus::OPEN->value;
     public $title = '';
     public $body = '';
 
-    // متغيرات الفلترة والبحث في اللوحة
     public $selectedCategory = '';
     public string $selectedLocale = 'all';
 
-    // لتعديل القضية
     public ?int $editingCaseId = null;
     public $edit_title = '';
     public $edit_category_id = '';
     public $edit_body = '';
     public string $edit_case_status = CommunityCaseStatus::OPEN->value;
 
-    // مواقع القضية الجديدة (اختياري - متعدد)
     public array $locations = [];
-
-    // مواقع القضية عند التعديل (اختياري - متعدد)
     public array $edit_locations = [];
 
     public function updatingSelectedCategory(): void
@@ -52,6 +49,10 @@ class CommunityBoard extends Component
 
     public function addLocation(): void
     {
+        if (count($this->locations) >= 10) {
+            return;
+        }
+
         $this->locations[] = [
             'title'       => '',
             'latitude'    => '',
@@ -70,6 +71,10 @@ class CommunityBoard extends Component
 
     public function addEditLocation(): void
     {
+        if (count($this->edit_locations) >= 10) {
+            return;
+        }
+
         $this->edit_locations[] = [
             'id'          => null,
             'title'       => '',
@@ -90,15 +95,15 @@ class CommunityBoard extends Component
     protected function rules()
     {
         $caseCategoryRule = Rule::exists('categories', 'id')
-            ->where(fn($q) => $q->where('section', 'community_case'));
+            ->where(fn($q) => $q->where('section', 'community_case')->where('is_active', true));
 
         return [
             'title'                   => 'required|string|max:255',
             'category_id'             => ['required', $caseCategoryRule],
-            'body'                    => 'required|string|min:50',
+            'body'                    => 'required|string|min:50|max:50000',
             'case_status'             => ['required', new Enum(CommunityCaseStatus::class)],
 
-            'locations'               => 'nullable|array',
+            'locations'               => 'nullable|array|max:10',
             'locations.*.title'       => 'nullable|string|max:255',
             'locations.*.description' => 'nullable|string|max:2000',
             'locations.*.latitude'    => 'nullable|numeric|between:-90,90|required_with:locations.*.longitude',
@@ -130,15 +135,21 @@ class CommunityBoard extends Component
 
     public function storeCase()
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
         }
 
-        if (Auth::user()->isBanned()) {
-            $penalty = Auth::user()->activePenalty;
-            session()->flash('error', __('pages/community/board.account_banned_flash', ['reason' => $penalty->reason]));
+        if (! $this->ensureNotBanned('error', 'pages/community/board.account_banned_flash')) {
             return;
         }
+
+        if (! $this->hitRateLimit('community-write', 15, 60)) {
+            return;
+        }
+
+        $this->title = $this->cleanText($this->title);
+        $this->body = $this->cleanBody($this->body);
+        $this->locations = $this->sanitizeLocationsInput($this->locations);
 
         $this->validate();
 
@@ -146,33 +157,24 @@ class CommunityBoard extends Component
             ? 'approved'
             : 'pending';
 
-        $case = CommunityCase::create([
-            'user_id'           => Auth::id(),
-            'locale'            => app()->getLocale(),
-            'category_id'       => $this->category_id,
-            'title'             => $this->title,
-            'slug'              => Str::slug($this->title) . '-' . uniqid(),
-            'body'              => $this->body,
-            'moderation_status' => $moderationStatus,
-            'case_status'       => $this->case_status,
-        ]);
+        $case = DB::transaction(function () use ($moderationStatus) {
+            $case = CommunityCase::create([
+                'user_id'           => Auth::id(),
+                'locale'            => app()->getLocale(),
+                'category_id'       => $this->category_id,
+                'title'             => $this->title,
+                'slug'              => (Str::slug($this->title) ?: 'case') . '-' . uniqid(),
+                'body'              => $this->body,
+                'moderation_status' => $moderationStatus,
+                'case_status'       => $this->case_status,
+            ]);
 
-        $this->syncCaseLocations($case, $this->locations);
+            $this->syncCaseLocations($case, $this->locations);
 
-        if ($moderationStatus === 'pending') {
-            $moderators = \App\Models\User::role(['super-admin', 'editor'])->get();
-            foreach ($moderators as $moderator) {
-                //$moderator->notify(new \App\Notifications\NewCommunityCasePending($case));
-            }
-        }
+            return $case;
+        });
 
-        $this->reset([
-            'title',
-            'category_id',
-            'body',
-            'case_status',
-            'locations',
-        ]);
+        $this->reset(['title', 'category_id', 'body', 'case_status', 'locations']);
         $this->case_status = CommunityCaseStatus::OPEN->value;
         $this->locations = [];
 
@@ -186,9 +188,17 @@ class CommunityBoard extends Component
 
     public function openEditModal(int $caseId)
     {
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
+        }
+
+        if (! $this->ensureNotBanned('error', 'pages/community/board.account_banned_flash')) {
+            return;
+        }
+
         $case = CommunityCase::with('locations.translations')->findOrFail($caseId);
 
-        if ($case->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
+        if ($case->user_id !== Auth::id() && ! Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
             abort(403, __('pages/community/board.unauthorized_edit'));
         }
 
@@ -219,16 +229,32 @@ class CommunityBoard extends Component
 
     public function updateCase()
     {
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
+        }
+
+        if (! $this->ensureNotBanned('error', 'pages/community/board.account_banned_flash')) {
+            return;
+        }
+
+        if (! $this->hitRateLimit('community-write', 15, 60)) {
+            return;
+        }
+
+        $this->edit_title = $this->cleanText($this->edit_title);
+        $this->edit_body = $this->cleanBody($this->edit_body);
+        $this->edit_locations = $this->sanitizeLocationsInput($this->edit_locations);
+
         $caseCategoryRule = Rule::exists('categories', 'id')
-            ->where(fn($q) => $q->where('section', 'community_case'));
+            ->where(fn($q) => $q->where('section', 'community_case')->where('is_active', true));
 
         $this->validate([
             'edit_title'                   => 'required|string|max:255',
             'edit_category_id'             => ['required', $caseCategoryRule],
-            'edit_body'                    => 'required|string|min:50',
+            'edit_body'                    => 'required|string|min:50|max:50000',
             'edit_case_status'             => ['required', new Enum(CommunityCaseStatus::class)],
 
-            'edit_locations'               => 'nullable|array',
+            'edit_locations'               => 'nullable|array|max:10',
             'edit_locations.*.id'          => 'nullable|integer',
             'edit_locations.*.title'       => 'nullable|string|max:255',
             'edit_locations.*.description' => 'nullable|string|max:2000',
@@ -238,33 +264,28 @@ class CommunityBoard extends Component
 
         $case = CommunityCase::findOrFail($this->editingCaseId);
 
-        if ($case->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
+        if ($case->user_id !== Auth::id() && ! Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
             abort(403, __('pages/community/board.unauthorized_action'));
         }
 
         $newStatus = $case->moderation_status;
-        if (!Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
+        if (! Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
             $newStatus = 'pending';
         }
 
-        $case->update([
-            'title'             => $this->edit_title,
-            'category_id'       => $this->edit_category_id,
-            'body'              => $this->edit_body,
-            'moderation_status' => $newStatus,
-            'case_status'       => $this->edit_case_status,
-        ]);
+        DB::transaction(function () use ($case, $newStatus) {
+            $case->update([
+                'title'             => $this->edit_title,
+                'category_id'       => $this->edit_category_id,
+                'body'              => $this->edit_body,
+                'moderation_status' => $newStatus,
+                'case_status'       => $this->edit_case_status,
+            ]);
 
-        $this->syncCaseLocations($case, $this->edit_locations);
+            $this->syncCaseLocations($case, $this->edit_locations);
+        });
 
-        $this->reset([
-            'editingCaseId',
-            'edit_title',
-            'edit_category_id',
-            'edit_body',
-            'edit_case_status',
-            'edit_locations',
-        ]);
+        $this->reset(['editingCaseId', 'edit_title', 'edit_category_id', 'edit_body', 'edit_case_status', 'edit_locations']);
         $this->edit_case_status = CommunityCaseStatus::OPEN->value;
         $this->edit_locations = [];
 
@@ -274,24 +295,47 @@ class CommunityBoard extends Component
 
     public function deleteCase(int $caseId)
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
+        }
+
+        if (! $this->ensureNotBanned('error', 'pages/community/board.account_banned_flash')) {
+            return;
+        }
+
+        if (! $this->hitRateLimit('community-delete', 20, 60)) {
+            return;
         }
 
         $case = CommunityCase::with('locations.translations')->findOrFail($caseId);
 
-        if ($case->user_id !== Auth::id() && !Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
+        if ($case->user_id !== Auth::id() && ! Auth::user()->hasAnyRole(['super-admin', 'editor'])) {
             abort(403, __('pages/community/board.unauthorized_delete'));
         }
 
-        foreach ($case->locations as $location) {
-            $location->translations()->delete();
-            $location->delete();
-        }
-        $case->votes()->delete();
-        $case->delete();
+        DB::transaction(function () use ($case) {
+            foreach ($case->locations as $location) {
+                $location->translations()->delete();
+                $location->delete();
+            }
+            $case->votes()->delete();
+            $case->delete();
+        });
 
         session()->flash('message', __('pages/community/board.case_deleted_success'));
+    }
+
+    protected function sanitizeLocationsInput(array $items): array
+    {
+        return array_values(array_map(function ($item) {
+            return [
+                'id'          => $item['id'] ?? null,
+                'title'       => $this->cleanText($item['title'] ?? ''),
+                'latitude'    => $item['latitude'] ?? '',
+                'longitude'   => $item['longitude'] ?? '',
+                'description' => $this->cleanBody($item['description'] ?? ''),
+            ];
+        }, $items));
     }
 
     protected function syncCaseLocations(CommunityCase $case, array $items): void
@@ -302,19 +346,17 @@ class CommunityBoard extends Component
         foreach ($items as $item) {
             $lat = $item['latitude'] ?? null;
             $lng = $item['longitude'] ?? null;
-            $title = trim((string) ($item['title'] ?? ''));
-            $desc = trim((string) ($item['description'] ?? ''));
+            $title = $this->cleanText($item['title'] ?? '');
+            $desc = $this->cleanBody($item['description'] ?? '');
 
-            if (!filled($lat) || !filled($lng)) {
+            if (! filled($lat) || ! filled($lng)) {
                 continue;
             }
 
             $locationId = $item['id'] ?? null;
-            $location = null;
-
-            if ($locationId) {
-                $location = $case->locations()->where('id', $locationId)->first();
-            }
+            $location = $locationId
+                ? $case->locations()->where('id', $locationId)->first()
+                : null;
 
             if ($location) {
                 $location->update([
@@ -351,20 +393,26 @@ class CommunityBoard extends Component
 
     public function vote(int $caseId, int $requestedVote)
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
         }
 
-        if (!in_array($requestedVote, [1, -1], true)) {
+        if (! $this->ensureNotBanned('error', 'pages/community/board.account_banned_flash')) {
+            return;
+        }
+
+        if (! $this->hitRateLimit('community-vote', 40, 60)) {
+            return;
+        }
+
+        if (! in_array($requestedVote, [1, -1], true)) {
             return;
         }
 
         $case = CommunityCase::findOrFail($caseId);
         $userId = Auth::id();
 
-        $existingVote = $case->votes()
-            ->where('user_id', $userId)
-            ->first();
+        $existingVote = $case->votes()->where('user_id', $userId)->first();
 
         if ($existingVote) {
             if ((int) $existingVote->vote === $requestedVote) {
@@ -400,15 +448,13 @@ class CommunityBoard extends Component
         $categories = Category::where('section', 'community_case')
             ->where('is_active', true)
             ->orderBy('sort_order')
-            ->with(['translations' => function ($q) {
-                $q->where('locale', app()->getLocale());
-            }])
+            ->with(['translations' => fn($q) => $q->where('locale', app()->getLocale())])
             ->get();
 
         return view('livewire.community-board', [
-            'cases' => $cases,
+            'cases'      => $cases,
             'categories' => $categories,
-            'locales' => LaravelLocalization::getSupportedLocales(),
+            'locales'    => LaravelLocalization::getSupportedLocales(),
         ]);
     }
 }

@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Enums\SuggestionStatus;
+use App\Livewire\Concerns\GuardsMemberActions;
 use App\Models\Suggestion;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -11,17 +12,16 @@ use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class Suggestions extends Component
 {
+    use GuardsMemberActions;
     use WithPagination;
 
-    // حقول النموذج لإضافة أو تعديل اقتراح
     public $title = '';
     public $description = '';
     public ?int $editingSuggestionId = null;
 
-    // الفرز والتصفية
-    public $filter = 'popular'; // popular أو latest
+    public $filter = 'popular';
     public string $selectedLocale;
-    public $mySuggestionsOnly = false; // فلتر مقترحات العضو الحالي
+    public $mySuggestionsOnly = false;
     public $showModal = false;
 
     protected function rules(): array
@@ -42,7 +42,6 @@ class Suggestions extends Component
 
     public function mount()
     {
-        // تعيين اللغة الحالية كقيمة افتراضية أولية عند فتح الصفحة
         $this->selectedLocale = LaravelLocalization::getCurrentLocale();
     }
 
@@ -58,8 +57,12 @@ class Suggestions extends Component
 
     public function openCreateModal()
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
+        }
+
+        if (! $this->ensureNotBanned()) {
+            return;
         }
 
         $this->resetValidation();
@@ -69,8 +72,12 @@ class Suggestions extends Component
 
     public function openEditModal(int $suggestionId)
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
+        }
+
+        if (! $this->ensureNotBanned()) {
+            return;
         }
 
         $suggestion = Suggestion::findOrFail($suggestionId);
@@ -94,27 +101,43 @@ class Suggestions extends Component
 
     public function toggleVote(int $suggestionId)
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
+        }
+
+        if (! $this->ensureNotBanned()) {
+            return;
+        }
+
+        if (! $this->hitRateLimit('suggestions-vote', 40, 60)) {
+            return;
         }
 
         $suggestion = Suggestion::findOrFail($suggestionId);
-
-        // التبديل بين إضافة وإلغاء التصويت
         $suggestion->votes()->toggle(Auth::id());
     }
 
     public function saveSuggestion()
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
         }
+
+        if (! $this->ensureNotBanned()) {
+            return;
+        }
+
+        if (! $this->hitRateLimit('suggestions-write', 15, 60)) {
+            return;
+        }
+
+        $this->title = $this->cleanText($this->title);
+        $this->description = $this->cleanBody($this->description);
 
         $this->validate();
 
-        $cleanDescription = trim((string) $this->description);
-        $formattedDescription = $cleanDescription !== '' ? $cleanDescription : null;
-        $formattedTitle = trim((string) $this->title);
+        $formattedDescription = $this->description !== '' ? $this->description : null;
+        $formattedTitle = $this->title;
 
         if ($this->editingSuggestionId !== null) {
             $suggestion = Suggestion::findOrFail($this->editingSuggestionId);
@@ -130,7 +153,6 @@ class Suggestions extends Component
             ]);
             $this->closeModal();
 
-            // Show Sweet Alert
             $this->dispatch('swal', [
                 'icon'  => 'success',
                 'title' => __('pages/suggestions/index.updated_title'),
@@ -150,7 +172,6 @@ class Suggestions extends Component
         ]);
         $this->closeModal();
 
-        // Show Sweet Alert
         $this->dispatch('swal', [
             'icon'  => 'success',
             'title' => __('pages/suggestions/index.submitted_title'),
@@ -160,8 +181,16 @@ class Suggestions extends Component
 
     public function deleteSuggestion(int $suggestionId)
     {
-        if (!Auth::check()) {
-            return redirect()->route('login');
+        if ($redirect = $this->ensureAuthenticatedMember()) {
+            return $redirect;
+        }
+
+        if (! $this->ensureNotBanned()) {
+            return;
+        }
+
+        if (! $this->hitRateLimit('suggestions-delete', 20, 60)) {
+            return;
         }
 
         $suggestion = Suggestion::findOrFail($suggestionId);
@@ -188,17 +217,14 @@ class Suggestions extends Component
             ->with(['author', 'votes'])
             ->withCount('votes');
 
-        // 1. فلترة مقترحات العضو الحالي فقط إذا تم تفعيل الخيار
         if ($this->mySuggestionsOnly && Auth::check()) {
             $query->where('user_id', Auth::id());
         }
 
-        // 2. التصفية حسب اللغة فقط إذا تم اختيار لغة محددة ولم تكن 'all'
         if ($this->selectedLocale !== 'all') {
             $query->where('locale', $this->selectedLocale);
         }
 
-        // 3. الترتيب
         if ($this->filter === 'popular') {
             $query->orderBy('votes_count', 'desc')->orderBy('created_at', 'desc');
         } else {
