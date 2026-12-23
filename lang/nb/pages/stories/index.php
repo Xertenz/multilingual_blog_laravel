@@ -13,4 +13,7 @@ return [
     'anonymous' => 'Anonym',
     'chapters_short' => ':count kap.',
     'empty' => 'Ingen publiserte historier funnet.',
+    'all_types'     => 'Alle typer',
+    'all_languages' => 'Alle språk',
+    'filter' => 'Filtrer historier',
 ];

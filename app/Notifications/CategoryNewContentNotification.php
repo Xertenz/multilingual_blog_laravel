@@ -50,6 +50,7 @@ class CategoryNewContentNotification extends Notification implements ShouldQueue
             'book'    => "A new book summary has been published in category [{$categoryName}]: {$title}",
             'game'    => "A new game has been added to category [{$categoryName}]: {$title}",
             'media'   => "A new media summary has been published in category [{$categoryName}]: {$title}",
+            'story'   => "A new story has been published in category [{$categoryName}]: {$title}",
             default   => "New content published in category [{$categoryName}]: {$title}",
         };
 

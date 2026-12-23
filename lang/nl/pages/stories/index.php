@@ -13,4 +13,7 @@ return [
     'anonymous' => 'Anoniem',
     'chapters_short' => ':count hfst.',
     'empty' => 'Geen gepubliceerde verhalen gevonden.',
+    'all_types'     => 'Alle typen',
+    'all_languages' => 'Alle talen',
+    'filter' => 'Verhalen filteren',
 ];

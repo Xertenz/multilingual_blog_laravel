@@ -2,11 +2,9 @@
 
 namespace App\Notifications;
 
-use App\Models\ArticleTranslation;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 
 class UserMentionedNotification extends Notification implements ShouldQueue
 {
@@ -19,36 +17,18 @@ class UserMentionedNotification extends Notification implements ShouldQueue
         $this->comment = $comment;
     }
 
-    // طريقة التوصيل (نخزنها في قاعدة البيانات Database لتظهر في لوحة الإشعارات للمستخدم)
     public function via($notifiable): array
     {
         return ['database'];
     }
-
-
-    /*
-    // نخزن فقط البيانات الأساسية النظيفة
-    public function toArray($notifiable): array
-    {
-        $isReply = $this->comment->parent_id !== null;
-
-        return [
-            'comment_id' => $this->comment->id,
-            'article_id' => $this->comment->article_id,
-            'user_name'  => $this->comment->user->name,
-            'sender_locale' => $this->comment->locale, // 💡 تخزين لغة المُرسِل (لغة التعليق) هنا
-            'message'    => 'أشار إليك ' . $this->comment->user->name . ' في ' . ($isReply ? 'رد' : 'تعليق') . '.',
-        ];
-    }
-    */
 
     public function toArray($notifiable): array
     {
         $comment = $this->comment;
         $commentable = $comment->commentable ?? null;
         $isReply = $comment->parent_id !== null;
-
         $authorName = $comment->author?->name ?? '';
+
         $data = [
             'comment_id'    => $comment->id,
             'user_name'     => $authorName,
@@ -56,12 +36,33 @@ class UserMentionedNotification extends Notification implements ShouldQueue
             'message'       => 'أشار إليك ' . $authorName . ' في ' . ($isReply ? 'رد' : 'تعليق') . '.',
         ];
 
+        return $this->appendCommentableData($data, $commentable);
+    }
+
+    private function appendCommentableData(array $data, mixed $commentable): array
+    {
         if ($commentable instanceof \App\Models\Article) {
             $translation = $commentable->translations()->first();
             $data['article_id'] = $commentable->id;
             $data['article_trans_id'] = $translation?->id;
             $data['article_trans_slug'] = $translation?->slug;
+        } elseif ($commentable instanceof \App\Models\Book) {
+            $translation = $commentable->translations()->first();
+            $data['book_id'] = $commentable->id;
+            $data['book_trans_id'] = $translation?->id;
+            $data['book_trans_slug'] = $translation?->slug;
+        } elseif ($commentable instanceof \App\Models\Game) {
+            $translation = $commentable->translations()->first();
+            $data['game_id'] = $commentable->id;
+            $data['game_trans_id'] = $translation?->id;
+            $data['game_trans_slug'] = $translation?->slug;
+        } elseif ($commentable instanceof \App\Models\MediaSummary) {
+            $translation = $commentable->translations()->first();
+            $data['media_summary_id'] = $commentable->id;
+            $data['media_trans_id'] = $translation?->id;
+            $data['media_trans_slug'] = $translation?->slug;
         } elseif ($commentable instanceof \App\Models\CommunityCase) {
+            $data['community_case_id'] = $commentable->id;
             $data['community_case_slug'] = $commentable->slug;
         } elseif ($commentable instanceof \App\Models\Story) {
             $data['story_id'] = $commentable->id;

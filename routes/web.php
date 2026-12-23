@@ -232,6 +232,8 @@ Route::group([
                 'game_tag',
                 'media_summary_category',
                 'media_summary_tag',
+                'story_category',
+                'story_tag',
             ])
             ->where('id', '[0-9]+')
             ->name('follows.toggle');

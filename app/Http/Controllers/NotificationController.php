@@ -207,6 +207,18 @@ class NotificationController extends Controller
                                 }
                             }
                             break;
+
+                        case 'story':
+                            $story = Story::find($contentId);
+                            if ($story) {
+                                $storyLocale = $story->locale ?? $recipientLocale;
+                                $url = route('stories.show', [
+                                    'id'   => $story->id,
+                                    'slug' => $story->slug,
+                                ]);
+                                $targetUrl = LaravelLocalization::getLocalizedURL($storyLocale, $url);
+                            }
+                            break;
                     }
                 }
 

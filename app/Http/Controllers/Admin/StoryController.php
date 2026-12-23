@@ -6,6 +6,7 @@ use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Story;
 use App\Models\StoryChapter;
+use App\Services\StoryNotificationDispatcher;
 use Illuminate\Http\Request;
 
 class StoryController extends Controller
@@ -78,6 +79,7 @@ class StoryController extends Controller
             'rejection_reason' => null,
             'published_at'     => $story->published_at ?? now(),
         ]);
+        app(StoryNotificationDispatcher::class)->dispatchIfPublished($story);
 
         return back()->with('success', 'تمت الموافقة على القصة ونشرها.');
     }

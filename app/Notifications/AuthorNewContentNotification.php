@@ -24,7 +24,8 @@ class AuthorNewContentNotification extends Notification implements ShouldQueue
             ?? ($content->article->author ?? null)
             ?? ($content->book->author ?? null)
             ?? ($content->game->author ?? null)
-            ?? ($content->mediaSummary->author ?? null);
+            ?? ($content->mediaSummary->author ?? null)
+            ?? ($content->story->author ?? null);
     }
 
     public function via($notifiable): array
@@ -43,6 +44,7 @@ class AuthorNewContentNotification extends Notification implements ShouldQueue
             'book'    => "The author {$authorName} published a new book summary: {$title}",
             'game'    => "The author {$authorName} published a new game summary: {$title}",
             'media'   => "The author {$authorName} published a new media summary: {$title}",
+            'story'   => "The author {$authorName} published a new story: {$title}",
             default   => "The author {$authorName} published a new content: {$title}",
         };
 

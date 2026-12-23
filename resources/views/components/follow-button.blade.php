@@ -30,19 +30,19 @@
         ->where('followable_id', $morphId)
         ->count();
 
-    $followedToastText = match ($type) {
-        'author' => __('components/follow_button.followed_author'),
-        'article_category', 'book_category', 'game_category', 'media_summary_category' => __('components/follow_button.followed_category'),
-        'article_tag', 'book_tag', 'game_tag', 'media_summary_tag' => __('components/follow_button.followed_tag'),
-        default => __('components/follow_button.followed_default'),
-    };
+        $followedToastText = match ($type) {
+            'author' => __('components/follow_button.followed_author'),
+            'article_category', 'book_category', 'game_category', 'media_summary_category', 'story_category' => __('components/follow_button.followed_category'),
+            'article_tag', 'book_tag', 'game_tag', 'media_summary_tag', 'story_tag' => __('components/follow_button.followed_tag'),
+            default => __('components/follow_button.followed_default'),
+        };
 
-    $unfollowedToastText = match ($type) {
-        'author' => __('components/follow_button.unfollowed_author'),
-        'article_category', 'book_category', 'game_category', 'media_summary_category' => __('components/follow_button.unfollowed_category'),
-        'article_tag', 'book_tag', 'game_tag', 'media_summary_tag' => __('components/follow_button.unfollowed_tag'),
-        default => __('components/follow_button.unfollowed_default'),
-    };
+        $unfollowedToastText = match ($type) {
+            'author' => __('components/follow_button.unfollowed_author'),
+            'article_category', 'book_category', 'game_category', 'media_summary_category', 'story_category' => __('components/follow_button.unfollowed_category'),
+            'article_tag', 'book_tag', 'game_tag', 'media_summary_tag', 'story_tag' => __('components/follow_button.unfollowed_tag'),
+            default => __('components/follow_button.unfollowed_default'),
+        };
 
     $toggleUrl = route('follows.toggle', ['type' => $type, 'id' => $morphId]);
     $loginUrl = route('login');

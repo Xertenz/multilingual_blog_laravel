@@ -220,6 +220,7 @@ class StoryController extends Controller
         }
     }
 
+    /*
     public function category(Request $request, int $id, ?string $slug = null)
     {
         $category = Category::forSection('story')
@@ -268,5 +269,169 @@ class StoryController extends Controller
         $request->merge(['tag' => $tag->id]);
 
         return $this->index($request)->with('activeTag', $tag);
+    }
+    */
+
+    public function category(Request $request, int $id, ?string $slug = null)
+    {
+        $category = Category::forSection('story')
+            ->active()
+            ->with(['currentTranslation', 'translations'])
+            ->findOrFail($id);
+
+        $translation = $category->currentTranslation
+            ?? $category->translations->firstWhere('locale', app()->getLocale())
+            ?? $category->translations->first();
+
+        $expectedSlug = $translation?->slug;
+
+        if ($expectedSlug && $slug !== $expectedSlug) {
+            return redirect()->route('stories.categories.show', [
+                'id'   => $category->id,
+                'slug' => $expectedSlug,
+            ], 301);
+        }
+
+        $listing = $this->buildStoriesListing(
+            request: $request,
+            categoryId: $category->id,
+            tagId: null
+        );
+
+        return view('stories.category', array_merge($listing, [
+            'category'    => $category,
+            'translation' => $translation,
+        ]));
+    }
+
+    public function tag(Request $request, int $id, ?string $slug = null)
+    {
+        $tag = Tag::forSection('story')
+            ->active()
+            ->with(['currentTranslation', 'translations'])
+            ->findOrFail($id);
+
+        $translation = $tag->currentTranslation
+            ?? $tag->translations->firstWhere('locale', app()->getLocale())
+            ?? $tag->translations->first();
+
+        $expectedSlug = $translation?->slug;
+
+        if ($expectedSlug && $slug !== $expectedSlug) {
+            return redirect()->route('stories.tags.show', [
+                'id'   => $tag->id,
+                'slug' => $expectedSlug,
+            ], 301);
+        }
+
+        $listing = $this->buildStoriesListing(
+            request: $request,
+            categoryId: null,
+            tagId: $tag->id
+        );
+
+        return view('stories.tag', array_merge($listing, [
+            'tag'         => $tag,
+            'translation' => $translation,
+        ]));
+    }
+
+    private function buildStoriesListing(Request $request, ?int $categoryId = null, ?int $tagId = null): array
+    {
+        $type = $request->query('type');
+        $locale = $request->query('locale');
+        $completed = $request->query('completed');
+
+        $supportedLocales = LaravelLocalization::getSupportedLanguagesKeys();
+
+        $stories = Story::query()
+            ->published()
+            ->with([
+                'author:id,name',
+                'category.currentTranslation',
+                'category.translations',
+                'tags.currentTranslation',
+                'tags.translations',
+                'media',
+            ])
+            ->withCount([
+                'publishedChapters as published_chapters_count',
+            ])
+            ->when(
+                in_array($type, ['short_story', 'novel'], true),
+                fn($q) => $q->where('type', $type)
+            )
+            ->when(
+                is_string($locale) && in_array($locale, $supportedLocales, true),
+                fn($q) => $q->where('locale', $locale)
+            )
+            ->when(
+                !is_null($categoryId),
+                fn($q) => $q->where('category_id', $categoryId)
+            )
+            ->when(
+                !is_null($tagId),
+                fn($q) => $q->whereHas('tags', fn($tq) => $tq->where('tags.id', $tagId))
+            )
+            ->when(
+                $completed === '1',
+                fn($q) => $q->where('is_completed', true)
+            )
+            ->latest('published_at')
+            ->latest('id')
+            ->paginate(12)
+            ->withQueryString();
+
+        $storyProgressMap = collect();
+        $userId = auth()->id();
+
+        if ($userId && $stories->isNotEmpty()) {
+            $storyIds = $stories->pluck('id')->all();
+
+            $directStoryProgress = ReadingProgress::query()
+                ->where('user_id', $userId)
+                ->whereIn('readable_type', ['story', Story::class])
+                ->whereIn('readable_id', $storyIds)
+                ->pluck('progress_percent', 'readable_id');
+
+            foreach ($directStoryProgress as $storyId => $percent) {
+                $storyProgressMap[(int) $storyId] = (int) $percent;
+            }
+
+            $chaptersByStory = StoryChapter::query()
+                ->published()
+                ->whereIn('story_id', $storyIds)
+                ->get(['id', 'story_id'])
+                ->groupBy('story_id');
+
+            $chapterIds = $chaptersByStory->flatten(1)->pluck('id')->all();
+
+            if (!empty($chapterIds)) {
+                $progressByChapterId = ReadingProgress::query()
+                    ->where('user_id', $userId)
+                    ->whereIn('readable_type', ['story_chapter', StoryChapter::class])
+                    ->whereIn('readable_id', $chapterIds)
+                    ->pluck('progress_percent', 'readable_id');
+
+                foreach ($chaptersByStory as $storyId => $chapters) {
+                    $totalChapters = $chapters->count();
+                    if ($totalChapters > 0) {
+                        $sum = $chapters->sum(fn($ch) => (int) ($progressByChapterId[$ch->id] ?? 0));
+                        $storyProgressMap[(int) $storyId] = (int) round($sum / $totalChapters);
+                    }
+                }
+            }
+        }
+
+        $locales = LaravelLocalization::getSupportedLocales();
+
+        return compact(
+            'stories',
+            'storyProgressMap',
+            'locales',
+            'type',
+            'locale',
+            'completed'
+        );
     }
 }

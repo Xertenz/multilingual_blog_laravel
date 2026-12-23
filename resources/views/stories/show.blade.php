@@ -49,6 +49,12 @@
         @endif
     </div>
 
+    @auth
+        @if($story->author && (int) auth()->id() !== (int) $story->user_id)
+            <x-follow-button type="author" :model="$story->author" />
+        @endif
+    @endauth
+
     <div class="bg-[#0f1526] border border-slate-800 rounded-2xl overflow-hidden shadow-md">
         <div class="p-6 space-y-6">
             <div class="flex flex-col md:flex-row gap-6 items-start">
@@ -80,12 +86,18 @@
                             $catSlug = $catTrans?->slug;
                         @endphp
 
-                        @if($catName && $story->category_id)
-                            <a href="{{ route('stories.categories.show', array_filter(['id' => $story->category_id, 'slug' => $catSlug])) }}"
-                            class="px-2.5 py-0.5 rounded bg-indigo-950 text-indigo-300 hover:bg-indigo-900 hover:text-indigo-200 transition">
-                                {{ $catName }}
-                            </a>
-                        @endif
+@if($catName && $story->category_id && $story->category)
+    <div class="inline-flex items-center gap-1.5">
+        <a href="{{ route('stories.categories.show', array_filter(['id' => $story->category_id, 'slug' => $catSlug])) }}"
+           class="px-2.5 py-0.5 rounded bg-indigo-950 text-indigo-300 hover:bg-indigo-900 hover:text-indigo-200 transition">
+            {{ $catName }}
+        </a>
+
+        @auth
+            <x-follow-button type="story_category" :model="$story->category" />
+        @endauth
+    </div>
+@endif
                     </div>
 
                     <h1 dir="{{ $storyDir }}" class="text-3xl font-bold text-white">{{ $story->title }}</h1>

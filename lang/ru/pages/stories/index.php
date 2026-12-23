@@ -13,4 +13,7 @@ return [
     'anonymous' => 'Аноним',
     'chapters_short' => ':count гл.',
     'empty' => 'Опубликованные истории не найдены.',
+    'all_types'     => 'Все типы',
+    'all_languages' => 'Все языки',
+    'filter' => 'Фильтровать истории',
 ];

@@ -1,112 +1,158 @@
 @extends('layouts.main')
 
-@section('title', __('pages/stories/index.page_title'))
+@php
+    $hasFilters = (bool) (request('type') || request('locale') || request('completed'));
+@endphp
+
+@section('title', __('pages/stories/index.page_title') . ' - ' . config('app.name'))
 
 @section('content')
-<div class="container mx-auto px-4 py-8 max-w-7xl">
-    <div class="bg-[#0f1526] border border-slate-800 rounded-xl px-5 py-4 mb-6 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-            <div class="flex items-center gap-2">
-                <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
-                <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
-                    {{ __('pages/stories/index.heading') }}
-                </h1>
+<div class="container mx-auto px-4 py-8 space-y-6">
+
+    <!-- رأس صفحة القصص -->
+    <div class="bg-[#0f1526] border border-slate-800 rounded-xl shadow-md overflow-hidden">
+        <div class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 bg-red-600 rounded-sm shrink-0"></span>
+                    <h1 class="text-lg md:text-xl font-bold text-white tracking-wide">
+                        {{ __('pages/stories/index.heading') }}
+                    </h1>
+                </div>
+
+                <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
+                    {{ __('pages/stories/index.subtitle') }}
+                </p>
             </div>
-            <p class="text-gray-400 text-xs max-w-2xl leading-relaxed">
-                {{ __('pages/stories/index.subtitle') }}
-            </p>
+
+            <div class="flex flex-wrap items-center gap-2 shrink-0 self-start md:self-center">
+                <span class="inline-flex items-center px-2.5 py-1.5 bg-slate-900 text-gray-300 text-[11px] rounded-lg border border-slate-800">
+                    {{ $stories->total() }}
+                </span>
+
+                @if(Route::has('stories.create'))
+                    <a href="{{ route('stories.create') }}"
+                       class="inline-flex items-center px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-[11px] font-semibold rounded-lg transition-colors">
+                        {{ __('pages/stories/index.write_story') }}
+                    </a>
+                @endif
+            </div>
         </div>
 
-        @auth
-            <div class="shrink-0 self-start sm:self-center">
-                <a href="{{ route('member.stories.create') }}"
-                   class="inline-flex items-center px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs sm:text-sm font-semibold transition">
-                    {{ __('pages/stories/index.write_story') }}
+        <!-- شريط التصفية -->
+        <form method="GET"
+              action="{{ route('stories.index') }}"
+              class="bg-[#0a0f1f]/75 border-t border-slate-800/90 px-5 py-3 flex flex-wrap items-center gap-2.5 text-xs">
+            <select name="type" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-slate-200">
+                <option value="">{{ __('pages/stories/index.all_types') }}</option>
+                <option value="short_story" @selected(($type ?? request('type')) === 'short_story')>
+                    {{ __('pages/stories/index.short_story') }}
+                </option>
+                <option value="novel" @selected(($type ?? request('type')) === 'novel')>
+                    {{ __('pages/stories/index.novel') }}
+                </option>
+            </select>
+
+            @if(isset($locales))
+                <select name="locale" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-slate-200">
+                    <option value="">{{ __('pages/stories/index.all_languages') }}</option>
+                    @foreach($locales as $localeCode => $localeInfo)
+                        <option value="{{ $localeCode }}" @selected(($locale ?? request('locale')) === $localeCode)>
+                            {{ $localeInfo['native'] ?? strtoupper($localeCode) }}
+                        </option>
+                    @endforeach
+                </select>
+            @endif
+
+            <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
+                <input type="checkbox"
+                       name="completed"
+                       value="1"
+                       @checked(($completed ?? request('completed')) === '1')
+                       class="rounded border-slate-700 bg-slate-900">
+                <span>{{ __('pages/stories/show.completed') }}</span>
+            </label>
+
+            <button type="submit" class="px-3.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-semibold transition">
+                {{ __('pages/stories/index.filter') }}
+            </button>
+
+            @if($hasFilters)
+                <a href="{{ route('stories.index') }}"
+                   class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    {{ __('pages/stories/index.reset') }}
                 </a>
-            </div>
-        @endauth
+            @endif
+        </form>
     </div>
 
-    {{-- Grid --}}
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <!-- شبكة القصص -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         @forelse($stories as $story)
             @php
-                $catName = $story->category?->currentTranslation?->name
-                    ?? $story->category?->translations->firstWhere('locale', app()->getLocale())?->name
-                    ?? $story->category?->label;
-                $isOwner = auth()->check() && (int) auth()->id() === (int) $story->user_id;
+                $coverUrl = $story->hasMedia('cover_imgs')
+                    ? ($story->getFirstMediaUrl('cover_imgs', 'medium') ?: $story->getFirstMediaUrl('cover_imgs'))
+                    : asset('images/default-article.jpg');
+                $progress = (int) ($storyProgressMap[$story->id] ?? 0);
+                $storyDir = in_array($story->locale, ['ar', 'fa', 'ur'], true) ? 'rtl' : 'ltr';
+                $chaptersCount = $story->type === 'short_story'
+                    ? max(1, (int) ($story->published_chapters_count ?? 0))
+                    : (int) ($story->published_chapters_count ?? 0);
             @endphp
-            <article class="group bg-[#0f1526] border border-slate-800 rounded-xl overflow-hidden flex flex-col hover:border-slate-600 transition">
-                <div class="relative aspect-[3/4] bg-slate-950 overflow-hidden">
-                    <a href="{{ route('stories.show', ['id' => $story->id, 'slug' => $story->slug]) }}" class="block w-full h-full">
-                        @if($story->hasMedia('cover_imgs'))
-                            <img src="{{ $story->getFirstMediaUrl('cover_imgs', 'medium') ?: $story->getFirstMediaUrl('cover_imgs') }}" alt="{{ $story->title }}"
-                                class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
-                        @else
-                            <div class="w-full h-full flex flex-col items-center justify-center gap-2 p-4 text-center bg-gradient-to-b from-slate-900 to-[#0a0f1f]">
-                                <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full bg-red-950/60 text-red-300 border border-red-900/40">
-                                    {{ $story->type === 'novel' ? __('pages/stories/index.novel') : __('pages/stories/index.short_story') }}
-                                </span>
-                                <span class="text-xs text-slate-400">{{ __('pages/stories/index.no_cover') }}</span>
-                            </div>
-                        @endif
-                    </a>
 
-                    @if($isOwner)
-                        <a href="{{ route('member.stories.edit', $story) }}"
-                        title="{{ __('pages/stories/index.edit') }}"
-                        aria-label="{{ __('pages/stories/index.edit') }}"
-                        class="absolute top-2.5 end-2.5 z-10 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/85 hover:bg-indigo-600 text-white text-[11px] font-semibold border border-slate-700/80 backdrop-blur-sm transition">
-                            <span>✎</span>
-                            <span>{{ __('pages/stories/index.edit') }}</span>
-                        </a>
-                    @endif
-                </div>
+            <a href="{{ route('stories.show', ['id' => $story->id, 'slug' => $story->slug]) }}"
+               class="group relative bg-[#0f1526] border border-slate-800 hover:border-red-600/60 rounded-xl overflow-hidden shadow-lg transition-all duration-300 flex flex-col justify-between">
+                <div>
+                    <div class="relative h-48 w-full overflow-hidden bg-slate-950">
+                        <img src="{{ $coverUrl }}"
+                             alt="{{ $story->title }}"
+                             loading="lazy"
+                             class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-[#0f1526] via-transparent to-transparent"></div>
 
-                <x-reading-progress-bar
-                    type="story"
-                    :model="$story"
-                    :progress="$storyProgressMap[$story->id] ?? 0" />
+                        <span class="absolute top-3 left-3 z-10 bg-slate-950/85 border border-slate-800 text-slate-200 text-[10px] font-semibold px-2 py-0.5 rounded-md">
+                            {{ $story->type === 'novel' ? __('pages/stories/index.novel') : __('pages/stories/index.short_story') }}
+                        </span>
 
-                <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                    <div class="space-y-2">
-                        <div class="flex items-center justify-between gap-2 text-[11px] font-semibold">
-                            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 uppercase">
-                                {{ $story->type === 'novel' ? __('pages/stories/index.novel') : __('pages/stories/index.short_story') }}
-                            </span>
-                            <span class="text-slate-400 uppercase">{{ $story->locale }}</span>
-                        </div>
-
-                        <h2 class="text-base font-bold text-white leading-snug line-clamp-1">
-                            <a href="{{ route('stories.show', ['id' => $story->id, 'slug' => $story->slug]) }}" class="hover:text-red-400 transition">
-                                {{ $story->title }}
-                            </a>
-                        </h2>
-
-                        @if($story->synopsis)
-                            <p class="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                                {{ $story->synopsis }}
-                            </p>
-                        @endif
-                    </div>
-
-                    <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between gap-2 text-xs text-slate-400">
-                        <span class="truncate">{{ $story->author?->name ?? __('pages/stories/index.anonymous') }}</span>
-                        <span class="shrink-0">
-                            {{ __('pages/stories/index.chapters_short', ['count' => max(1, (int) $story->published_chapters_count)]) }}
+                        <span class="absolute top-3 right-3 z-10 bg-slate-950/85 border border-slate-800 text-gray-300 text-[10px] uppercase px-2 py-0.5 rounded-md">
+                            {{ $story->locale }}
                         </span>
                     </div>
+
+                    @if($progress > 0)
+                        <x-reading-progress-bar type="story" :model="$story" :progress="$progress" height="3px" />
+                    @endif
+
+                    <div class="p-4">
+                        <h2 dir="{{ $storyDir }}" class="text-base font-bold text-gray-200 group-hover:text-red-500 transition-colors line-clamp-2">
+                            {{ $story->title }}
+                        </h2>
+                        <p dir="{{ $storyDir }}" class="text-xs text-gray-400 mt-1.5 line-clamp-2 leading-relaxed">
+                            {{ $story->synopsis ? Str::limit(strip_tags($story->synopsis), 120) : __('pages/stories/show.no_synopsis') }}
+                        </p>
+                    </div>
                 </div>
-            </article>
+
+                <div class="p-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs text-slate-400">
+                    <span class="truncate max-w-[140px]">
+                        {{ $story->author?->name ?? __('pages/stories/index.anonymous') }}
+                    </span>
+                    <span class="text-red-500 font-semibold">
+                        {{ __('pages/stories/index.chapters_short', ['count' => $chaptersCount]) }}
+                    </span>
+                </div>
+            </a>
         @empty
-            <div class="col-span-full bg-[#0f1526] border border-slate-800 rounded-xl p-12 text-center text-slate-400">
+            <div class="col-span-full py-12 px-4 text-center bg-[#0f1526] border border-slate-800 rounded-xl text-sm text-gray-400">
                 {{ __('pages/stories/index.empty') }}
             </div>
         @endforelse
     </div>
 
-    <div class="mt-8">
-        {{ $stories->links() }}
-    </div>
+    @if($stories->hasPages())
+        <div class="mt-8">
+            {{ $stories->links() }}
+        </div>
+    @endif
 </div>
 @endsection

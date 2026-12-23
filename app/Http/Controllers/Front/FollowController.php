@@ -50,6 +50,14 @@ class FollowController extends Controller
                 'model'   => Tag::class,
                 'section' => 'media_summary',
             ],
+            'story_category' => [
+                'model'   => Category::class,
+                'section' => 'story',
+            ],
+            'story_tag' => [
+                'model'   => Tag::class,
+                'section' => 'story',
+            ],
         ];
 
         abort_unless(isset($config[$type]), 404);

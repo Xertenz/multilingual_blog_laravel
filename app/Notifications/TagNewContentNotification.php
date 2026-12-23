@@ -50,6 +50,7 @@ class TagNewContentNotification extends Notification implements ShouldQueue
             'book'    => "A new book summary has been published under tag [{$tagName}]: {$title}",
             'game'    => "A new game has been added under tag [{$tagName}]: {$title}",
             'media'   => "A new media summary has been published under tag [{$tagName}]: {$title}",
+            'story'   => "A new story has been published under tag [{$tagName}]: {$title}",
             default   => "New content published under tag [{$tagName}]: {$title}",
         };
 

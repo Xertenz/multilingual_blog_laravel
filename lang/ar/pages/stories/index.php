@@ -12,4 +12,7 @@ return [
     'anonymous' => 'مجهول',
     'chapters_short' => ':count فصل',
     'empty' => 'لا توجد قصص منشورة.',
+    'all_types'     => 'كل الأنواع',
+    'all_languages' => 'كل اللغات',
+    'filter' => 'تصفية القصص',
 ];

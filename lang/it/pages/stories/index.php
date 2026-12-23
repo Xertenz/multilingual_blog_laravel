@@ -13,4 +13,7 @@ return [
     'anonymous' => 'Anonimo',
     'chapters_short' => ':count cap.',
     'empty' => 'Nessuna storia pubblicata trovata.',
+    'all_types'     => 'Tutti i tipi',
+    'all_languages' => 'Tutte le lingue',
+    'filter' => 'Filtra storie',
 ];

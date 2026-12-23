@@ -114,6 +114,7 @@
                         'book'    => ['icon' => '📖', 'label' => __('New Book Summary'), 'color' => 'text-amber-400'],
                         'game'    => ['icon' => '🎮', 'label' => __('New Game'), 'color' => 'text-emerald-400'],
                         'media'   => ['icon' => '🎥', 'label' => __('New Media Summary'), 'color' => 'text-indigo-400'],
+                        'story'   => ['icon' => '📚', 'label' => __('New Story'), 'color' => 'text-sky-400'],
                         default   => ['icon' => '🔔', 'label' => __('New Publication'), 'color' => 'text-gray-400'],
                     };
                 @endphp
@@ -141,6 +142,7 @@
                         'book'    => ['icon' => '📚', 'label' => __('Category Book'), 'color' => 'text-amber-400'],
                         'game'    => ['icon' => '🎮', 'label' => __('Category Game'), 'color' => 'text-emerald-400'],
                         'media'   => ['icon' => '🎬', 'label' => __('Category Media'), 'color' => 'text-indigo-400'],
+                        'story'   => ['icon' => '📖', 'label' => __('Category Story'), 'color' => 'text-sky-400'],
                         default   => ['icon' => '📂', 'label' => __('Category Update'), 'color' => 'text-gray-400'],
                     };
                 @endphp
@@ -165,6 +167,7 @@
                         'book'    => ['icon' => '🔖', 'label' => __('Tag Book'), 'color' => 'text-amber-400'],
                         'game'    => ['icon' => '🕹️', 'label' => __('Tag Game'), 'color' => 'text-emerald-400'],
                         'media'   => ['icon' => '🎞️', 'label' => __('Tag Media'), 'color' => 'text-indigo-400'],
+                        'story'   => ['icon' => '🔖', 'label' => __('Tag Story'), 'color' => 'text-sky-400'],
                         default   => ['icon' => '#️⃣', 'label' => __('Tag Update'), 'color' => 'text-gray-400'],
                     };
                 @endphp
