@@ -167,7 +167,6 @@ Route::group([
 
     // المجتمع والكتّاب (Community & Authors)
     Route::get('/community', CommunityBoard::class)->name('community.cases.index');
-    //Route::get('/community/cases/{slug}', CommunityCaseShow::class)->name('community.cases.show');
     Route::get('/community/cases/{id}/{slug?}', CommunityCaseShow::class)
         ->where('id', '[0-9]+')
         ->name('community.cases.show');
@@ -211,6 +210,7 @@ Route::group([
 
         // نظام الحفظ الموحد (Bookmarks / Saved Items)
         Route::post('/saved/{type}/{id}/toggle', [FrontSavedItemController::class, 'toggle'])
+            ->middleware('throttle:60,1')
             ->whereIn('type', [
                 'article',
                 'book',
@@ -222,6 +222,7 @@ Route::group([
 
         // نظام المتابعة الموحد (Follows)
         Route::post('/follows/{type}/{id}/toggle', [FrontFollowController::class, 'toggle'])
+            ->middleware('throttle:60,1')
             ->whereIn('type', [
                 'author',
                 'article_category',
@@ -269,30 +270,56 @@ Route::group([
     Route::group(['prefix' => 'admin', 'middleware' => ['auth']], function () {
 
         // ---------------------------------------------------------------------
-        // أ. المكونات المتاحة للجميع (Super-Admin, Editor & Writer)
+        // أ. الإنتاج والترجمة للأقسام الأربعة (Super-Admin, Editor & Writer)
         // ---------------------------------------------------------------------
         Route::group(['middleware' => ['role:super-admin|editor|writer']], function () {
             Route::view('/dashboard', 'admin.layout.dashboard')->name('dashboard');
 
-            // المقالات والترجمات (عرض القائمة وإدارة الترجمات والصور)
+            // 1. المقالات (قراءة، ترجمات، صور المحتوى — بدون حذف ترجمة أو اعتماد)
             Route::get('/articles', [ArticleController::class, 'index'])->name('admin.articles.index');
             Route::get('/articles-trans/create/{article_id}', [ArticleTranslationController::class, 'create'])->name('admin.articles-trans.create');
             Route::post('/articles-trans', [ArticleTranslationController::class, 'store'])->name('admin.articles-trans.store');
             Route::get('/articles-trans/{article_id}/edit', [ArticleTranslationController::class, 'edit'])->name('admin.articles-trans.edit');
             Route::put('/articles-trans/{article_id}', [ArticleTranslationController::class, 'update'])->name('admin.articles-trans.update');
-            Route::delete('/articles-trans/{article_id}', [ArticleTranslationController::class, 'destroy'])->name('admin.articles-trans.destroy');
 
             Route::post('/articles/upload-article-content-img', [ArticleController::class, 'uploadContentImg'])->name('admin.articles.upload.content');
             Route::post('/articles/get-article-content-imgs', [ArticleController::class, 'getArticleContentImgs'])->name('admin.articles.get.content');
             Route::post('/articles/delete-article-image', [ArticleController::class, 'deleteContentImg'])->name('admin.articles.delete.content_img');
 
-            // ملخصات الوسائط والترجمات (عرض القائمة وإدارة الترجمات والصور)
+            // 2. الكتب (قراءة، إنشاء، تعديل — بدون حذف)
+            Route::get('/books', [BookController::class, 'index'])->name('admin.books.index');
+            Route::get('/books/create', [BookController::class, 'create'])->name('admin.books.create');
+            Route::post('/books/store', [BookController::class, 'store'])->name('admin.books.store');
+            Route::get('/books/{book}/edit', [BookController::class, 'edit'])->name('admin.books.edit');
+            Route::put('/books/{book}', [BookController::class, 'update'])->name('admin.books.update');
+
+            // 3. الألعاب (قراءة، إنشاء، تعديل، ترجمات، صور المحتوى — بدون حذف أو اعتماد)
+            Route::get('/games', [GameController::class, 'index'])->name('admin.games.index');
+            Route::get('/games/create', [GameController::class, 'create'])->name('admin.games.create');
+            Route::post('/games', [GameController::class, 'store'])->name('admin.games.store');
+            Route::get('/games/{id}/edit', [GameController::class, 'edit'])->name('admin.games.edit');
+            Route::put('/games/{id}', [GameController::class, 'update'])->name('admin.games.update');
+
+            Route::get('/games-trans/create/{game_id}', [GameTranslationController::class, 'create'])->name('admin.games-trans.create');
+            Route::post('/games-trans', [GameTranslationController::class, 'store'])->name('admin.games-trans.store');
+            Route::get('/games-trans/{id}/edit', [GameTranslationController::class, 'edit'])->name('admin.games-trans.edit');
+            Route::put('/games-trans/{id}', [GameTranslationController::class, 'update'])->name('admin.games-trans.update');
+
+            Route::post('/games/upload-content-img', [GameController::class, 'uploadContentImg'])->name('admin.games.upload.content');
+            Route::post('/games/get-content-imgs', [GameController::class, 'getGameContentImgs'])->name('admin.games.get.content');
+            Route::post('/games/delete-image', [GameController::class, 'deleteContentImg'])->name('admin.games.delete.content_img');
+
+            // 4. ملخصات الوسائط (قراءة، إنشاء، تعديل، ترجمات، صور المحتوى — بدون حذف أو اعتماد)
             Route::get('/media-summaries', [MediaSummaryController::class, 'index'])->name('admin.media-summaries.index');
+            Route::get('/media-summaries/create', [MediaSummaryController::class, 'create'])->name('admin.media-summaries.create');
+            Route::post('/media-summaries', [MediaSummaryController::class, 'store'])->name('admin.media-summaries.store');
+            Route::get('/media-summaries/{id}/edit', [MediaSummaryController::class, 'edit'])->name('admin.media-summaries.edit');
+            Route::put('/media-summaries/{id}', [MediaSummaryController::class, 'update'])->name('admin.media-summaries.update');
+
             Route::get('/media-summaries-trans/create/{media_summary_id}', [AdminMediaSummaryTranslationController::class, 'create'])->name('admin.media-summaries-trans.create');
             Route::post('/media-summaries-trans', [AdminMediaSummaryTranslationController::class, 'store'])->name('admin.media-summaries-trans.store');
             Route::get('/media-summaries-trans/{id}/edit', [AdminMediaSummaryTranslationController::class, 'edit'])->name('admin.media-summaries-trans.edit');
             Route::put('/media-summaries-trans/{id}', [AdminMediaSummaryTranslationController::class, 'update'])->name('admin.media-summaries-trans.update');
-            Route::delete('/media-summaries-trans/{id}', [AdminMediaSummaryTranslationController::class, 'destroy'])->name('admin.media-summaries-trans.destroy');
 
             Route::post('/media-summaries/upload-content-img', [MediaSummaryController::class, 'uploadContentImg'])->name('admin.media-summaries.upload.content');
             Route::post('/media-summaries/get-content-imgs', [MediaSummaryController::class, 'getMediaContentImgs'])->name('admin.media-summaries.get.content');
@@ -300,12 +327,34 @@ Route::group([
         });
 
         // ---------------------------------------------------------------------
-        // ب. إدارة الهيكل العام والمراجعة (Super-Admin & Editor Only)
+        // ب. الاعتماد، الحذف، الهيكل العام والإشراف (Super-Admin & Editor Only)
         // ---------------------------------------------------------------------
         Route::group(['middleware' => ['role:super-admin|editor']], function () {
 
+            // Article Translation Moderation
+            Route::get('/articles-trans/pending', [ArticleController::class, 'pendingTranslations'])
+                ->name('admin.articles-trans.pending');
+            Route::post('/articles-trans/{translation_id}/approve', [ArticleController::class, 'approveTranslation'])
+                ->name('admin.articles-trans.approve');
+            Route::post('/articles-trans/{translation_id}/reject', [ArticleController::class, 'rejectTranslation'])
+                ->name('admin.articles-trans.reject');
 
-            // Stories & Novels
+            // حذف الترجمات والاعتماد/الرفض للأقسام الأربعة
+            Route::delete('/articles-trans/{article_id}', [ArticleTranslationController::class, 'destroy'])->name('admin.articles-trans.destroy');
+            Route::delete('/books/{book}', [BookController::class, 'destroy'])->name('admin.books.destroy');
+            Route::delete('/games/{id}', [GameController::class, 'destroy'])->name('admin.games.destroy');
+            Route::get('/games/pending', [GameController::class, 'pending'])->name('admin.games.pending');
+            Route::post('/games/{id}/approve', [GameController::class, 'approve'])->name('admin.games.approve');
+            Route::post('/games/{id}/reject', [GameController::class, 'reject'])->name('admin.games.reject');
+            Route::delete('/games-trans/{id}', [GameTranslationController::class, 'destroy'])->name('admin.games-trans.destroy');
+
+            Route::delete('/media-summaries/{id}', [MediaSummaryController::class, 'destroy'])->name('admin.media-summaries.destroy');
+            Route::get('/media-summaries/pending', [MediaSummaryController::class, 'pending'])->name('admin.media-summaries.pending');
+            Route::post('/media-summaries/{id}/approve', [MediaSummaryController::class, 'approve'])->name('admin.media-summaries.approve');
+            Route::post('/media-summaries/{id}/reject', [MediaSummaryController::class, 'reject'])->name('admin.media-summaries.reject');
+            Route::delete('/media-summaries-trans/{id}', [AdminMediaSummaryTranslationController::class, 'destroy'])->name('admin.media-summaries-trans.destroy');
+
+            // Stories & Novels (محتوى المستخدمين)
             Route::prefix('stories')->name('admin.stories.')->group(function () {
                 Route::get('/', [AdminStoryController::class, 'index'])->name('index');
                 Route::get('/{story}', [AdminStoryController::class, 'show'])->name('show');
@@ -342,20 +391,7 @@ Route::group([
             Route::post('/articles/{id}/approve', [ArticleController::class, 'approve'])->name('admin.articles.approve');
             Route::post('/articles/{id}/reject', [ArticleController::class, 'reject'])->name('admin.articles.reject');
 
-            //Route::view('/categories-old', 'admin.article_categories.index')->name('admin.article-categories.index');
-            // الفئات الموحدة (Unified Categories)
-            /*
-            Route::get('/categories', [CategoryController::class, 'index'])->name('admin.categories.index');
-            Route::get('/categories/create', [CategoryController::class, 'create'])->name('admin.categories.create');
-            Route::post('/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
-            Route::get('/categories/{category}/edit', [CategoryController::class, 'edit'])->name('admin.categories.edit');
-            Route::put('/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
-            Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])->name('admin.categories.destroy');
-
-
-            */
-            //Route::view('/tags-old', 'admin.article_tags.index')->name('admin.article-tags.index');
-
+            // الفئات والوسوم الموحدة
             Route::view('/categories', 'admin.categories.index')->name('admin.categories.index');
             Route::view('/tags', 'admin.tags.index')->name('admin.tags.index');
 
@@ -364,59 +400,7 @@ Route::group([
             Route::put('/locations/{location}', [LocationController::class, 'update'])->name('admin.locations.update');
             Route::delete('/locations/{location}', [LocationController::class, 'destroy'])->name('admin.locations.destroy');
 
-            // الكتب وفئاتها ووسومها
-            Route::get('/books', [BookController::class, 'index'])->name('admin.books.index');
-            Route::get('/books/create', [BookController::class, 'create'])->name('admin.books.create');
-            Route::post('/books/store', [BookController::class, 'store'])->name('admin.books.store');
-            Route::get('/books/{book}/edit', [BookController::class, 'edit'])->name('admin.books.edit');
-            Route::put('/books/{book}', [BookController::class, 'update'])->name('admin.books.update');
-            Route::delete('/books/{book}', [BookController::class, 'destroy'])->name('admin.books.destroy');
-
-            //Route::view('/book-categories', 'admin.book_categories.index')->name('admin.book-categories.index');
-            //Route::view('/book-tags', 'admin.book_tags.index')->name('admin.book-tags.index');
-
-            // الألعاب وفئاتها ووسومها وترجماتها
-            Route::get('/games', [GameController::class, 'index'])->name('admin.games.index');
-            Route::get('/games/create', [GameController::class, 'create'])->name('admin.games.create');
-            Route::post('/games', [GameController::class, 'store'])->name('admin.games.store');
-            Route::get('/games/{id}/edit', [GameController::class, 'edit'])->name('admin.games.edit');
-            Route::put('/games/{id}', [GameController::class, 'update'])->name('admin.games.update');
-            Route::delete('/games/{id}', [GameController::class, 'destroy'])->name('admin.games.destroy');
-
-            Route::get('/games/pending', [GameController::class, 'pending'])->name('admin.games.pending');
-            Route::post('/games/{id}/approve', [GameController::class, 'approve'])->name('admin.games.approve');
-            Route::post('/games/{id}/reject', [GameController::class, 'reject'])->name('admin.games.reject');
-
-            Route::get('/games-trans/create/{game_id}', [GameTranslationController::class, 'create'])->name('admin.games-trans.create');
-            Route::post('/games-trans', [GameTranslationController::class, 'store'])->name('admin.games-trans.store');
-            Route::get('/games-trans/{id}/edit', [GameTranslationController::class, 'edit'])->name('admin.games-trans.edit');
-            Route::put('/games-trans/{id}', [GameTranslationController::class, 'update'])->name('admin.games-trans.update');
-            Route::delete('/games-trans/{id}', [GameTranslationController::class, 'destroy'])->name('admin.games-trans.destroy');
-
-            Route::post('/games/upload-content-img', [GameController::class, 'uploadContentImg'])->name('admin.games.upload.content');
-            Route::post('/games/get-content-imgs', [GameController::class, 'getGameContentImgs'])->name('admin.games.get.content');
-            Route::post('/games/delete-image', [GameController::class, 'deleteContentImg'])->name('admin.games.delete.content_img');
-
-            //Route::view('/game-categories', 'admin.game_categories.index')->name('admin.game-categories.index');
-            //Route::view('/game-tags', 'admin.game_tags.index')->name('admin.game-tags.index');
-
-            // ملخصات الوسائط الأساسية وفئاتها ووسومها
-            Route::get('/media-summaries/create', [MediaSummaryController::class, 'create'])->name('admin.media-summaries.create');
-            Route::post('/media-summaries', [MediaSummaryController::class, 'store'])->name('admin.media-summaries.store');
-            Route::get('/media-summaries/{id}/edit', [MediaSummaryController::class, 'edit'])->name('admin.media-summaries.edit');
-            Route::put('/media-summaries/{id}', [MediaSummaryController::class, 'update'])->name('admin.media-summaries.update');
-            Route::delete('/media-summaries/{id}', [MediaSummaryController::class, 'destroy'])->name('admin.media-summaries.destroy');
-
-            Route::get('/media-summaries/pending', [MediaSummaryController::class, 'pending'])->name('admin.media-summaries.pending');
-            Route::post('/media-summaries/{id}/approve', [MediaSummaryController::class, 'approve'])->name('admin.media-summaries.approve');
-            Route::post('/media-summaries/{id}/reject', [MediaSummaryController::class, 'reject'])->name('admin.media-summaries.reject');
-
-            //Route::view('/media-summary-categories', 'admin.media_summary_categories.index')->name('admin.media-summary-categories.index');
-            //Route::view('/media-summary-tags', 'admin.media_summary_tags.index')->name('admin.media-summary-tags.index');
-
             // قضايا المجتمع (Community Cases)
-            //Route::view('/community-case-categories', 'admin.community_case_categories.index')->name('admin.community-case-categories.index');
-            //Route::view('/community-case-tags', 'admin.community_case_tags.index')->name('admin.community-case-tags.index');
             Route::get('/cases/moderation', CaseModeration::class)->name('admin.cases.moderation');
 
             Route::get('/community-cases', [CommunityCaseController::class, 'index'])->name('admin.community-cases.index');

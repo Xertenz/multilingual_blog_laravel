@@ -26,6 +26,7 @@ return new class extends Migration
             $table->string('meta_title');
             $table->text('meta_description');
             $table->json('faqs')->nullable();
+            $table->text('rejection_reason')->nullable();
             $table->timestamp('notification_sent_at')->nullable();
             $table->timestamps();
         });

@@ -22,6 +22,7 @@ class ArticleTranslation extends Model implements HasMedia
         'meta_title',
         'meta_description',
         'faqs',
+        'rejection_reason',
         'notification_sent_at',
         'views'
     ];

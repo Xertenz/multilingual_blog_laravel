@@ -217,6 +217,7 @@ class ArticleTranslationController extends Controller
                 'meta_description' => trim($request->meta_description),
                 'faqs'             => $cleanFaqs ?: null,
                 'status'           => $status,
+                'rejection_reason' => null,
             ]);
 
             // التحقق وحجز notification_sent_at وإرسال الإشعار إذا أصبحت الترجمة منشورة لأول مرة

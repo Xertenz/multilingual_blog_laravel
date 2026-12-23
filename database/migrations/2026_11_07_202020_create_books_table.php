@@ -43,6 +43,7 @@ return new class extends Migration
             $table->decimal('price', 8, 2)->nullable(); // السعر
             $table->string('currency', 10)->default('USD'); // رمز العملة (USD, SAR, EUR, EGP...)
             $table->json('faqs')->nullable();
+            $table->text('rejection_reason')->nullable();
             $table->timestamp('notification_sent_at')->nullable();
 
             $table->timestamps();

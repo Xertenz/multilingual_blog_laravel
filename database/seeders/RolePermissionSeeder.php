@@ -3,87 +3,99 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Spatie\Permission\PermissionRegistrar;
 
 class RolePermissionSeeder extends Seeder
 {
-    /**
-     * Run the database seeds.
-     */
     public function run(): void
     {
-        // 1. إعادة تعيين صلاحيات الـ Cache في حزمة Spatie
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
-        // 2. تعريف كافة صلاحيات المنصة بدقة لكل مكون
         $permissions = [
-            // إدارة المستخدمين
+            // إدارة النظام والمستخدمين
             'manage-users',
+            'manage-penalties',
+            'manage-contact-messages',
 
-            // الفئات (Categories)
-            'view-categories',
-            'create-categories',
-            'edit-categories',
-            'delete-categories',
+            // الهيكل المشترك
+            'manage-categories',
+            'manage-tags',
+            'manage-series',
+            'manage-timelines',
+            'manage-locations',
 
-            // الوسوم (Tags)
-            'view-tags',
-            'create-tags',
-            'edit-tags',
-            'delete-tags',
-
-            // السلاسل (Series)
-            'view-series',
-            'create-series',
-            'edit-series',
-            'delete-series',
-
-            // الهيكل الأساسي للمقالات والقصص (Base Articles Structure - جدول articles)
+            // 1. المقالات (Articles)
             'view-articles',
             'create-articles',
             'edit-articles',
             'delete-articles',
             'publish-articles',
-
-            // ترجمات المقالات (Article Translations - جدول article_translations)
             'view-article-translations',
             'create-article-translations',
             'edit-article-translations',
             'delete-article-translations',
-            'translate-content',
+            'manage-article-media',
 
-            // الاقتراحات (Suggestions)
+            // 2. الكتب (Books)
+            'view-books',
+            'create-books',
+            'edit-books',
+            'delete-books',
+            'publish-books',
+
+            // 3. الألعاب (Games)
+            'view-games',
+            'create-games',
+            'edit-games',
+            'delete-games',
+            'publish-games',
+            'view-game-translations',
+            'create-game-translations',
+            'edit-game-translations',
+            'delete-game-translations',
+            'manage-game-media',
+
+            // 4. ملخصات الوسائط (Media Summaries)
+            'view-media-summaries',
+            'create-media-summaries',
+            'edit-media-summaries',
+            'delete-media-summaries',
+            'publish-media-summaries',
+            'view-media-summary-translations',
+            'create-media-summary-translations',
+            'edit-media-summary-translations',
+            'delete-media-summary-translations',
+            'manage-media-summary-media',
+
+            // قسما المستخدمين (Community Cases & Stories)
+            'moderate-community-cases',
+            'moderate-stories',
+
+            // الاقتراحات والبلاغات
             'manage-suggestions',
+            'manage-reports',
         ];
 
         foreach ($permissions as $permission) {
             Permission::firstOrCreate(['name' => $permission]);
         }
 
-        // 3. إنشاء الرتب وتحديد الصلاحيات الدقيقة لكل رتبة
+        // أ. المشرف العام (Super Admin)
+        $superAdmin = Role::firstOrCreate(['name' => 'super-admin']);
+        $superAdmin->syncPermissions(Permission::all());
 
-        // أ. المشرف العام (Super Admin) - يملك كل الصلاحيات المطلقة
-        $superAdminRole = Role::firstOrCreate(['name' => 'super-admin']);
-        $superAdminRole->givePermissionTo(Permission::all());
+        // ب. المحرر (Editor) - يطابق المجموعة (ب) في routes/web.php
+        $editor = Role::firstOrCreate(['name' => 'editor']);
+        $editor->syncPermissions([
+            'manage-categories',
+            'manage-tags',
+            'manage-series',
+            'manage-timelines',
+            'manage-locations',
 
-        // ب. المحرر (Editor) - إدارة كاملة للمحتوى، الفئات، الوسوم، السلاسل، النشر، والمقترحات
-        $editorRole = Role::firstOrCreate(['name' => 'editor']);
-        $editorRole->givePermissionTo([
-            'view-categories',
-            'create-categories',
-            'edit-categories',
-            'delete-categories',
-            'view-tags',
-            'create-tags',
-            'edit-tags',
-            'delete-tags',
-            'view-series',
-            'create-series',
-            'edit-series',
-            'delete-series',
             'view-articles',
             'create-articles',
             'edit-articles',
@@ -93,37 +105,88 @@ class RolePermissionSeeder extends Seeder
             'create-article-translations',
             'edit-article-translations',
             'delete-article-translations',
-            'translate-content',
+            'manage-article-media',
+
+            'view-books',
+            'create-books',
+            'edit-books',
+            'delete-books',
+            'publish-books',
+
+            'view-games',
+            'create-games',
+            'edit-games',
+            'delete-games',
+            'publish-games',
+            'view-game-translations',
+            'create-game-translations',
+            'edit-game-translations',
+            'delete-game-translations',
+            'manage-game-media',
+
+            'view-media-summaries',
+            'create-media-summaries',
+            'edit-media-summaries',
+            'delete-media-summaries',
+            'publish-media-summaries',
+            'view-media-summary-translations',
+            'create-media-summary-translations',
+            'edit-media-summary-translations',
+            'delete-media-summary-translations',
+            'manage-media-summary-media',
+
+            'moderate-community-cases',
+            'moderate-stories',
+
             'manage-suggestions',
+            'manage-reports',
+            'manage-penalties',
+            'manage-contact-messages',
         ]);
 
-        // ج. الكاتب (Writer) - مخصص لإنشاء وتعديل ترجمات المقالات
-        $writerRole = Role::firstOrCreate(['name' => 'writer']);
-        $writerRole->givePermissionTo([
-            // أضفنا صلاحيات الترجمة هنا لتتوافق مع الـ Routes الجديدة:
-            'view-article-translations',
-            'create-article-translations',
-            'edit-article-translations',
-            'translate-content',
-        ]);
-
-        /*
-        // د. المترجم (Translator) - عرض المقالات وإضافة/تعديل نصوص الترجمات فقط دون تعديل المقال الأساسي
-        $translatorRole = Role::firstOrCreate(['name' => 'translator']);
-        $translatorRole->givePermissionTo([
+        // ج. الكاتب (Writer) - إنتاج وترجمة الأقسام الأربعة دون حذف أو اعتماد
+        $writer = Role::firstOrCreate(['name' => 'writer']);
+        $writer->syncPermissions([
             'view-articles',
             'view-article-translations',
             'create-article-translations',
             'edit-article-translations',
-            'translate-content',
+            'manage-article-media',
+
+            'view-books',
+            'create-books',
+            'edit-books',
+
+            'view-games',
+            'create-games',
+            'edit-games',
+            'view-game-translations',
+            'create-game-translations',
+            'edit-game-translations',
+            'manage-game-media',
+
+            'view-media-summaries',
+            'create-media-summaries',
+            'edit-media-summaries',
+            'view-media-summary-translations',
+            'create-media-summary-translations',
+            'edit-media-summary-translations',
+            'manage-media-summary-media',
         ]);
-        */
 
-        // 4. تعيين دور 'super-admin' لحساب الأدمن الأساسي
-        $adminEmail = 'admin@admin.com';
-        $adminUser = User::where('email', $adminEmail)->first();
+        // د. مشرف المجتمع (Moderator) - جاهز للاستخدام عند فصله عن المحرر
+        $moderator = Role::firstOrCreate(['name' => 'moderator']);
+        $moderator->syncPermissions([
+            'moderate-community-cases',
+            'moderate-stories',
+            'manage-suggestions',
+            'manage-reports',
+            'manage-penalties',
+        ]);
 
-        if ($adminUser) {
+        // تعيين super-admin لحساب الأدمن الأساسي
+        $adminUser = User::where('email', 'admin@admin.com')->first();
+        if ($adminUser && ! $adminUser->hasRole('super-admin')) {
             $adminUser->assignRole('super-admin');
         }
     }

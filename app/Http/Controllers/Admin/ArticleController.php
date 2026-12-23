@@ -388,4 +388,79 @@ class ArticleController extends Controller
             }
         }
     }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    public function pendingTranslations(Request $request)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403, 'غير مسموح لك بمراجعة الترجمات.');
+        }
+
+        $translations = \App\Models\ArticleTranslation::with(['article', 'author'])
+            ->whereIn('status', [
+                ContentStatus::PENDING->value,
+                ContentStatus::REJECTED->value, // اختياري: لإظهار المرفوضة للمراجعة أيضاً
+            ])
+            ->latest()
+            ->paginate(15);
+
+        return view('admin.articles.pending-translations', compact('translations'));
+    }
+
+    public function approveTranslation(Request $request, int $translation_id)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403, 'غير مسموح لك باعتماد الترجمات.');
+        }
+
+        $translation = \App\Models\ArticleTranslation::with('article')->findOrFail($translation_id);
+        $translation->update([
+            'status' => ContentStatus::PUBLISHED->value,
+            'rejection_reason' => null,
+        ]);
+
+        app(ContentNotificationDispatcher::class)->dispatchIfReady(
+            translation: $translation,
+            contentType: 'article',
+            translationTable: 'article_translations',
+            parentRelation: 'article',
+            parentTable: 'articles',
+            parentForeignKey: 'article_id',
+        );
+
+        return back()->with('success', 'تم اعتماد ونشر الترجمة بنجاح.');
+    }
+
+    public function rejectTranslation(Request $request, int $translation_id)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403, 'غير مسموح لك برفض الترجمات.');
+        }
+
+        $validated = $request->validate([
+            'rejection_reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $translation = \App\Models\ArticleTranslation::findOrFail($translation_id);
+        $translation->update([
+            'status' => ContentStatus::REJECTED->value,
+            'rejection_reason' => isset($validated['rejection_reason'])
+                ? trim($validated['rejection_reason'])
+                : null,
+        ]);
+
+        return back()->with('success', 'تم رفض الترجمة وحفظ السبب.');
+    }
 }

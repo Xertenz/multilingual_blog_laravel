@@ -146,6 +146,13 @@
         </a>
     </div>
 
+    @if(!empty($article_trans->rejection_reason))
+        <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3.5 mb-4 text-sm">
+            <div class="font-semibold mb-1">Rejection Reason</div>
+            <p class="text-xs leading-relaxed">{{ $article_trans->rejection_reason }}</p>
+        </div>
+    @endif
+
     <!-- Form Card -->
     <div class="form-card">
         <div class="p-6">
@@ -234,6 +241,9 @@
                                     <option value="draft" {{ old('status', $article_trans->status?->value) == 'draft' ? 'selected' : '' }}>{{ __('pages/admin/articles.status_draft') }}</option>
                                     <option value="pending" {{ old('status', $article_trans->status?->value) == 'pending' ? 'selected' : '' }}>{{ __('pages/admin/articles.status_pending') }}</option>
                                     <option value="published" {{ old('status', $article_trans->status?->value) == 'published' ? 'selected' : '' }}>{{ __('pages/admin/articles.status_published') }}</option>
+                                    <option value="rejected" {{ old('status', $article_trans->status?->value) == 'rejected' ? 'selected' : '' }}>
+                                        {{ __('pages/admin/articles.status_rejected') }}
+                                    </option>
                                 </select>
                                 <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
                                     <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
