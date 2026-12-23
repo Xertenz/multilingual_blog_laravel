@@ -10,7 +10,7 @@
 <div class="container mx-auto px-4 py-8 space-y-6">
 
     <!-- رأس صفحة القصص -->
-    <div class="bg-[#0f1526] border border-slate-800 rounded-xl shadow-md overflow-hidden">
+    <div class="bg-[#0f1526] border border-slate-800 rounded-xl shadow-md">
         <div class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="space-y-1.5">
                 <div class="flex items-center gap-2">
@@ -53,6 +53,7 @@
                 </option>
             </select>
 
+            {{--
             @if(isset($locales))
                 <select name="locale" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-slate-200">
                     <option value="">{{ __('pages/stories/index.all_languages') }}</option>
@@ -62,6 +63,15 @@
                         </option>
                     @endforeach
                 </select>
+            @endif
+            --}}
+
+            @if(isset($locales))
+                <x-locale-filter-dropdown
+                    :locales="$locales"
+                    :selected="$locale ?? request('locale')"
+                    :all-label="__('pages/stories/index.all_languages')"
+                />
             @endif
 
             <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">

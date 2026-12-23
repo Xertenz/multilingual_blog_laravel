@@ -18,7 +18,7 @@
 <div class="container mx-auto px-4 py-8 space-y-6">
 
     <!-- رأس صفحة الفئة -->
-    <div class="bg-[#0f1526] border border-slate-800 rounded-xl shadow-md overflow-hidden">
+    <div class="bg-[#0f1526] border border-slate-800 rounded-xl shadow-md">
         <div class="px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div class="space-y-1.5">
                 <div class="flex items-center gap-2">
@@ -61,6 +61,7 @@
                 <option value="novel" @selected($type === 'novel')>{{ __('pages/stories/show.novel') }}</option>
             </select>
 
+            {{--
             <select name="locale" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-slate-200">
                 <option value="">{{ __('pages/stories/index.all_languages') }}</option>
                 @foreach($locales as $localeCode => $localeInfo)
@@ -69,6 +70,13 @@
                     </option>
                 @endforeach
             </select>
+            --}}
+
+            <x-locale-filter-dropdown
+                :locales="$locales"
+                :selected="$locale"
+                :all-label="__('pages/stories/index.all_languages')"
+            />
 
             <label class="inline-flex items-center gap-1.5 text-slate-300 cursor-pointer">
                 <input type="checkbox" name="completed" value="1" @checked($completed === '1') class="rounded border-slate-700 bg-slate-900">

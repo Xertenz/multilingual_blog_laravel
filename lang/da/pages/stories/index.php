@@ -16,4 +16,5 @@ return [
     'all_types'     => 'Alle typer',
     'all_languages' => 'Alle sprog',
     'filter' => 'Filtrer historier',
+    'reset' => 'Nulstil',
 ];

@@ -15,4 +15,5 @@ return [
     'all_types'     => 'كل الأنواع',
     'all_languages' => 'كل اللغات',
     'filter' => 'تصفية القصص',
+    'reset' => 'إعادة تعيين',
 ];

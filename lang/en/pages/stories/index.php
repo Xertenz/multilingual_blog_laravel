@@ -16,4 +16,5 @@ return [
     'all_types'     => 'All types',
     'all_languages' => 'All languages',
     'filter' => 'Filter stories',
+    'reset' => 'Reset',
 ];

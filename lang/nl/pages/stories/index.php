@@ -16,4 +16,5 @@ return [
     'all_types'     => 'Alle typen',
     'all_languages' => 'Alle talen',
     'filter' => 'Verhalen filteren',
+    'reset' => 'Resetten',
 ];

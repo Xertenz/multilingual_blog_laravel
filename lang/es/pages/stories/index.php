@@ -16,4 +16,5 @@ return [
     'all_types'     => 'Todos los tipos',
     'all_languages' => 'Todos los idiomas',
     'filter' => 'Filtrar historias',
+    'reset' => 'Restablecer',
 ];
