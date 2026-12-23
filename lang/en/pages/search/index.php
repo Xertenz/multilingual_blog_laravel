@@ -8,4 +8,5 @@ return [
     'no_results_description' => 'Try searching with different keywords or check for spelling errors.',
     'anonymous' => 'Investigator Team',
     'read_more' => 'Read Article',
+    'all_sections' => 'All',
 ];

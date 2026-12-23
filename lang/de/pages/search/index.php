@@ -9,4 +9,5 @@ return [
     'no_results_description' => 'Versuchen Sie es mit anderen Schlüsselwörtern oder prüfen Sie auf Rechtschreibfehler.',
     'anonymous' => 'Ermittlerteam',
     'read_more' => 'Artikel Lesen',
+    'all_sections' => 'Alle',
 ];

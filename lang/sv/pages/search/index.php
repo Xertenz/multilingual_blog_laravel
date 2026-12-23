@@ -9,4 +9,5 @@ return [
     'no_results_description' => 'Prova att söka med andra nyckelord eller kontrollera stavfel.',
     'anonymous' => 'Utredningsteam',
     'read_more' => 'Läs Artikel',
+    'all_sections' => 'Alla',
 ];

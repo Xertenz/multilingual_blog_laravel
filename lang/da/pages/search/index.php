@@ -9,4 +9,5 @@ return [
     'no_results_description' => 'Prøv at søge med andre nøgleord, eller kontroller for stavefejl.',
     'anonymous' => 'Efterforskningsteam',
     'read_more' => 'Læs Artikel',
+    'all_sections' => 'Alle',
 ];

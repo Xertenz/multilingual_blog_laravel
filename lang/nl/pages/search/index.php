@@ -9,4 +9,5 @@ return [
     'no_results_description' => 'Probeer te zoeken met andere trefwoorden of controleer op spelfouten.',
     'anonymous' => 'Onderzoeksteam',
     'read_more' => 'Artikel Lezen',
+    'all_sections' => 'Alles',
 ];

@@ -9,4 +9,5 @@ return [
     'no_results_description' => 'Intenta buscar con palabras clave diferentes o verifica si hay errores ortográficos.',
     'anonymous' => 'Equipo de Investigadores',
     'read_more' => 'Leer Artículo',
+    'all_sections' => 'Todo',
 ];
