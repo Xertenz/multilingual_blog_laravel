@@ -13,8 +13,9 @@ use App\Models\Story;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
 class SearchController extends Controller
@@ -23,48 +24,53 @@ class SearchController extends Controller
 
     public function __invoke(Request $request)
     {
-        $rateKey = 'search:' . ($request->user()?->id ?? $request->ip());
-        if (RateLimiter::tooManyAttempts($rateKey, 45)) {
-            $seconds = RateLimiter::availableIn($rateKey);
-            abort(429, "Too many search requests. Try again in {$seconds} seconds.");
-        }
-        RateLimiter::hit($rateKey, 60);
+        $rawQuery = $request->input('q');
+        $cleanQuery = is_string($rawQuery) ? $this->cleanSearchQuery($rawQuery) : '';
+
+        $request->merge([
+            'q'       => $cleanQuery !== '' ? $cleanQuery : null,
+            'section' => is_string($request->input('section')) ? trim($request->input('section')) : 'all',
+        ]);
 
         $validated = $request->validate([
             'q'       => ['nullable', 'string', 'max:100'],
-            'section' => ['nullable', 'string'],
+            'section' => ['nullable', 'string', Rule::in(array_merge(['all'], self::SECTIONS))],
         ]);
 
-        $query = trim((string) ($validated['q'] ?? ''));
+        $query = (string) ($validated['q'] ?? '');
         $section = (string) ($validated['section'] ?? 'all');
-        if (!in_array($section, self::SECTIONS, true)) {
-            $section = 'all';
-        }
 
         $locale = LaravelLocalization::getCurrentLocale() ?: app()->getLocale();
         $escaped = addcslashes(mb_substr($query, 0, 100), '%_\\');
         $like = "%{$escaped}%";
 
-        $counts = [
-            'articles'  => $this->articlesQuery($query, $locale)->count(),
-            'books'     => $this->booksQuery($query, $like, $locale)->count(),
-            'games'     => $this->gamesQuery($query, $like, $locale)->count(),
-            'media'     => $this->mediaQuery($query, $like, $locale)->count(),
-            'community' => $this->communityQuery($query, $like, $locale)->count(),
-            'stories'   => $this->storiesQuery($query, $like, $locale)->count(),
-        ];
+        $countsKey = 'search:counts:' . $locale . ':' . sha1($query);
+        $counts = Cache::remember($countsKey, now()->addSeconds(60), function () use ($query, $like, $locale) {
+            return [
+                'articles'  => $this->articlesQuery($query, $locale)->count(),
+                'books'     => $this->booksQuery($query, $like, $locale)->count(),
+                'games'     => $this->gamesQuery($query, $like, $locale)->count(),
+                'media'     => $this->mediaQuery($query, $like, $locale)->count(),
+                'community' => $this->communityQuery($query, $like, $locale)->count(),
+                'stories'   => $this->storiesQuery($query, $like, $locale)->count(),
+            ];
+        });
 
         $totalCount = array_sum($counts);
 
         if ($section === 'all') {
-            $perSection = 4;
-            $items = collect()
-                ->merge($this->mapArticles($this->articlesQuery($query, $locale)->latest()->take($perSection)->get(), $locale))
-                ->merge($this->mapBooks($this->booksQuery($query, $like, $locale)->latest()->take($perSection)->get(), $locale))
-                ->merge($this->mapGames($this->gamesQuery($query, $like, $locale)->latest()->take($perSection)->get(), $locale))
-                ->merge($this->mapMedia($this->mediaQuery($query, $like, $locale)->latest()->take($perSection)->get(), $locale))
-                ->merge($this->mapCommunity($this->communityQuery($query, $like, $locale)->latest()->take($perSection)->get()))
-                ->merge($this->mapStories($this->storiesQuery($query, $like, $locale)->latest()->take($perSection)->get()));
+            $allKey = 'search:all:' . $locale . ':' . sha1($query);
+            $items = Cache::remember($allKey, now()->addSeconds(60), function () use ($query, $like, $locale) {
+                $perSection = 4;
+
+                return collect()
+                    ->merge($this->mapArticles($this->articlesQuery($query, $locale)->latest()->take($perSection)->get(), $locale))
+                    ->merge($this->mapBooks($this->booksQuery($query, $like, $locale)->latest()->take($perSection)->get(), $locale))
+                    ->merge($this->mapGames($this->gamesQuery($query, $like, $locale)->latest()->take($perSection)->get(), $locale))
+                    ->merge($this->mapMedia($this->mediaQuery($query, $like, $locale)->latest()->take($perSection)->get(), $locale))
+                    ->merge($this->mapCommunity($this->communityQuery($query, $like, $locale)->latest()->take($perSection)->get()))
+                    ->merge($this->mapStories($this->storiesQuery($query, $like, $locale)->latest()->take($perSection)->get()));
+            });
 
             $results = null;
         } else {
@@ -97,6 +103,14 @@ class SearchController extends Controller
         }
 
         return view('search', compact('query', 'section', 'counts', 'totalCount', 'items', 'results'));
+    }
+
+    private function cleanSearchQuery(string $value): string
+    {
+        $cleaned = strip_tags($value);
+        $cleaned = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $cleaned) ?? '';
+
+        return mb_substr(trim($cleaned), 0, 100);
     }
 
     private function articlesQuery(string $query, string $locale)

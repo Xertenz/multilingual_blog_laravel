@@ -69,7 +69,7 @@ class Comment extends Model
 
         return preg_replace_callback('/@([a-zA-Z0-9_]{2,30})/', function ($matches) use ($mentionedByName) {
             $username = $matches[1];
-            $user = $mentionedByName->get($username) ?? User::where('name', $username)->first();
+            $user = $mentionedByName->get($username);
 
             if ($user) {
                 $profileUrl = e(route('profile.show', $user->id));
@@ -102,6 +102,10 @@ class Comment extends Model
     // حساب مجموع النقاط الإجمالي للتعليق (Upvotes - Downvotes)
     public function getScoreAttribute()
     {
+        if ($this->relationLoaded('votes')) {
+            return (int) $this->votes->sum('vote');
+        }
+
         return (int) $this->votes()->sum('vote');
     }
     // معرفة تصويت المستخدم الحالي (إن وجد)
@@ -111,8 +115,14 @@ class Comment extends Model
             return null;
         }
 
-        // استخدام ذاكرة التخزين المؤقت أو البحث المباشر
-        $vote = $this->votes()->where('user_id', Auth::id())->first();
+        $userId = (int) Auth::id();
+
+        if ($this->relationLoaded('votes')) {
+            $vote = $this->votes->firstWhere('user_id', $userId);
+            return $vote ? (int) $vote->vote : null;
+        }
+
+        $vote = $this->votes()->where('user_id', $userId)->first();
         return $vote ? (int) $vote->vote : null;
     }
 }

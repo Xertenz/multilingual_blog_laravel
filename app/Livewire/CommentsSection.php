@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 use Mcamara\LaravelLocalization\Facades\LaravelLocalization;
 
@@ -36,7 +37,7 @@ class CommentsSection extends Component
         'confused',
         'sad',
         'angry',
-        'mind_blown'
+        'mind_blown',
     ];
 
     public function mount(Model $model)
@@ -44,7 +45,7 @@ class CommentsSection extends Component
         $this->model = $model;
     }
 
-    private function guardUserAction(string $actionKey, int $maxAttempts = 15): bool
+    private function guardUserAction(string $actionKey, int $maxAttempts = 15, bool $consumeLimit = true): bool
     {
         if (!Auth::check()) {
             return false;
@@ -65,20 +66,26 @@ class CommentsSection extends Component
             return false;
         }
 
-        RateLimiter::hit($key, 60);
+        if ($consumeLimit) {
+            RateLimiter::hit($key, 60);
+        }
+
         return true;
     }
 
     private function sanitizeBody(string $body): string
     {
-        $clean = trim(strip_tags($body));
-        return preg_replace("/\r\n|\r/", "\n", $clean) ?? $clean;
+        $clean = strip_tags($body);
+        $clean = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', $clean) ?? $clean;
+        $clean = preg_replace("/\r\n|\r/", "\n", $clean) ?? $clean;
+
+        return trim($clean);
     }
 
     private function extractMentionedUserIds(string $body): array
     {
         preg_match_all('/@([a-zA-Z0-9_]{2,30})/', $body, $matches);
-        $usernames = array_unique($matches[1] ?? []);
+        $usernames = array_values(array_unique($matches[1] ?? []));
 
         if (empty($usernames)) {
             return [];
@@ -87,7 +94,23 @@ class CommentsSection extends Component
         return User::whereIn('name', $usernames)
             ->limit(10)
             ->pluck('id')
-            ->toArray();
+            ->map(fn($id) => (int) $id)
+            ->all();
+    }
+
+    private function notifyMentionedUsers(Comment $comment, array $mentionedUserIds): void
+    {
+        $actorId = (int) Auth::id();
+        $targetIds = array_values(array_filter($mentionedUserIds, fn($id) => (int) $id !== $actorId));
+
+        if (empty($targetIds)) {
+            return;
+        }
+
+        $users = User::whereIn('id', $targetIds)->get();
+        foreach ($users as $user) {
+            $user->notify(new UserMentionedNotification($comment));
+        }
     }
 
     public function addComment()
@@ -98,7 +121,7 @@ class CommentsSection extends Component
 
         $this->validate([
             'newCommentBody' => 'required|string|min:2|max:1000',
-            'newCommentType' => ['required', 'string', \Illuminate\Validation\Rule::in(self::ALLOWED_TYPES)],
+            'newCommentType' => ['required', 'string', Rule::in(self::ALLOWED_TYPES)],
         ]);
 
         $cleanBody = $this->sanitizeBody($this->newCommentBody);
@@ -114,6 +137,10 @@ class CommentsSection extends Component
 
     public function showReplyForm(int $commentId)
     {
+        if (!$this->guardUserAction('open_reply', 30, false)) {
+            return;
+        }
+
         $this->editingCommentId = null;
         $this->replyToCommentId = $commentId;
         $this->replyBody = '';
@@ -133,7 +160,7 @@ class CommentsSection extends Component
 
         $this->validate([
             'replyBody' => 'required|string|min:2|max:1000',
-            'replyCommentType' => ['required', 'string', \Illuminate\Validation\Rule::in(self::ALLOWED_TYPES)],
+            'replyCommentType' => ['required', 'string', Rule::in(self::ALLOWED_TYPES)],
         ]);
 
         $parentComment = Comment::where('id', $parentId)
@@ -154,11 +181,15 @@ class CommentsSection extends Component
 
     public function showEditForm(int $commentId)
     {
+        if (!$this->guardUserAction('open_edit', 30, false)) {
+            return;
+        }
+
         $this->hideReplyForm();
         $comment = Comment::findOrFail($commentId);
 
         if ((int) Auth::id() !== (int) $comment->user_id) {
-            return;
+            abort(403);
         }
 
         $this->editingCommentId = $commentId;
@@ -182,7 +213,7 @@ class CommentsSection extends Component
 
         $this->validate([
             'editBody' => 'required|string|min:2|max:1000',
-            'editCommentType' => ['required', 'string', \Illuminate\Validation\Rule::in(self::ALLOWED_TYPES)],
+            'editCommentType' => ['required', 'string', Rule::in(self::ALLOWED_TYPES)],
         ]);
 
         $comment = Comment::findOrFail($commentId);
@@ -208,22 +239,13 @@ class CommentsSection extends Component
             $comment->mentionedUsers()->sync($mentionedUserIds);
         }
 
-        foreach ($mentionedUserIds as $userId) {
-            if ((int) $userId !== (int) Auth::id()) {
-                $user = User::find($userId);
-                if ($user) {
-                    $user->notify(new UserMentionedNotification($comment));
-                }
-            }
-        }
-
+        $this->notifyMentionedUsers($comment, $mentionedUserIds);
         $this->hideEditForm();
     }
 
-    /*
     public function deleteComment(int $commentId)
     {
-        if (!Auth::check()) {
+        if (!$this->guardUserAction('delete_comment', 20)) {
             return;
         }
 
@@ -233,27 +255,11 @@ class CommentsSection extends Component
             abort(403);
         }
 
-        $comment->votes()->delete();
-        $comment->reactions()->delete();
-        $comment->delete();
-    }
-    */
+        $idsToDelete = [];
 
-    public function deleteComment(int $commentId)
-    {
-        if (!Auth::check()) {
-            return;
-        }
-
-        $comment = Comment::findOrFail($commentId);
-
-        if ((int) Auth::id() !== (int) $comment->user_id) {
-            abort(403);
-        }
-
-        DB::transaction(function () use ($comment) {
+        DB::transaction(function () use ($comment, &$idsToDelete) {
             $idsToDelete = $this->collectDescendantCommentIds($comment->id);
-            $idsToDelete[] = $comment->id;
+            $idsToDelete[] = (int) $comment->id;
 
             Comment::whereIn('id', $idsToDelete)->each(function (Comment $item) {
                 $item->votes()->delete();
@@ -267,11 +273,11 @@ class CommentsSection extends Component
             Comment::whereIn('id', $idsToDelete)->delete();
         });
 
-        if ($this->replyToCommentId && in_array($this->replyToCommentId, $idsToDelete ?? [], true)) {
+        if ($this->replyToCommentId && in_array($this->replyToCommentId, $idsToDelete, true)) {
             $this->hideReplyForm();
         }
 
-        if ($this->editingCommentId && in_array($this->editingCommentId, $idsToDelete ?? [], true)) {
+        if ($this->editingCommentId && in_array($this->editingCommentId, $idsToDelete, true)) {
             $this->hideEditForm();
         }
     }
@@ -337,11 +343,11 @@ class CommentsSection extends Component
         $mentionedUserIds = $this->extractMentionedUserIds($body);
 
         $comment = $this->model->comments()->create([
-            'user_id' => Auth::id(),
+            'user_id'   => Auth::id(),
             'parent_id' => $parentId,
-            'type' => $type,
-            'body' => $body,
-            'locale' => LaravelLocalization::getCurrentLocale(),
+            'type'      => $type,
+            'body'      => $body,
+            'locale'    => LaravelLocalization::getCurrentLocale(),
         ]);
 
         if (method_exists($comment, 'mentionedUsers')) {
@@ -352,19 +358,12 @@ class CommentsSection extends Component
             $originalComment = Comment::find($comment->parent_id);
             $receiver = $originalComment?->author;
 
-            if ($receiver && (int) $receiver->id !== (int) Auth::id() && !in_array($receiver->id, $mentionedUserIds, true)) {
+            if ($receiver && (int) $receiver->id !== (int) Auth::id() && !in_array((int) $receiver->id, $mentionedUserIds, true)) {
                 $receiver->notify(new NewCommentReplyNotification($comment, $originalComment->locale));
             }
         }
 
-        foreach ($mentionedUserIds as $userId) {
-            if ((int) $userId !== (int) Auth::id()) {
-                $user = User::find($userId);
-                if ($user) {
-                    $user->notify(new UserMentionedNotification($comment));
-                }
-            }
-        }
+        $this->notifyMentionedUsers($comment, $mentionedUserIds);
     }
 
     public function vote(int $commentId, int $requestedVote)
@@ -397,23 +396,28 @@ class CommentsSection extends Component
         } else {
             $comment->votes()->create([
                 'user_id' => $userId,
-                'vote' => $requestedVote,
+                'vote'    => $requestedVote,
             ]);
         }
     }
 
     public function render()
     {
+        $replyWith = [
+            'author',
+            'mentionedUsers',
+            'reactions',
+            'votes',
+        ];
+
         $comments = $this->model->comments()
             ->with([
                 'author',
+                'mentionedUsers',
                 'reactions',
                 'votes',
-                'replies' => fn($q) => $q->with(['author', 'reactions', 'votes'])->oldest(),
-                'replies.author',
-                'replies.reactions',
-                'replies.votes',
-                'replies.replies' => fn($q) => $q->with(['author', 'reactions', 'votes'])->oldest(),
+                'replies' => fn($q) => $q->with($replyWith)->oldest(),
+                'replies.replies' => fn($q) => $q->with($replyWith)->oldest(),
             ])
             ->whereNull('parent_id')
             ->latest()
