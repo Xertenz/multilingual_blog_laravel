@@ -6,6 +6,7 @@ use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\MediaSummary;
+use App\Models\MediaSummaryTranslation;
 use App\Models\Tag;
 use App\Services\ContentNotificationDispatcher;
 use Illuminate\Http\Request;
@@ -33,7 +34,7 @@ class MediaSummaryController extends Controller
 
     public function create(Request $request)
     {
-        if (!$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
+        if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
             abort(403, 'You are not allowed to create media summaries.');
         }
 
@@ -52,13 +53,8 @@ class MediaSummaryController extends Controller
 
     public function store(Request $request)
     {
-        if (!$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
+        if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
             abort(403, 'You are not allowed to create media summaries.');
-        }
-
-        $status = ContentStatus::PENDING->value;
-        if ($request->user()->hasRole(['super-admin', 'editor']) || $request->user()->can('publish-articles')) {
-            $status = $request->input('status', ContentStatus::DRAFT->value);
         }
 
         $request->validate([
@@ -79,10 +75,16 @@ class MediaSummaryController extends Controller
             'status' => ['sometimes', new Enum(ContentStatus::class)],
         ]);
 
+        $status = $this->sanitizeStatusForUser(
+            $request,
+            $request->input('status'),
+            ContentStatus::DRAFT->value
+        );
+
         $summary = MediaSummary::create([
             'user_id' => Auth::id(),
             'label' => trim($request->label),
-            'category_id' => $request->category_id,
+            'category_id' => (int) $request->category_id,
             'release_year' => $request->release_year,
             'imdb_rating' => $request->imdb_rating,
             'status' => $status,
@@ -90,7 +92,7 @@ class MediaSummaryController extends Controller
         ]);
 
         if ($request->has('tags')) {
-            $summary->tags()->sync($request->tags ?? []);
+            $summary->tags()->sync($request->input('tags', []));
         }
 
         if ($request->hasFile('featured_img')) {
@@ -103,6 +105,8 @@ class MediaSummaryController extends Controller
                 ->toMediaCollection('featured_imgs');
         }
 
+        $this->dispatchReadyTranslationsForSummary($summary);
+
         return to_route('admin.media-summaries.index')
             ->with('success', 'Media Summary Created Successfully. Now add translations.');
     }
@@ -110,6 +114,10 @@ class MediaSummaryController extends Controller
     public function edit(Request $request, int $id)
     {
         $mediaSummary = MediaSummary::with(['translations', 'media', 'tags'])->findOrFail($id);
+
+        if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
+            abort(403, 'You are not allowed to edit this media summary.');
+        }
 
         if (
             !$request->user()->hasRole(['super-admin', 'editor'])
@@ -138,18 +146,15 @@ class MediaSummaryController extends Controller
     {
         $summary = MediaSummary::findOrFail($id);
 
+        if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
+            abort(403, 'You are not allowed to update this media summary.');
+        }
+
         if (
             !$request->user()->hasRole(['super-admin', 'editor'])
             && $summary->user_id !== $request->user()->id
         ) {
             abort(403, 'You are not allowed to update this media summary.');
-        }
-
-        $status = $summary->status?->value ?? (string) $summary->status;
-        if ($request->user()->hasRole(['super-admin', 'editor']) || $request->user()->can('publish-articles')) {
-            $status = $request->input('status', $status);
-        } else {
-            $status = ContentStatus::PENDING->value;
         }
 
         $request->validate([
@@ -174,17 +179,30 @@ class MediaSummaryController extends Controller
             'status' => ['sometimes', new Enum(ContentStatus::class)],
         ]);
 
+        $canModerate = $request->user()->hasRole(['super-admin', 'editor']);
+        $currentStatus = $summary->status instanceof ContentStatus
+            ? $summary->status->value
+            : (string) ($summary->status ?? ContentStatus::DRAFT->value);
+
+        $writerCanToggleStatus = in_array($currentStatus, [
+            ContentStatus::DRAFT->value,
+            ContentStatus::PENDING->value,
+        ], true);
+
+        $nextStatus = ($canModerate || $writerCanToggleStatus)
+            ? $this->sanitizeStatusForUser($request, $request->input('status'), $currentStatus)
+            : $currentStatus;
+
         try {
-            MediaSummary::where('id', $id)->update([
+            $summary->update([
                 'label' => trim($request->label),
-                'category_id' => $request->category_id,
+                'category_id' => (int) $request->category_id,
                 'release_year' => $request->release_year,
                 'imdb_rating' => $request->imdb_rating,
-                'status' => $status,
+                'status' => $nextStatus,
             ]);
 
-            $summary->refresh();
-            $summary->tags()->sync($request->tags ?? []);
+            $summary->tags()->sync($request->input('tags', []));
 
             if ($request->hasFile('featured_img')) {
                 if ($summary->hasMedia('featured_imgs')) {
@@ -198,9 +216,8 @@ class MediaSummaryController extends Controller
                     ->toMediaCollection('featured_imgs');
             }
 
-            if ($summary->status === ContentStatus::PUBLISHED) {
-                $this->dispatchReadyTranslationsForSummary($summary);
-            }
+            $summary->refresh();
+            $this->dispatchReadyTranslationsForSummary($summary);
 
             return to_route('admin.media-summaries.index')
                 ->with('success', 'Media Summary Updated Successfully.');
@@ -214,7 +231,7 @@ class MediaSummaryController extends Controller
     {
         $summary = MediaSummary::findOrFail($id);
 
-        // ✅ المحرر/المدير: أي سجل. الكاتب: فقط سجله غير المنشور.
+        // المحرر/المدير: أي سجل. الكاتب: فقط سجله غير المنشور.
         if (!$request->user()->hasRole(['super-admin', 'editor'])) {
             if ($summary->user_id !== $request->user()->id || $summary->status === ContentStatus::PUBLISHED) {
                 abort(403, 'You are not allowed to delete this media summary.');
@@ -236,7 +253,7 @@ class MediaSummaryController extends Controller
     // ===== رفع صور المحتوى (TinyMCE) =====
     public function uploadContentImg(Request $request)
     {
-        if (!$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
+        if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
             abort(403);
         }
 
@@ -246,6 +263,10 @@ class MediaSummaryController extends Controller
         ]);
 
         $summary = MediaSummary::findOrFail($request->media_summary_id);
+        if (!$request->user()->hasRole(['super-admin', 'editor']) && $summary->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
         if ($request->hasFile('content_img')) {
             $file = $request->file('content_img');
             $fileName = uniqid() . '.' . strtolower($file->getClientOriginalExtension());
@@ -260,18 +281,34 @@ class MediaSummaryController extends Controller
 
     public function getMediaContentImgs(Request $request)
     {
-        $imgs = MediaSummary::findOrFail($request->media_summary_id)->getMedia('content_imgs')->all();
-        return response()->json($imgs);
+        $summary = MediaSummary::findOrFail($request->media_summary_id);
+        if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
+            abort(403);
+        }
+        if (!$request->user()->hasRole(['super-admin', 'editor']) && $summary->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        return response()->json($summary->getMedia('content_imgs')->all());
     }
 
     public function deleteContentImg(Request $request)
     {
         $media = Media::find($request->content_img_id);
-        if ($media) {
-            $media->delete();
-            return response()->json(['message' => 'media deleted successfully']);
+        if (!$media) {
+            return response()->json(['error' => 'error in delete media'], 400);
         }
-        return response()->json(['error' => 'error in delete media'], 400);
+
+        $summary = $media->model instanceof MediaSummary ? $media->model : null;
+        if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
+            abort(403);
+        }
+        if (!$request->user()->hasRole(['super-admin', 'editor']) && (!$summary || $summary->user_id !== $request->user()->id)) {
+            abort(403);
+        }
+
+        $media->delete();
+        return response()->json(['message' => 'media deleted successfully']);
     }
 
     // ===== المراجعة (للمحرر/المدير فقط) =====
@@ -281,12 +318,14 @@ class MediaSummaryController extends Controller
             abort(403, 'You are not allowed to review media summaries.');
         }
 
-        $summaries = MediaSummary::with(['translations', 'author'])
+        $summaries = MediaSummary::with(['translations', 'author', 'category.translations', 'tags.translations'])
             ->where('status', ContentStatus::PENDING->value)
             ->latest()
             ->paginate(10);
 
-        return view('admin.media_summaries.pending', compact('summaries'));
+        $supportedLocales = LaravelLocalization::getSupportedLocales();
+
+        return view('admin.media_summaries.pending', compact('summaries', 'supportedLocales'));
     }
 
     public function approve(Request $request, int $id)
@@ -317,12 +356,95 @@ class MediaSummaryController extends Controller
             ->with('success', 'Media summary rejected and moved back to draft.');
     }
 
+    public function pendingTranslations(Request $request)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403, 'غير مسموح لك بمراجعة ترجمات ملخصات الوسائط.');
+        }
+
+        $translations = MediaSummaryTranslation::with(['mediaSummary', 'author'])
+            ->whereIn('status', [
+                ContentStatus::PENDING->value,
+                ContentStatus::REJECTED->value,
+            ])
+            ->latest()
+            ->paginate(15);
+
+        return view('admin.media_summaries.pending-translations', compact('translations'));
+    }
+
+    public function approveTranslation(Request $request, int $translation_id)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403, 'غير مسموح لك باعتماد ترجمات ملخصات الوسائط.');
+        }
+
+        $translation = MediaSummaryTranslation::with('mediaSummary')->findOrFail($translation_id);
+        $translation->update([
+            'status' => ContentStatus::PUBLISHED->value,
+            'rejection_reason' => null,
+        ]);
+
+        if ($translation->mediaSummary) {
+            $this->dispatchReadyTranslationsForSummary($translation->mediaSummary);
+        }
+
+        return back()->with('success', 'تم اعتماد ونشر ترجمة ملخص الوسائط بنجاح.');
+    }
+
+    public function rejectTranslation(Request $request, int $translation_id)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403, 'غير مسموح لك برفض ترجمات ملخصات الوسائط.');
+        }
+
+        $validated = $request->validate([
+            'rejection_reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $translation = MediaSummaryTranslation::findOrFail($translation_id);
+        $translation->update([
+            'status' => ContentStatus::REJECTED->value,
+            'rejection_reason' => isset($validated['rejection_reason'])
+                ? trim($validated['rejection_reason'])
+                : null,
+        ]);
+
+        return back()->with('success', 'تم رفض ترجمة ملخص الوسائط وحفظ السبب.');
+    }
+
+    private function sanitizeStatusForUser(Request $request, ?string $status, string $fallback): string
+    {
+        $canModerate = $request->user()?->hasRole(['super-admin', 'editor']) ?? false;
+        $value = $status ?: $fallback;
+
+        if ($canModerate) {
+            return $value;
+        }
+
+        return in_array($value, [ContentStatus::DRAFT->value, ContentStatus::PENDING->value], true)
+            ? $value
+            : ContentStatus::PENDING->value;
+    }
+
     private function dispatchReadyTranslationsForSummary(MediaSummary $summary): void
     {
+        $summaryStatus = $summary->status instanceof ContentStatus
+            ? $summary->status
+            : ContentStatus::tryFrom((string) $summary->status);
+
+        if ($summaryStatus !== ContentStatus::PUBLISHED) {
+            return;
+        }
+
         $summary->loadMissing('translations');
 
         foreach ($summary->translations as $translation) {
-            if ($translation->status === ContentStatus::PUBLISHED && is_null($translation->notification_sent_at)) {
+            $translationStatus = $translation->status instanceof ContentStatus
+                ? $translation->status
+                : ContentStatus::tryFrom((string) $translation->status);
+
+            if ($translationStatus === ContentStatus::PUBLISHED && is_null($translation->notification_sent_at)) {
                 app(ContentNotificationDispatcher::class)->dispatchIfReady(
                     translation: $translation,
                     contentType: 'media',

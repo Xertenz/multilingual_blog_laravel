@@ -30,13 +30,33 @@
         ->where('id', '!=', $trans->id)
         ->pluck('locale')
         ->toArray();
-    $currentStatus = $trans->status?->value ?? $trans->status;
-    $currentStatusLabel = match((string) $currentStatus) {
+    $currentStatus = $trans->status instanceof \App\Enums\ContentStatus
+        ? $trans->status->value
+        : (string) ($trans->status ?? \App\Enums\ContentStatus::DRAFT->value);
+    $currentStatusLabel = match($currentStatus) {
         'published' => __('pages/admin/media_summaries.status_published'),
         'pending'   => __('pages/admin/media_summaries.status_pending'),
+        'rejected'  => __('pages/admin/media_summaries.status_rejected'),
         default     => __('pages/admin/media_summaries.status_draft'),
     };
     $isRtl = in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);
+    $canModerate = auth()->user()?->hasRole(['super-admin', 'editor']) ?? false;
+    $canEditStatus = $canModerate || in_array($currentStatus, ['draft', 'pending'], true);
+
+    $allowedStatuses = $canModerate
+        ? \App\Enums\ContentStatus::cases()
+        : array_values(array_filter(
+            \App\Enums\ContentStatus::cases(),
+            fn($s) => in_array($s->value, ['draft', 'pending'], true)
+        ));
+
+    $statusOptions = collect($allowedStatuses)->keyBy(fn($s) => $s->value);
+    $selectedStatusVal = old('status', $currentStatus);
+    $selectedEnum = \App\Enums\ContentStatus::tryFrom($selectedStatusVal);
+    if ($selectedEnum && !$statusOptions->has($selectedEnum->value)) {
+        $statusOptions->put($selectedEnum->value, $selectedEnum);
+    }
+    $statusOptions = $statusOptions->values();
 @endphp
 
 <div class="container mx-auto pb-8 px-4 max-w-3xl">
@@ -84,18 +104,46 @@
                         <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span>{{ __('pages/admin/media_summaries.publication_status') }}</span>
                     </div>
-                    @can('publish-articles')
-                        <select name="status" class="input-field cursor-pointer">
-                            <option value="draft" {{ old('status', $currentStatus) === 'draft' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_draft') }}</option>
-                            <option value="pending" {{ old('status', $currentStatus) === 'pending' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_pending') }}</option>
-                            <option value="published" {{ old('status', $currentStatus) === 'published' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_published') }}</option>
-                        </select>
-                    @else
-                        <input type="hidden" name="status" value="pending">
-                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
+                    <select name="status"
+                            @unless($canEditStatus) disabled @endunless
+                            class="input-field {{ $canEditStatus ? 'cursor-pointer' : 'bg-slate-100 text-slate-600 cursor-not-allowed' }}">
+                        @foreach($statusOptions as $statusCase)
+                            @php
+                                $statusText = match($statusCase->value) {
+                                    'published' => __('pages/admin/media_summaries.status_published'),
+                                    'pending'   => __('pages/admin/media_summaries.status_pending'),
+                                    'rejected'  => __('pages/admin/media_summaries.status_rejected'),
+                                    default     => __('pages/admin/media_summaries.status_draft'),
+                                };
+                            @endphp
+                            <option value="{{ $statusCase->value }}" {{ $selectedStatusVal === $statusCase->value ? 'selected' : '' }}>
+                                {{ $statusText }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @unless($canEditStatus)
+                        <input type="hidden" name="status" value="{{ $currentStatus }}">
+                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800 mt-2">
                             {{ __('pages/admin/media_summaries.pending_update_notice', ['status' => $currentStatusLabel]) }}
                         </div>
-                    @endcan
+                    @endunless
+                    @error('status') <div class="error-message">{{ $message }}</div> @enderror
+
+                    @if(!empty($trans->rejection_reason))
+                        <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3 text-xs mt-3">
+                            <div class="font-semibold mb-1">Rejection Reason</div>
+                            <p class="leading-relaxed">{{ $trans->rejection_reason }}</p>
+                        </div>
+                    @endif
+
+                    @hasanyrole('super-admin|editor')
+                        <div class="mt-3">
+                            <label class="input-label">Rejection Reason — optional</label>
+                            <textarea name="rejection_reason" rows="2" class="input-field resize-y"
+                                      placeholder="Write rejection reason if status is rejected...">{{ old('rejection_reason', $trans->rejection_reason ?? '') }}</textarea>
+                            @error('rejection_reason') <div class="error-message">{{ $message }}</div> @enderror
+                        </div>
+                    @endhasanyrole
                 </div>
 
                 <div class="section-card">

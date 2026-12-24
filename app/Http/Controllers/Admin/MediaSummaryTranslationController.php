@@ -43,12 +43,7 @@ class MediaSummaryTranslationController extends Controller
             abort(403, 'You are not allowed to create a new translation.');
         }
 
-        $status = ContentStatus::PENDING->value;
-        if ($request->user()->hasRole(['super-admin', 'editor']) || $request->user()->can('publish-articles')) {
-            $status = $request->input('status', ContentStatus::DRAFT->value);
-        }
-
-        $slugSource = trim($request->input('slug')) !== '' ? $request->input('slug') : $request->input('title');
+        $slugSource = trim((string) $request->input('slug')) !== '' ? $request->input('slug') : $request->input('title');
         $finalSlug = (string) Str::of($slugSource)->slug('-');
         $request->merge(['slug' => $finalSlug]);
 
@@ -77,11 +72,22 @@ class MediaSummaryTranslationController extends Controller
             'meta_title' => 'required|string|min:3',
             'meta_description' => 'required|string|min:20',
             'status' => ['sometimes', new Enum(ContentStatus::class)],
+            'rejection_reason' => 'nullable|string|max:1000',
 
             'faqs'            => 'nullable|array',
             'faqs.*.question' => 'nullable|string|max:500|required_with:faqs.*.answer',
             'faqs.*.answer'   => 'nullable|string|max:5000|required_with:faqs.*.question',
         ]);
+
+        $canModerate = $request->user()->hasRole(['super-admin', 'editor']);
+        $status = $this->sanitizeStatusForUser(
+            $request,
+            $request->input('status'),
+            ContentStatus::DRAFT->value
+        );
+        $rejectionReason = ($canModerate && $status === ContentStatus::REJECTED->value)
+            ? (filled($request->input('rejection_reason')) ? trim($request->input('rejection_reason')) : null)
+            : null;
 
         try {
             $cleanFaqs = $this->sanitizeFaqs($request->input('faqs', []));
@@ -97,18 +103,12 @@ class MediaSummaryTranslationController extends Controller
                 'meta_title' => trim($request->meta_title),
                 'meta_description' => trim($request->meta_description),
                 'status' => $status,
+                'rejection_reason' => $rejectionReason,
                 'faqs' => $cleanFaqs ?: null,
                 'views' => 0,
             ]);
 
-            app(ContentNotificationDispatcher::class)->dispatchIfReady(
-                translation: $trans,
-                contentType: 'media',
-                translationTable: 'media_summary_translations',
-                parentRelation: 'mediaSummary',
-                parentTable: 'media_summaries',
-                parentForeignKey: 'media_summary_id',
-            );
+            $this->dispatchIfParentPublished($trans);
 
             return to_route('admin.media-summaries.index')
                 ->with('success', 'Media Translation Added Successfully.');
@@ -146,14 +146,7 @@ class MediaSummaryTranslationController extends Controller
             abort(403);
         }
 
-        $status = $trans->status?->value ?? (string) $trans->status;
-        if ($request->user()->hasRole(['super-admin', 'editor']) || $request->user()->can('publish-articles')) {
-            $status = $request->input('status', $status);
-        } else {
-            $status = ContentStatus::PENDING->value;
-        }
-
-        $slugSource = trim($request->input('slug')) !== '' ? $request->input('slug') : $request->input('title');
+        $slugSource = trim((string) $request->input('slug')) !== '' ? $request->input('slug') : $request->input('title');
         $finalSlug = (string) Str::of($slugSource)->slug('-');
         $request->merge(['slug' => $finalSlug]);
 
@@ -181,11 +174,32 @@ class MediaSummaryTranslationController extends Controller
             'meta_title' => 'required|string|min:3',
             'meta_description' => 'required|string|min:20',
             'status' => ['sometimes', new Enum(ContentStatus::class)],
+            'rejection_reason' => 'nullable|string|max:1000',
 
             'faqs'            => 'nullable|array',
             'faqs.*.question' => 'nullable|string|max:500|required_with:faqs.*.answer',
             'faqs.*.answer'   => 'nullable|string|max:5000|required_with:faqs.*.question',
         ]);
+
+        $canModerate = $request->user()->hasRole(['super-admin', 'editor']);
+        $currentStatus = $trans->status instanceof ContentStatus
+            ? $trans->status->value
+            : (string) ($trans->status ?? ContentStatus::DRAFT->value);
+
+        $writerCanToggleStatus = in_array($currentStatus, [
+            ContentStatus::DRAFT->value,
+            ContentStatus::PENDING->value,
+        ], true);
+
+        $status = ($canModerate || $writerCanToggleStatus)
+            ? $this->sanitizeStatusForUser($request, $request->input('status'), $currentStatus)
+            : $currentStatus;
+
+        $rejectionReason = $canModerate
+            ? ($status === ContentStatus::REJECTED->value
+                ? (filled($request->input('rejection_reason')) ? trim($request->input('rejection_reason')) : null)
+                : null)
+            : $trans->rejection_reason;
 
         try {
             $cleanFaqs = $this->sanitizeFaqs($request->input('faqs', []));
@@ -199,17 +213,12 @@ class MediaSummaryTranslationController extends Controller
                 'meta_title' => trim($request->meta_title),
                 'meta_description' => trim($request->meta_description),
                 'status' => $status,
+                'rejection_reason' => $rejectionReason,
                 'faqs' => $cleanFaqs ?: null,
             ]);
 
-            app(ContentNotificationDispatcher::class)->dispatchIfReady(
-                translation: $trans,
-                contentType: 'media',
-                translationTable: 'media_summary_translations',
-                parentRelation: 'mediaSummary',
-                parentTable: 'media_summaries',
-                parentForeignKey: 'media_summary_id',
-            );
+            $trans->refresh();
+            $this->dispatchIfParentPublished($trans);
 
             return to_route('admin.media-summaries.index')
                 ->with('success', 'Media Translation Updated Successfully.');
@@ -233,5 +242,46 @@ class MediaSummaryTranslationController extends Controller
         $trans->delete();
         return to_route('admin.media-summaries.index')
             ->with('success', 'Media Translation Deleted Successfully.');
+    }
+
+    private function sanitizeStatusForUser(Request $request, ?string $status, string $fallback): string
+    {
+        $canModerate = $request->user()?->hasRole(['super-admin', 'editor']) ?? false;
+        $value = $status ?: $fallback;
+
+        if ($canModerate) {
+            return $value;
+        }
+
+        return in_array($value, [ContentStatus::DRAFT->value, ContentStatus::PENDING->value], true)
+            ? $value
+            : ContentStatus::PENDING->value;
+    }
+
+    private function dispatchIfParentPublished(MediaSummaryTranslation $trans): void
+    {
+        $trans->loadMissing('mediaSummary');
+        $parentStatus = $trans->mediaSummary?->status instanceof ContentStatus
+            ? $trans->mediaSummary->status
+            : ContentStatus::tryFrom((string) ($trans->mediaSummary?->status ?? ''));
+
+        if ($parentStatus !== ContentStatus::PUBLISHED) {
+            return;
+        }
+
+        $transStatus = $trans->status instanceof ContentStatus
+            ? $trans->status
+            : ContentStatus::tryFrom((string) $trans->status);
+
+        if ($transStatus === ContentStatus::PUBLISHED && is_null($trans->notification_sent_at)) {
+            app(ContentNotificationDispatcher::class)->dispatchIfReady(
+                translation: $trans,
+                contentType: 'media',
+                translationTable: 'media_summary_translations',
+                parentRelation: 'mediaSummary',
+                parentTable: 'media_summaries',
+                parentForeignKey: 'media_summary_id',
+            );
+        }
     }
 }

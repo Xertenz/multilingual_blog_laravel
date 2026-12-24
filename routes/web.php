@@ -331,6 +331,14 @@ Route::group([
         // ---------------------------------------------------------------------
         Route::group(['middleware' => ['role:super-admin|editor']], function () {
 
+            // Media Summary Translation Moderation
+            Route::get('/media-summaries/pending-translations', [MediaSummaryController::class, 'pendingTranslations'])
+                ->name('admin.media-summaries.pending-translations');
+            Route::post('/media-summaries/translations/{translation_id}/approve', [MediaSummaryController::class, 'approveTranslation'])
+                ->name('admin.media-summaries.translations.approve');
+            Route::post('/media-summaries/translations/{translation_id}/reject', [MediaSummaryController::class, 'rejectTranslation'])
+                ->name('admin.media-summaries.translations.reject');
+
             // Article Translation Moderation
             Route::get('/articles-trans/pending', [ArticleController::class, 'pendingTranslations'])
                 ->name('admin.articles-trans.pending');

@@ -4,6 +4,13 @@
 @section('content')
 @php
     $isRtl = in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);
+    $canModerate = auth()->user()?->hasRole(['super-admin', 'editor']) ?? false;
+    $allowedStatuses = $canModerate
+        ? \App\Enums\ContentStatus::cases()
+        : array_values(array_filter(
+            \App\Enums\ContentStatus::cases(),
+            fn($s) => in_array($s->value, ['draft', 'pending'], true)
+        ));
 @endphp
 
 <div class="container mx-auto pb-8 px-4 max-w-2xl">
@@ -99,18 +106,27 @@
 
                 <div class="bg-white rounded-xl p-4 border border-slate-200">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">{{ __('pages/admin/media_summaries.publication_status') }}</label>
-                    @can('publish-articles')
-                        <select name="status" class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 bg-white">
-                            <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_draft') }}</option>
-                            <option value="pending" {{ old('status') === 'pending' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_pending') }}</option>
-                            <option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_published') }}</option>
-                        </select>
-                    @else
-                        <input type="hidden" name="status" value="pending">
-                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
+                    <select name="status" class="w-full rounded-lg border border-slate-300 text-sm py-2 px-3 bg-white">
+                        @foreach($allowedStatuses as $statusCase)
+                            @php
+                                $statusText = match($statusCase->value) {
+                                    'published' => __('pages/admin/media_summaries.status_published'),
+                                    'pending'   => __('pages/admin/media_summaries.status_pending'),
+                                    'rejected'  => __('pages/admin/media_summaries.status_rejected'),
+                                    default     => __('pages/admin/media_summaries.status_draft'),
+                                };
+                            @endphp
+                            <option value="{{ $statusCase->value }}" {{ old('status', \App\Enums\ContentStatus::DRAFT->value) === $statusCase->value ? 'selected' : '' }}>
+                                {{ $statusText }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @unless($canModerate)
+                        <p class="text-[11px] text-amber-700 mt-1.5">
                             {{ __('pages/admin/media_summaries.pending_review_create_notice') }}
-                        </div>
-                    @endcan
+                        </p>
+                    @endunless
+                    @error('status') <div class="text-red-500 text-xs mt-1">{{ $message }}</div> @enderror
                 </div>
 
                 <div class="bg-white rounded-xl p-4 border border-slate-200">

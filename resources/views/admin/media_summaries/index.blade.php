@@ -6,17 +6,35 @@
 @endpush
 
 @section('content')
-    <div class="flex justify-between items-center gap-4 mb-6">
+    @php
+        $canModerate = auth()->user()?->hasRole(['super-admin', 'editor']) ?? false;
+    @endphp
+
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
         <div>
             <h2 class="text-xl font-bold text-slate-800">{{ __('pages/admin/media_summaries.page_heading_index') }}</h2>
             <p class="text-sm text-slate-500">{{ __('pages/admin/media_summaries.page_subtitle_index') }}</p>
         </div>
-        @hasanyrole('super-admin|editor')
-        <a href="{{ route('admin.media-summaries.create') }}"
-           class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-4 py-2 rounded-lg shadow-sm flex items-center gap-2 whitespace-nowrap">
-            <span>{{ __('pages/admin/media_summaries.create_media_summary') }}</span>
-        </a>
-        @endhasanyrole
+
+        <div class="flex items-center gap-2">
+            @hasanyrole('super-admin|editor')
+                <a href="{{ route('admin.media-summaries.pending') }}"
+                   class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium text-sm px-3.5 py-2 rounded-lg shadow-2xs whitespace-nowrap">
+                    {{ __('pages/admin/media_summaries.pending_summaries') }}
+                </a>
+                <a href="{{ route('admin.media-summaries.pending-translations') }}"
+                   class="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium text-sm px-3.5 py-2 rounded-lg shadow-2xs whitespace-nowrap">
+                    {{ __('pages/admin/media_summaries.pending_translations') }}
+                </a>
+            @endhasanyrole
+
+            @hasanyrole('super-admin|editor|writer')
+                <a href="{{ route('admin.media-summaries.create') }}"
+                   class="bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm px-4 py-2 rounded-lg shadow-sm flex items-center gap-2 whitespace-nowrap">
+                    <span>{{ __('pages/admin/media_summaries.create_media_summary') }}</span>
+                </a>
+            @endhasanyrole
+        </div>
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -71,16 +89,30 @@
 
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             @php
-                                $statusVal = $summary->status?->value ?? $summary->status;
+                                $statusVal = $summary->status instanceof \App\Enums\ContentStatus
+                                    ? $summary->status->value
+                                    : (string) $summary->status;
                                 $statusLabel = match($statusVal) {
                                     'published' => __('pages/admin/media_summaries.status_published'),
                                     'pending'   => __('pages/admin/media_summaries.status_pending'),
+                                    'rejected'  => __('pages/admin/media_summaries.status_rejected'),
                                     default     => __('pages/admin/media_summaries.status_draft'),
                                 };
+                                $badgeClass = match($statusVal) {
+                                    'published' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                                    'pending'   => 'bg-amber-50 text-amber-700 border-amber-200',
+                                    'rejected'  => 'bg-rose-50 text-rose-700 border-rose-200',
+                                    default     => 'bg-slate-100 text-slate-700 border-slate-200',
+                                };
+                                $dotClass = match($statusVal) {
+                                    'published' => 'bg-emerald-500',
+                                    'pending'   => 'bg-amber-500',
+                                    'rejected'  => 'bg-rose-500',
+                                    default     => 'bg-slate-500',
+                                };
                             @endphp
-                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border
-                                {{ $statusVal === 'published' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ $statusVal === 'published' ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium border {{ $badgeClass }}">
+                                <span class="w-1.5 h-1.5 rounded-full {{ $dotClass }}"></span>
                                 {{ $statusLabel }}
                             </span>
                         </td>
@@ -98,7 +130,7 @@
                                 @foreach ($supportedLocales as $localeCode => $localeProps)
                                     @php
                                         $existingTrans = $translationMap->get($localeCode);
-                                        $canEdit = Auth::user()->hasRole(['super-admin', 'editor'])
+                                        $canEdit = $canModerate
                                                 || ($existingTrans && $existingTrans->user_id === Auth::id());
                                         $canCreate = Auth::user()->hasAnyRole(['super-admin', 'editor', 'writer']);
                                         $langName = $localeProps['name'] ?? $localeProps['native'] ?? strtoupper($localeCode);
@@ -106,11 +138,20 @@
 
                                     @if ($existingTrans)
                                         @php
-                                            $transStatus = $existingTrans->status?->value ?? $existingTrans->status;
+                                            $transStatus = $existingTrans->status instanceof \App\Enums\ContentStatus
+                                                ? $existingTrans->status->value
+                                                : (string) $existingTrans->status;
                                             $transStatusLabel = match($transStatus) {
                                                 'published' => __('pages/admin/media_summaries.status_published'),
                                                 'pending'   => __('pages/admin/media_summaries.status_pending'),
+                                                'rejected'  => __('pages/admin/media_summaries.status_rejected'),
                                                 default     => __('pages/admin/media_summaries.status_draft'),
+                                            };
+                                            $transBadgeClass = match($transStatus) {
+                                                'published' => 'bg-emerald-100 text-emerald-700',
+                                                'pending'   => 'bg-amber-100 text-amber-700',
+                                                'rejected'  => 'bg-rose-100 text-rose-700',
+                                                default     => 'bg-slate-200 text-slate-600',
                                             };
                                         @endphp
                                         <div class="inline-flex items-center bg-slate-50 border border-slate-200 rounded-lg shadow-2xs overflow-hidden shrink-0">
@@ -119,15 +160,14 @@
                                                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-blue-600 hover:text-blue-800 hover:bg-blue-50 transition-colors whitespace-nowrap"
                                                    title="{{ __('pages/admin/media_summaries.edit_translation_title', ['lang' => $langName]) }}">
                                                     <span>{{ strtoupper($localeCode) }}</span>
-                                                    <span class="text-[9px] px-1 py-0.5 rounded
-                                                        {{ $transStatus === 'published' ? 'bg-emerald-100 text-emerald-700' : ($transStatus === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-600') }}">
+                                                    <span class="text-[9px] px-1 py-0.5 rounded {{ $transBadgeClass }}">
                                                         {{ $transStatusLabel }}
                                                     </span>
                                                 </a>
                                             @else
                                                 <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-slate-400 whitespace-nowrap">
                                                     <span>{{ strtoupper($localeCode) }}</span>
-                                                    <span class="text-[9px] px-1 py-0.5 rounded bg-slate-200 text-slate-600">
+                                                    <span class="text-[9px] px-1 py-0.5 rounded {{ $transBadgeClass }}">
                                                         {{ $transStatusLabel }}
                                                     </span>
                                                 </span>
@@ -173,12 +213,19 @@
 
                         {{-- Actions --}}
                         <td class="py-3.5 px-4 text-end whitespace-nowrap">
+                            @php
+                                $canEditSummary = $canModerate || ($summary->user_id === Auth::id());
+                                $canDeleteSummary = $canModerate || ($summary->user_id === Auth::id() && $statusVal !== 'published');
+                            @endphp
                             <div class="flex items-center justify-end gap-2">
-                                @hasanyrole('super-admin|editor')
+                                @if($canEditSummary)
                                     <a href="{{ route('admin.media-summaries.edit', $summary->id) }}"
                                        class="bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">
                                         {{ __('pages/admin/media_summaries.edit_main') }}
                                     </a>
+                                @endif
+
+                                @if($canDeleteSummary)
                                     <form action="{{ route('admin.media-summaries.destroy', $summary->id) }}"
                                           method="POST" class="inline"
                                           onsubmit="return confirm('{{ __('pages/admin/media_summaries.confirm_delete_media_summary') }}');">
@@ -187,9 +234,9 @@
                                             {{ __('pages/admin/media_summaries.delete') }}
                                         </button>
                                     </form>
-                                @else
+                                @elseif(!$canEditSummary)
                                     <span class="text-slate-400 italic text-xs">{{ __('pages/admin/media_summaries.translations_only') }}</span>
-                                @endhasanyrole
+                                @endif
                             </div>
                         </td>
                     </tr>

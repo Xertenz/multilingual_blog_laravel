@@ -108,7 +108,7 @@
 
                         <div class="pt-2 flex items-center justify-between gap-4">
                             <a href="{{ route('articles.show', ['id' => $featuredTrans->id, 'slug' => $featuredTrans->slug]) }}"
-                               class="inline-flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold text-xs md:text-sm rounded-xl transition-all shadow-md shadow-red-600/20">
+                               class="inline-flex items-center gap-2 px-5 py-2.5 bg-red-600 hover:bg-red-700 text-white font-semibold text-xs md:text-sm rounded-lg transition-all shadow-md shadow-red-600/20">
                                 <span>{{ __('pages/home/index.read_article') }}</span>
                                 <svg class="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/>

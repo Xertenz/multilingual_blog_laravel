@@ -28,6 +28,13 @@
     $supportedLocales = \Mcamara\LaravelLocalization\Facades\LaravelLocalization::getSupportedLocales();
     $existingLocales = $mediaSummary->translations->pluck('locale')->toArray();
     $isRtl = in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);
+    $canModerate = auth()->user()?->hasRole(['super-admin', 'editor']) ?? false;
+    $allowedStatuses = $canModerate
+        ? \App\Enums\ContentStatus::cases()
+        : array_values(array_filter(
+            \App\Enums\ContentStatus::cases(),
+            fn($s) => in_array($s->value, ['draft', 'pending'], true)
+        ));
 @endphp
 
 <div class="container mx-auto pb-8 px-4 max-w-3xl">
@@ -78,16 +85,34 @@
                         <svg class="section-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span>{{ __('pages/admin/media_summaries.publication_status') }}</span>
                     </div>
-                    @can('publish-articles')
-                        <select name="status" class="input-field cursor-pointer">
-                            <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_draft') }}</option>
-                            <option value="pending" {{ old('status') === 'pending' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_pending') }}</option>
-                            <option value="published" {{ old('status') === 'published' ? 'selected' : '' }}>{{ __('pages/admin/media_summaries.status_published') }}</option>
-                        </select>
-                    @else
-                        <input type="hidden" name="status" value="pending">
-                        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">{{ __('pages/admin/media_summaries.pending_submit_notice') }}</div>
-                    @endcan
+                    <select name="status" class="input-field cursor-pointer">
+                        @foreach($allowedStatuses as $statusCase)
+                            @php
+                                $statusText = match($statusCase->value) {
+                                    'published' => __('pages/admin/media_summaries.status_published'),
+                                    'pending'   => __('pages/admin/media_summaries.status_pending'),
+                                    'rejected'  => __('pages/admin/media_summaries.status_rejected'),
+                                    default     => __('pages/admin/media_summaries.status_draft'),
+                                };
+                            @endphp
+                            <option value="{{ $statusCase->value }}" {{ old('status', \App\Enums\ContentStatus::DRAFT->value) === $statusCase->value ? 'selected' : '' }}>
+                                {{ $statusText }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @unless($canModerate)
+                        <p class="text-[11px] text-amber-700 mt-1.5">{{ __('pages/admin/media_summaries.pending_submit_notice') }}</p>
+                    @endunless
+                    @error('status') <div class="error-message">{{ $message }}</div> @enderror
+
+                    @hasanyrole('super-admin|editor')
+                        <div class="mt-3">
+                            <label class="input-label">Rejection Reason — optional</label>
+                            <textarea name="rejection_reason" rows="2" class="input-field resize-y"
+                                      placeholder="Write rejection reason if status is rejected...">{{ old('rejection_reason') }}</textarea>
+                            @error('rejection_reason') <div class="error-message">{{ $message }}</div> @enderror
+                        </div>
+                    @endhasanyrole
                 </div>
 
                 <div class="section-card">

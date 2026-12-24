@@ -341,6 +341,47 @@
                         </span>
                     </a>
                 </li>
+                {{-- Pending Media Summaries --}}
+                @hasanyrole('super-admin|editor')
+                <li>
+                    <a href="{{ route('admin.media-summaries.pending') }}"
+                       title="{{ __('pages/admin/sidebar.pending_media_summaries') }}"
+                       class="sidebar-nav-item flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
+                              {{ request()->routeIs('admin.media-summaries.pending')
+                                 ? 'bg-gradient-to-r from-amber-600/20 to-orange-600/20 text-white'
+                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
+                        <div class="sidebar-nav-icon-box w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center me-3 shrink-0">
+                            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <span class="sidebar-label flex-1 text-sm font-medium truncate">{{ __('pages/admin/sidebar.pending_media_summaries') }}</span>
+                        <span class="sidebar-badge bg-amber-500/20 text-amber-400 text-xs px-2 py-0.5 rounded-full font-semibold">
+                            {{ \App\Models\MediaSummary::where('status', 'pending')->count() }}
+                        </span>
+                    </a>
+                </li>
+
+                {{-- Pending Media Summary Translations --}}
+                <li>
+                    <a href="{{ route('admin.media-summaries.pending-translations') }}"
+                       title="{{ __('pages/admin/sidebar.pending_translations') }}"
+                       class="sidebar-nav-item flex items-center px-3 py-2.5 rounded-lg transition-all duration-200
+                              {{ request()->routeIs('admin.media-summaries.pending-translations')
+                                 ? 'bg-gradient-to-r from-amber-600/20 to-orange-600/20 text-white'
+                                 : 'text-slate-300 hover:bg-slate-700/50 hover:text-white' }}">
+                        <div class="sidebar-nav-icon-box w-8 h-8 bg-slate-800 rounded-lg flex items-center justify-center me-3 shrink-0">
+                            <svg class="w-4 h-4 text-orange-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"></path>
+                            </svg>
+                        </div>
+                        <span class="sidebar-label flex-1 text-sm font-medium truncate">{{ __('pages/admin/sidebar.pending_translations') }}</span>
+                        <span class="sidebar-badge bg-orange-500/20 text-orange-400 text-xs px-2 py-0.5 rounded-full font-semibold">
+                            {{ \App\Models\MediaSummaryTranslation::where('status', 'pending')->count() }}
+                        </span>
+                    </a>
+                </li>
+                @endhasanyrole
             </ul>
         </div>
         @endhasanyrole
