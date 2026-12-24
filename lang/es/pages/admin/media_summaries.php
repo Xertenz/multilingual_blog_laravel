@@ -92,6 +92,17 @@ return [
     'gallery_modal_title' => 'Galería de Fotos del Resumen de Medio',
     'gallery_default_alt' => 'Imagen del resumen de medio',
 
+    'page_title_pending' => 'Resúmenes multimedia pendientes',
+    'page_heading_pending' => 'Resúmenes multimedia pendientes',
+    'page_subtitle_pending' => 'Revisa, aprueba o rechaza los resúmenes multimedia en espera de moderación.',
+    'pending_translations' => 'Traducciones pendientes',
+    'no_pending_summaries' => 'No hay resúmenes multimedia pendientes.',
+    'pending_summaries' => 'Resúmenes multimedia pendientes',
+    'page_title_pending_translations' => 'Traducciones de resúmenes multimedia pendientes',
+    'page_heading_pending_translations' => 'Traducciones de resúmenes multimedia pendientes',
+    'page_subtitle_pending_translations' => 'Revisa, aprueba o rechaza las traducciones de resúmenes multimedia en espera de moderación.',
+    'no_pending_translations' => 'No hay traducciones de resúmenes multimedia pendientes.',
+
     // Toast Titles
     'toast_success' => 'Éxito',
     'toast_error' => 'Error',

@@ -94,6 +94,18 @@ return [
     'gallery_modal_title' => 'Game Photo Gallery',
     'gallery_default_alt' => 'Game image',
 
+    'pending_games' => 'Pending Games',
+    'pending_translations' => 'Pending Translations',
+    'page_title_pending' => 'Pending Games',
+    'page_heading_pending' => 'Pending Games',
+    'page_subtitle_pending' => 'Review, approve, or reject games awaiting moderation.',
+    'col_creator' => 'Creator',
+    'no_pending_games' => 'No pending games found.',
+    'page_title_pending_translations' => 'Pending Game Translations',
+    'page_heading_pending_translations' => 'Pending Game Translations',
+    'page_subtitle_pending_translations' => 'Review, approve, or reject game translations awaiting moderation.',
+    'no_pending_translations' => 'No pending game translations found.',
+
     // Toast Titles
     'toast_success' => 'Success',
     'toast_error' => 'Error',

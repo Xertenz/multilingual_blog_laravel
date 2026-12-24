@@ -92,6 +92,17 @@ return [
     'gallery_modal_title' => 'Fotogalleri for Mediesammendrag',
     'gallery_default_alt' => 'Billede af mediesammendrag',
 
+    'page_title_pending' => 'Afventende medieoversigter',
+    'page_heading_pending' => 'Afventende medieoversigter',
+    'page_subtitle_pending' => 'Gennemgå, godkend eller afvis medieoversigter, der afventer moderering.',
+    'pending_translations' => 'Afventende oversættelser',
+    'no_pending_summaries' => 'Ingen afventende medieoversigter fundet.',
+    'pending_summaries' => 'Afventende medieoversigter',
+    'page_title_pending_translations' => 'Afventende oversættelser af medieoversigter',
+    'page_heading_pending_translations' => 'Afventende oversættelser af medieoversigter',
+    'page_subtitle_pending_translations' => 'Gennemgå, godkend eller afvis oversættelser af medieoversigter, der afventer moderering.',
+    'no_pending_translations' => 'Ingen afventende oversættelser af medieoversigter fundet.',
+
     // Toast Titles
     'toast_success' => 'Succes',
     'toast_error' => 'Fejl',

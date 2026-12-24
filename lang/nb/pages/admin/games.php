@@ -95,6 +95,18 @@ return [
     'gallery_modal_title' => 'Fotogalleri for Spillet',
     'gallery_default_alt' => 'Spillbilde',
 
+    'pending_games' => 'Ventende spill',
+    'pending_translations' => 'Ventende oversettelser',
+    'page_title_pending' => 'Ventende spill',
+    'page_heading_pending' => 'Ventende spill',
+    'page_subtitle_pending' => 'Gjennomgå, godkjenn eller avvis spill som venter på moderering.',
+    'col_creator' => 'Oppretter',
+    'no_pending_games' => 'Ingen ventende spill funnet.',
+    'page_title_pending_translations' => 'Ventende spilloversettelser',
+    'page_heading_pending_translations' => 'Ventende spilloversettelser',
+    'page_subtitle_pending_translations' => 'Gjennomgå, godkjenn eller avvis oversettelser av spill som venter på moderering.',
+    'no_pending_translations' => 'Ingen ventende spilloversettelser funnet.',
+
     // Toast Titles
     'toast_success' => 'Suksess',
     'toast_error' => 'Feil',

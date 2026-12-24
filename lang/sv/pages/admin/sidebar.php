@@ -43,6 +43,10 @@ return [
     'case_moderation' => 'Ärendemodering',
     'reports_moderation' => 'Moderering av Rapporter',
 
+    'pending_media_summaries' => 'Väntande mediesammanfattningar',
+    'pending_translations' => 'Väntande översättningar',
+    'pending_games' => 'Väntande spel',
+
     'series' => 'Serier',
     'all_series' => 'Alla Serier',
 

@@ -92,6 +92,17 @@ return [
     'gallery_modal_title' => 'Galleria Fotografica Riepilogo Media',
     'gallery_default_alt' => 'Immagine del riepilogo media',
 
+    'page_title_pending' => 'Riepiloghi multimediali in sospeso',
+    'page_heading_pending' => 'Riepiloghi multimediali in sospeso',
+    'page_subtitle_pending' => 'Esamina, approva o rifiuta i riepiloghi multimediali in attesa di moderazione.',
+    'pending_translations' => 'Traduzioni in sospeso',
+    'no_pending_summaries' => 'Nessun riepilogo multimediale in sospeso.',
+    'pending_summaries' => 'Riepiloghi multimediali in sospeso',
+    'page_title_pending_translations' => 'Traduzioni di riepiloghi multimediali in sospeso',
+    'page_heading_pending_translations' => 'Traduzioni di riepiloghi multimediali in sospeso',
+    'page_subtitle_pending_translations' => 'Esamina, approva o rifiuta le traduzioni di riepiloghi multimediali in attesa di moderazione.',
+    'no_pending_translations' => 'Nessuna traduzione di riepilogo multimediale in sospeso.',
+
     // Toast Titles
     'toast_success' => 'Fatto',
     'toast_error' => 'Errore',

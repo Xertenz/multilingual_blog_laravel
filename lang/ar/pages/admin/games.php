@@ -94,6 +94,18 @@ return [
     'gallery_modal_title' => 'معرض صور اللعبة',
     'gallery_default_alt' => 'صورة لعبة',
 
+    'pending_games' => 'الألعاب المعلّقة',
+    'pending_translations' => 'الترجمات المعلّقة',
+    'page_title_pending' => 'الألعاب المعلّقة',
+    'page_heading_pending' => 'الألعاب بانتظار المراجعة',
+    'page_subtitle_pending' => 'راجع الألعاب المعلّقة واعتمدها أو ارفضها.',
+    'col_creator' => 'المنشئ',
+    'no_pending_games' => 'لا توجد ألعاب بانتظار المراجعة حالياً.',
+    'page_title_pending_translations' => 'ترجمات الألعاب المعلّقة',
+    'page_heading_pending_translations' => 'ترجمات الألعاب بانتظار المراجعة',
+    'page_subtitle_pending_translations' => 'راجع ترجمات الألعاب المعلّقة واعتمدها أو ارفضها.',
+    'no_pending_translations' => 'لا توجد ترجمات ألعاب بانتظار المراجعة حالياً.',
+
     // Toast Titles
     'toast_success' => 'نجاح',
     'toast_error' => 'خطأ',

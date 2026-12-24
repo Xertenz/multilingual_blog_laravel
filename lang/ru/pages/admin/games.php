@@ -94,6 +94,18 @@ return [
     'gallery_modal_title' => 'Фотогалерея игры',
     'gallery_default_alt' => 'Изображение игры',
 
+    'pending_games' => 'Игры на проверке',
+    'pending_translations' => 'Переводы на проверке',
+    'page_title_pending' => 'Игры на проверке',
+    'page_heading_pending' => 'Игры на проверке',
+    'page_subtitle_pending' => 'Проверьте, одобрите или отклоните игры, ожидающие модерации.',
+    'col_creator' => 'Автор',
+    'no_pending_games' => 'Нет игр, ожидающих проверки.',
+    'page_title_pending_translations' => 'Переводы игр на проверке',
+    'page_heading_pending_translations' => 'Переводы игр на проверке',
+    'page_subtitle_pending_translations' => 'Проверьте, одобрите или отклоните переводы игр, ожидающие модерации.',
+    'no_pending_translations' => 'Нет переводов игр, ожидающих проверки.',
+
     // Toast Titles
     'toast_success' => 'Успешно',
     'toast_error' => 'Ошибка',

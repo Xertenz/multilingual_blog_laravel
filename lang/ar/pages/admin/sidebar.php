@@ -42,6 +42,10 @@ return [
     'case_moderation' => 'مراجعة القضايا',
     'reports_moderation' => 'مراجعة البلاغات',
 
+    'pending_media_summaries' => 'ملخصات الوسائط المعلّقة',
+    'pending_translations' => 'الترجمات المعلّقة',
+    'pending_games' => 'الألعاب المعلّقة',
+
     'series' => 'السلاسل',
     'all_series' => 'جميع السلاسل',
 

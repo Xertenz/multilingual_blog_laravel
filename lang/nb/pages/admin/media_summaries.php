@@ -92,6 +92,17 @@ return [
     'gallery_modal_title' => 'Fotogalleri for Mediesammendrag',
     'gallery_default_alt' => 'Bilde av mediesammendrag',
 
+    'page_title_pending' => 'Ventende mediesammendrag',
+    'page_heading_pending' => 'Ventende mediesammendrag',
+    'page_subtitle_pending' => 'Gjennomgå, godkjenn eller avvis mediesammendrag som venter på moderering.',
+    'pending_translations' => 'Ventende oversettelser',
+    'no_pending_summaries' => 'Ingen ventende mediesammendrag funnet.',
+    'pending_summaries' => 'Ventende mediesammendrag',
+    'page_title_pending_translations' => 'Ventende oversettelser av mediesammendrag',
+    'page_heading_pending_translations' => 'Ventende oversettelser av mediesammendrag',
+    'page_subtitle_pending_translations' => 'Gjennomgå, godkjenn eller avvis oversettelser av mediesammendrag som venter på moderering.',
+    'no_pending_translations' => 'Ingen ventende oversettelser av mediesammendrag funnet.',
+
     // Toast Titles
     'toast_success' => 'Suksess',
     'toast_error' => 'Feil',

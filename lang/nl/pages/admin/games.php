@@ -95,6 +95,18 @@ return [
     'gallery_modal_title' => 'Fotogalerij van de Game',
     'gallery_default_alt' => 'Game-afbeelding',
 
+    'pending_games' => 'Spellen in behandeling',
+    'pending_translations' => 'Vertalingen in behandeling',
+    'page_title_pending' => 'In afwachting van spellen',
+    'page_heading_pending' => 'Spellen in behandeling',
+    'page_subtitle_pending' => 'Beoordeel, keur goed of keur af welke spellen op moderatie wachten.',
+    'col_creator' => 'Maker',
+    'no_pending_games' => 'Geen spellen in behandeling gevonden.',
+    'page_title_pending_translations' => 'Vertalingen van spellen in behandeling',
+    'page_heading_pending_translations' => 'Vertalingen van spellen in behandeling',
+    'page_subtitle_pending_translations' => 'Beoordeel, keur goed of keur af welke vertalingen van spellen op moderatie wachten.',
+    'no_pending_translations' => 'Geen vertalingen van spellen in behandeling gevonden.',
+
     // Toast Titles
     'toast_success' => 'Gelukt',
     'toast_error' => 'Fout',

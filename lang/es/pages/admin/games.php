@@ -95,6 +95,18 @@ return [
     'gallery_modal_title' => 'Galería de Fotos del Juego',
     'gallery_default_alt' => 'Imagen del juego',
 
+    'pending_games' => 'Juegos pendientes',
+    'pending_translations' => 'Traducciones pendientes',
+    'page_title_pending' => 'Juegos pendientes',
+    'page_heading_pending' => 'Juegos pendientes',
+    'page_subtitle_pending' => 'Revisa, aprueba o rechaza los juegos en espera de moderación.',
+    'col_creator' => 'Creador',
+    'no_pending_games' => 'No hay juegos pendientes.',
+    'page_title_pending_translations' => 'Traducciones de juegos pendientes',
+    'page_heading_pending_translations' => 'Traducciones de juegos pendientes',
+    'page_subtitle_pending_translations' => 'Revisa, aprueba o rechaza las traducciones de juegos en espera de moderación.',
+    'no_pending_translations' => 'No hay traducciones de juegos pendientes.',
+
     // Toast Titles
     'toast_success' => 'Éxito',
     'toast_error' => 'Error',

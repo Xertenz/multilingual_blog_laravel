@@ -43,6 +43,10 @@ return [
     'case_moderation' => 'Zaakmoderatie',
     'reports_moderation' => 'Moderatie van Meldingen',
 
+    'pending_media_summaries' => 'Mediasamenvattingen in behandeling',
+    'pending_translations' => 'Vertalingen in behandeling',
+    'pending_games' => 'Spellen in behandeling',
+
     'series' => 'Series',
     'all_series' => 'Alle Series',
 

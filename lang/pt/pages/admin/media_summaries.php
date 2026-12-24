@@ -92,6 +92,17 @@ return [
     'gallery_modal_title' => 'Galeria de Fotos do Resumo de Mídia',
     'gallery_default_alt' => 'Imagem do resumo de mídia',
 
+    'page_title_pending' => 'Resumos de mídia pendentes',
+    'page_heading_pending' => 'Resumos de mídia pendentes',
+    'page_subtitle_pending' => 'Revise, aprove ou rejeite os resumos de mídia aguardando moderação.',
+    'pending_translations' => 'Traduções pendentes',
+    'no_pending_summaries' => 'Nenhum resumo de mídia pendente encontrado.',
+    'pending_summaries' => 'Resumos de mídia pendentes',
+    'page_title_pending_translations' => 'Traduções de resumos de mídia pendentes',
+    'page_heading_pending_translations' => 'Traduções de resumos de mídia pendentes',
+    'page_subtitle_pending_translations' => 'Revise, aprove ou rejeite as traduções de resumos de mídia aguardando moderação.',
+    'no_pending_translations' => 'Nenhuma tradução de resumo de mídia pendente encontrada.',
+
     // Toast Titles
     'toast_success' => 'Sucesso',
     'toast_error' => 'Erro',

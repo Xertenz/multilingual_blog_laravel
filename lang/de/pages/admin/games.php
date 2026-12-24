@@ -95,6 +95,18 @@ return [
     'gallery_modal_title' => 'Spiel-Fotogalerie',
     'gallery_default_alt' => 'Spielbild',
 
+    'pending_games' => 'Ausstehende Spiele',
+    'pending_translations' => 'Ausstehende Übersetzungen',
+    'page_title_pending' => 'Ausstehende Spiele',
+    'page_heading_pending' => 'Ausstehende Spiele',
+    'page_subtitle_pending' => 'Prüfen, genehmigen oder lehnen Sie Spiele ab, die auf Freigabe warten.',
+    'col_creator' => 'Ersteller',
+    'no_pending_games' => 'Keine ausstehenden Spiele gefunden.',
+    'page_title_pending_translations' => 'Ausstehende Spielübersetzungen',
+    'page_heading_pending_translations' => 'Ausstehende Spielübersetzungen',
+    'page_subtitle_pending_translations' => 'Prüfen, genehmigen oder lehnen Sie Spielübersetzungen ab, die auf Freigabe warten.',
+    'no_pending_translations' => 'Keine ausstehenden Spielübersetzungen gefunden.',
+
     // Toast Titles
     'toast_success' => 'Erfolg',
     'toast_error' => 'Fehler',

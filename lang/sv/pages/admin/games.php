@@ -95,6 +95,18 @@ return [
     'gallery_modal_title' => 'Fotogalleri för Spelet',
     'gallery_default_alt' => 'Spelbild',
 
+    'pending_games' => 'Väntande spel',
+    'pending_translations' => 'Väntande översättningar',
+    'page_title_pending' => 'Väntande spel',
+    'page_heading_pending' => 'Väntande spel',
+    'page_subtitle_pending' => 'Granska, godkänn eller avvisa spel som väntar på moderering.',
+    'col_creator' => 'Skapare',
+    'no_pending_games' => 'Inga väntande spel hittades.',
+    'page_title_pending_translations' => 'Väntande spelöversättningar',
+    'page_heading_pending_translations' => 'Väntande spelöversättningar',
+    'page_subtitle_pending_translations' => 'Granska, godkänn eller avvisa översättningar av spel som väntar på moderering.',
+    'no_pending_translations' => 'Inga väntande spelöversättningar hittades.',
+
     // Toast Titles
     'toast_success' => 'Lyckades',
     'toast_error' => 'Fel',

@@ -91,6 +91,17 @@ return [
     'gallery_modal_title' => 'معرض صور ملخص الوسائط',
     'gallery_default_alt' => 'صورة ملخص وسائط',
 
+    'page_title_pending' => 'ملخصات الوسائط المعلّقة',
+    'page_heading_pending' => 'ملخصات الوسائط بانتظار المراجعة',
+    'page_subtitle_pending' => 'راجع ملخصات الوسائط المعلّقة واعتمدها أو ارفضها.',
+    'pending_translations' => 'الترجمات المعلّقة',
+    'no_pending_summaries' => 'لا توجد ملخصات وسائط بانتظار المراجعة حالياً.',
+    'pending_summaries' => 'ملخصات الوسائط المعلّقة',
+    'page_title_pending_translations' => 'ترجمات ملخصات الوسائط المعلّقة',
+    'page_heading_pending_translations' => 'ترجمات ملخصات الوسائط بانتظار المراجعة',
+    'page_subtitle_pending_translations' => 'راجع ترجمات ملخصات الوسائط المعلّقة واعتمدها أو ارفضها.',
+    'no_pending_translations' => 'لا توجد ترجمات ملخصات وسائط بانتظار المراجعة حالياً.',
+
     // Toast Titles
     'toast_success' => 'نجاح',
     'toast_error' => 'خطأ',

@@ -92,6 +92,17 @@ return [
     'gallery_modal_title' => 'Fotogalleri för Mediesammanfattning',
     'gallery_default_alt' => 'Bild av mediesammanfattning',
 
+    'page_title_pending' => 'Väntande mediesammanfattningar',
+    'page_heading_pending' => 'Väntande mediesammanfattningar',
+    'page_subtitle_pending' => 'Granska, godkänn eller avvisa mediesammanfattningar som väntar på moderering.',
+    'pending_translations' => 'Väntande översättningar',
+    'no_pending_summaries' => 'Inga väntande mediesammanfattningar hittades.',
+    'pending_summaries' => 'Väntande mediesammanfattningar',
+    'page_title_pending_translations' => 'Väntande översättningar av mediesammanfattningar',
+    'page_heading_pending_translations' => 'Väntande översättningar av mediesammanfattningar',
+    'page_subtitle_pending_translations' => 'Granska, godkänn eller avvisa översättningar av mediesammanfattningar som väntar på moderering.',
+    'no_pending_translations' => 'Inga väntande översättningar av mediesammanfattningar hittades.',
+
     // Toast Titles
     'toast_success' => 'Lyckades',
     'toast_error' => 'Fel',

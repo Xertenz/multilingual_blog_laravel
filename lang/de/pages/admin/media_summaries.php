@@ -92,6 +92,17 @@ return [
     'gallery_modal_title' => 'Fotogalerie der Medienzusammenfassung',
     'gallery_default_alt' => 'Bild der Medienzusammenfassung',
 
+    'page_title_pending' => 'Ausstehende Medienzusammenfassungen',
+    'page_heading_pending' => 'Ausstehende Medienzusammenfassungen',
+    'page_subtitle_pending' => 'Prüfen, genehmigen oder lehnen Sie Medienzusammenfassungen ab, die auf Freigabe warten.',
+    'pending_translations' => 'Ausstehende Übersetzungen',
+    'no_pending_summaries' => 'Keine ausstehenden Medienzusammenfassungen gefunden.',
+    'pending_summaries' => 'Ausstehende Medienzusammenfassungen',
+    'page_title_pending_translations' => 'Ausstehende Übersetzungen von Medienzusammenfassungen',
+    'page_heading_pending_translations' => 'Ausstehende Übersetzungen von Medienzusammenfassungen',
+    'page_subtitle_pending_translations' => 'Prüfen, genehmigen oder lehnen Sie Übersetzungen von Medienzusammenfassungen ab, die auf Freigabe warten.',
+    'no_pending_translations' => 'Keine ausstehenden Übersetzungen von Medienzusammenfassungen gefunden.',
+
     // Toast Titles
     'toast_success' => 'Erfolg',
     'toast_error' => 'Fehler',

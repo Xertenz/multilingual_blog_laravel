@@ -95,6 +95,18 @@ return [
     'gallery_modal_title' => 'Fotogalleri for Spillet',
     'gallery_default_alt' => 'Spilbillede',
 
+    'pending_games' => 'Afventende spil',
+    'pending_translations' => 'Afventende oversættelser',
+    'page_title_pending' => 'Afventende spil',
+    'page_heading_pending' => 'Afventende spil',
+    'page_subtitle_pending' => 'Gennemgå, godkend eller afvis spil, der afventer moderering.',
+    'col_creator' => 'Opretter',
+    'no_pending_games' => 'Ingen afventende spil fundet.',
+    'page_title_pending_translations' => 'Afventende spiloversættelser',
+    'page_heading_pending_translations' => 'Afventende spiloversættelser',
+    'page_subtitle_pending_translations' => 'Gennemgå, godkend eller afvis oversættelser af spil, der afventer moderering.',
+    'no_pending_translations' => 'Ingen afventende spiloversættelser fundet.',
+
     // Toast Titles
     'toast_success' => 'Succes',
     'toast_error' => 'Fejl',

@@ -92,6 +92,17 @@ return [
     'gallery_modal_title' => 'Galerie Photos du Résumé de Média',
     'gallery_default_alt' => 'Image du résumé de média',
 
+    'page_title_pending' => 'Résumés médias en attente',
+    'page_heading_pending' => 'Résumés médias en attente',
+    'page_subtitle_pending' => 'Examinez, approuvez ou rejetez les résumés médias en attente de modération.',
+    'pending_translations' => 'Traductions en attente',
+    'no_pending_summaries' => 'Aucun résumé média en attente.',
+    'pending_summaries' => 'Résumés médias en attente',
+    'page_title_pending_translations' => 'Traductions de résumés médias en attente',
+    'page_heading_pending_translations' => 'Traductions de résumés médias en attente',
+    'page_subtitle_pending_translations' => 'Examinez, approuvez ou rejetez les traductions de résumés médias en attente de modération.',
+    'no_pending_translations' => 'Aucune traduction de résumé média en attente.',
+
     // Toast Titles
     'toast_success' => 'Succès',
     'toast_error' => 'Erreur',

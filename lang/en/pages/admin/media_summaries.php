@@ -91,6 +91,17 @@ return [
     'gallery_modal_title' => 'Media Summary Photo Gallery',
     'gallery_default_alt' => 'Media summary image',
 
+    'page_title_pending' => 'Pending Media Summaries',
+    'page_heading_pending' => 'Pending Media Summaries',
+    'page_subtitle_pending' => 'Review, approve, or reject media summaries awaiting moderation.',
+    'pending_translations' => 'Pending Translations',
+    'no_pending_summaries' => 'No pending media summaries found.',
+    'pending_summaries' => 'Pending Media Summaries',
+    'page_title_pending_translations' => 'Pending Media Summary Translations',
+    'page_heading_pending_translations' => 'Pending Media Summary Translations',
+    'page_subtitle_pending_translations' => 'Review, approve, or reject media summary translations awaiting moderation.',
+    'no_pending_translations' => 'No pending media summary translations found.',
+
     // Toast Titles
     'toast_success' => 'Success',
     'toast_error' => 'Error',

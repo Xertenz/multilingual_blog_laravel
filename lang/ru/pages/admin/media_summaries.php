@@ -91,6 +91,17 @@ return [
     'gallery_modal_title' => 'Фотогалерея обзора медиа',
     'gallery_default_alt' => 'Изображение обзора медиа',
 
+    'page_title_pending' => 'Медиа-сводки на проверке',
+    'page_heading_pending' => 'Медиа-сводки на проверке',
+    'page_subtitle_pending' => 'Проверьте, одобрите или отклоните медиа-сводки, ожидающие модерации.',
+    'pending_translations' => 'Переводы на проверке',
+    'no_pending_summaries' => 'Нет медиа-сводок, ожидающих проверки.',
+    'pending_summaries' => 'Медиа-сводки на проверке',
+    'page_title_pending_translations' => 'Переводы медиа-сводок на проверке',
+    'page_heading_pending_translations' => 'Переводы медиа-сводок на проверке',
+    'page_subtitle_pending_translations' => 'Проверьте, одобрите или отклоните переводы медиа-сводок, ожидающие модерации.',
+    'no_pending_translations' => 'Нет переводов медиа-сводок, ожидающих проверки.',
+
     // Toast Titles
     'toast_success' => 'Успешно',
     'toast_error' => 'Ошибка',

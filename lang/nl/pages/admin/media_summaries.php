@@ -92,6 +92,17 @@ return [
     'gallery_modal_title' => 'Fotogalerij van Media Samenvatting',
     'gallery_default_alt' => 'Afbeelding van media samenvatting',
 
+    'page_title_pending' => 'In afwachting van mediasamenvattingen',
+    'page_heading_pending' => 'Mediasamenvattingen in behandeling',
+    'page_subtitle_pending' => 'Beoordeel, keur goed of keur af welke mediasamenvattingen op moderatie wachten.',
+    'pending_translations' => 'Vertalingen in behandeling',
+    'no_pending_summaries' => 'Geen mediasamenvattingen in behandeling gevonden.',
+    'pending_summaries' => 'Mediasamenvattingen in behandeling',
+    'page_title_pending_translations' => 'Vertalingen van mediasamenvattingen in behandeling',
+    'page_heading_pending_translations' => 'Vertalingen van mediasamenvattingen in behandeling',
+    'page_subtitle_pending_translations' => 'Beoordeel, keur goed of keur af welke vertalingen van mediasamenvattingen op moderatie wachten.',
+    'no_pending_translations' => 'Geen vertalingen van mediasamenvattingen in behandeling gevonden.',
+
     // Toast Titles
     'toast_success' => 'Gelukt',
     'toast_error' => 'Fout',

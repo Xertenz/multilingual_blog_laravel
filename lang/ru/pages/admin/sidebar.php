@@ -42,6 +42,10 @@ return [
     'case_moderation' => 'Модерация дел',
     'reports_moderation' => 'Модерация жалоб',
 
+    'pending_media_summaries' => 'Медиа-сводки на проверке',
+    'pending_translations' => 'Переводы на проверке',
+    'pending_games' => 'Игры на проверке',
+
     'series' => 'Серии',
     'all_series' => 'Все серии',
 

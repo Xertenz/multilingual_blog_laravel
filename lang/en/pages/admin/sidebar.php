@@ -42,6 +42,10 @@ return [
     'case_moderation' => 'Case Moderation',
     'reports_moderation' => 'Reports Moderation',
 
+    'pending_media_summaries' => 'Pending Media Summaries',
+    'pending_translations' => 'Pending Translations',
+    'pending_games' => 'Pending Games',
+
     'series' => 'Series',
     'all_series' => 'All Series',
 

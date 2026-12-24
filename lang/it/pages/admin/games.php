@@ -95,6 +95,18 @@ return [
     'gallery_modal_title' => 'Galleria Fotografica del Gioco',
     'gallery_default_alt' => 'Immagine del gioco',
 
+    'pending_games' => 'Giochi in sospeso',
+    'pending_translations' => 'Traduzioni in sospeso',
+    'page_title_pending' => 'Giochi in sospeso',
+    'page_heading_pending' => 'Giochi in sospeso',
+    'page_subtitle_pending' => 'Esamina, approva o rifiuta i giochi in attesa di moderazione.',
+    'col_creator' => 'Creatore',
+    'no_pending_games' => 'Nessun gioco in sospeso.',
+    'page_title_pending_translations' => 'Traduzioni di giochi in sospeso',
+    'page_heading_pending_translations' => 'Traduzioni di giochi in sospeso',
+    'page_subtitle_pending_translations' => 'Esamina, approva o rifiuta le traduzioni di giochi in attesa di moderazione.',
+    'no_pending_translations' => 'Nessuna traduzione di gioco in sospeso.',
+
     // Toast Titles
     'toast_success' => 'Fatto',
     'toast_error' => 'Errore',

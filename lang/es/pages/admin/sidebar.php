@@ -43,6 +43,10 @@ return [
     'case_moderation' => 'Moderación de Casos',
     'reports_moderation' => 'Moderación de Reportes',
 
+    'pending_media_summaries' => 'Resúmenes multimedia pendientes',
+    'pending_translations' => 'Traducciones pendientes',
+    'pending_games' => 'Juegos pendientes',
+
     'series' => 'Series',
     'all_series' => 'Todas las Series',
 
