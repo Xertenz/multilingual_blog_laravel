@@ -58,6 +58,7 @@ class GameTranslationController extends Controller
             'meta_title'       => 'nullable|string|max:255',
             'meta_description' => 'nullable|string',
             'status'           => ['sometimes', new Enum(ContentStatus::class)],
+            'rejection_reason' => 'nullable|string|max:1000',
             'affiliate_url'    => 'nullable|url',
             'price'            => 'nullable|numeric|min:0',
             'currency'         => 'nullable|string|max:10',
@@ -67,42 +68,41 @@ class GameTranslationController extends Controller
             'faqs.*.answer'   => 'nullable|string|max:5000|required_with:faqs.*.question',
         ]);
 
-        // ✅ الكاتب → pending، المحرر/المدير → حسب الاختيار
-        $status = ContentStatus::PENDING->value;
-        if ($request->user()->hasRole(['super-admin', 'editor']) || $request->user()->can('publish-articles')) {
-            $status = $request->input('status', ContentStatus::DRAFT->value);
-        }
+        $canModerate = $request->user()->hasRole(['super-admin', 'editor']);
+        $status = $this->sanitizeStatusForUser(
+            $request,
+            $request->input('status'),
+            ContentStatus::DRAFT->value
+        );
 
-        $slugSource = trim($request->input('slug')) !== '' ? $request->input('slug') : $request->input('title');
+        $rejectionReason = ($canModerate && $status === ContentStatus::REJECTED->value)
+            ? (filled($request->input('rejection_reason')) ? trim($request->input('rejection_reason')) : null)
+            : null;
+
+        $slugSource = trim((string) $request->input('slug')) !== '' ? $request->input('slug') : $request->input('title');
         $finalSlug = (string) Str::of($slugSource)->slug('-');
         $request->merge(['slug' => $finalSlug]);
 
         $cleanFaqs = $this->sanitizeFaqs($request->input('faqs', []));
 
         $game_trans = GameTranslation::create([
-            'game_id'          => $request->game_id,
+            'game_id'          => (int) $request->game_id,
             'user_id'          => $request->user()->id,
             'locale'           => $request->locale,
             'slug'             => trim($request->slug),
             'title'            => trim($request->title),
             'content'          => trim($request->content),
             'meta_title'       => trim($request->meta_title ?? $request->title),
-            'meta_description' => trim($request->meta_description ?? Str::limit(strip_tags($request->content), 150)),
+            'meta_description' => trim($request->meta_description ?? Str::limit(preg_replace('/\s+/', ' ', strip_tags($request->content)), 150)),
             'status'           => $status,
+            'rejection_reason' => $rejectionReason,
             'affiliate_url'    => $request->affiliate_url,
             'price'            => $request->price,
             'currency'         => $request->currency ?? 'USD',
             'faqs'             => $cleanFaqs ?: null,
         ]);
 
-        app(ContentNotificationDispatcher::class)->dispatchIfReady(
-            translation: $game_trans,
-            contentType: 'game',
-            translationTable: 'game_translations',
-            parentRelation: 'game',
-            parentTable: 'games',
-            parentForeignKey: 'game_id',
-        );
+        $this->dispatchIfParentPublished($game_trans);
 
         return redirect()->route('admin.games.index')->with('success', 'Game Translation Added Successfully.');
     }
@@ -116,7 +116,7 @@ class GameTranslationController extends Controller
             abort(403, 'غير مسموح لك بتعديل ترجمة لم تقم بإنشائها.');
         }
 
-        $game_content_imgs = $game_trans->game->getMedia('content_imgs'); // 👈 جلب صور المعرض للتعديل
+        $game_content_imgs = $game->getMedia('content_imgs');
         return view('admin.games.edit-trans', compact('game_trans', 'game', 'game_content_imgs'));
     }
 
@@ -147,6 +147,7 @@ class GameTranslationController extends Controller
             'meta_title'       => 'nullable|string|max:255',
             'meta_description' => 'nullable|string',
             'status'           => ['sometimes', new Enum(ContentStatus::class)],
+            'rejection_reason' => 'nullable|string|max:1000',
             'affiliate_url'    => 'nullable|url',
             'price'            => 'nullable|numeric|min:0',
             'currency'         => 'nullable|string|max:10',
@@ -156,15 +157,27 @@ class GameTranslationController extends Controller
             'faqs.*.answer'   => 'nullable|string|max:5000|required_with:faqs.*.question',
         ]);
 
-        // ✅ الكاتب: التعديل يعيد الحالة إلى pending
-        $status = $game_trans->status?->value ?? (string) $game_trans->status;
-        if ($request->user()->hasRole(['super-admin', 'editor']) || $request->user()->can('publish-articles')) {
-            $status = $request->input('status', $status);
-        } else {
-            $status = ContentStatus::PENDING->value;
-        }
+        $canModerate = $request->user()->hasRole(['super-admin', 'editor']);
+        $currentStatus = $game_trans->status instanceof ContentStatus
+            ? $game_trans->status->value
+            : (string) ($game_trans->status ?? ContentStatus::DRAFT->value);
 
-        $slugSource = trim($request->input('slug')) !== '' ? $request->input('slug') : $request->input('title');
+        $writerCanToggleStatus = in_array($currentStatus, [
+            ContentStatus::DRAFT->value,
+            ContentStatus::PENDING->value,
+        ], true);
+
+        $status = ($canModerate || $writerCanToggleStatus)
+            ? $this->sanitizeStatusForUser($request, $request->input('status'), $currentStatus)
+            : $currentStatus;
+
+        $rejectionReason = $canModerate
+            ? ($status === ContentStatus::REJECTED->value
+                ? (filled($request->input('rejection_reason')) ? trim($request->input('rejection_reason')) : null)
+                : null)
+            : $game_trans->rejection_reason;
+
+        $slugSource = trim((string) $request->input('slug')) !== '' ? $request->input('slug') : $request->input('title');
         $finalSlug = (string) Str::of($slugSource)->slug('-');
         $request->merge(['slug' => $finalSlug]);
 
@@ -176,39 +189,71 @@ class GameTranslationController extends Controller
             'title'            => trim($request->title),
             'content'          => trim($request->content),
             'meta_title'       => trim($request->meta_title ?? $request->title),
-            'meta_description' => trim($request->meta_description ?? Str::limit(strip_tags($request->content), 150)),
+            'meta_description' => trim($request->meta_description ?? Str::limit(preg_replace('/\s+/', ' ', strip_tags($request->content)), 150)),
             'status'           => $status,
+            'rejection_reason' => $rejectionReason,
             'affiliate_url'    => $request->affiliate_url,
             'price'            => $request->price,
             'currency'         => $request->currency ?? 'USD',
             'faqs'             => $cleanFaqs ?: null,
         ]);
 
-        app(ContentNotificationDispatcher::class)->dispatchIfReady(
-            translation: $game_trans,
-            contentType: 'game',
-            translationTable: 'game_translations',
-            parentRelation: 'game',
-            parentTable: 'games',
-            parentForeignKey: 'game_id',
-        );
+        $game_trans->refresh();
+        $this->dispatchIfParentPublished($game_trans);
 
         return redirect()->route('admin.games.index')->with('success', 'Game Translation Updated Successfully.');
     }
 
     public function destroy(Request $request, int $id)
     {
-        $game_trans = GameTranslation::findOrFail($id);
-
-        if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor', 'writer'])) {
+        if (!$request->user() || !$request->user()->hasRole(['super-admin', 'editor'])) {
             abort(403, 'غير مسموح لك بحذف الترجمات.');
         }
 
-        if (!$request->user()->hasRole(['super-admin', 'editor']) && $game_trans->user_id !== $request->user()->id) {
-            abort(403, 'غير مسموح لك بحذف ترجمة لم تقم بإنشائها.');
+        $game_trans = GameTranslation::findOrFail($id);
+        $game_trans->delete();
+
+        return redirect()->route('admin.games.index')->with('success', 'Game Translation Deleted Successfully.');
+    }
+
+    private function sanitizeStatusForUser(Request $request, ?string $status, string $fallback): string
+    {
+        $canModerate = $request->user()?->hasRole(['super-admin', 'editor']) ?? false;
+        $value = $status ?: $fallback;
+
+        if ($canModerate) {
+            return $value;
         }
 
-        $game_trans->delete();
-        return redirect()->route('admin.games.index')->with('success', 'Game Translation Deleted Successfully.');
+        return in_array($value, [ContentStatus::DRAFT->value, ContentStatus::PENDING->value], true)
+            ? $value
+            : ContentStatus::PENDING->value;
+    }
+
+    private function dispatchIfParentPublished(GameTranslation $trans): void
+    {
+        $trans->loadMissing('game');
+        $parentStatus = $trans->game?->status instanceof ContentStatus
+            ? $trans->game->status
+            : ContentStatus::tryFrom((string) ($trans->game?->status ?? ''));
+
+        if ($parentStatus !== ContentStatus::PUBLISHED) {
+            return;
+        }
+
+        $transStatus = $trans->status instanceof ContentStatus
+            ? $trans->status
+            : ContentStatus::tryFrom((string) $trans->status);
+
+        if ($transStatus === ContentStatus::PUBLISHED && is_null($trans->notification_sent_at)) {
+            app(ContentNotificationDispatcher::class)->dispatchIfReady(
+                translation: $trans,
+                contentType: 'game',
+                translationTable: 'game_translations',
+                parentRelation: 'game',
+                parentTable: 'games',
+                parentForeignKey: 'game_id',
+            );
+        }
     }
 }

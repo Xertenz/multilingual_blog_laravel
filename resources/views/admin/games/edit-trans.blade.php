@@ -68,7 +68,7 @@
                 {{-- Publication Status --}}
                 <div class="border border-slate-200 p-4 rounded-xl bg-white mb-4">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">{{ __('pages/admin/games.translation_status') }}</label>
-                    @can('publish-articles')
+                    @hasanyrole('super-admin|editor')
                         @php $currentStatus = old('status', $game_trans->status?->value); @endphp
                         <select name="status" class="w-full rounded-lg border border-slate-300 text-sm p-2.5">
                             <option value="draft" {{ $currentStatus === 'draft' ? 'selected' : '' }}>{{ __('pages/admin/games.status_draft') }}</option>
@@ -88,7 +88,7 @@
                         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
                             {{ __('pages/admin/games.pending_review_update_notice', ['status' => $rawTransStatusLabel]) }}
                         </div>
-                    @endcan
+                    @endhasanyrole
                 </div>
 
                 <!-- Price & Affiliate -->

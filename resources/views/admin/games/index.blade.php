@@ -2,18 +2,35 @@
 @section('title', __('pages/admin/games.page_title_index'))
 
 @section('content')
-    <div class="flex justify-between items-center gap-4 mb-6">
+    @php
+        $canModerate = auth()->user()?->hasRole(['super-admin', 'editor']) ?? false;
+    @endphp
+
+    <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
         <div>
             <h2 class="text-xl font-bold text-slate-800">{{ __('pages/admin/games.page_heading_index') }}</h2>
             <p class="text-sm text-slate-500">{{ __('pages/admin/games.page_subtitle_index') }}</p>
         </div>
 
-        @hasanyrole('super-admin|editor')
-        <a href="{{ route('admin.games.create') }}"
-           class="bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm px-4 py-2 rounded-lg shadow-sm flex items-center gap-2 whitespace-nowrap">
-            <span>{{ __('pages/admin/games.create_game') }}</span>
-        </a>
-        @endhasanyrole
+        <div class="flex items-center gap-2">
+            @hasanyrole('super-admin|editor')
+                <a href="{{ route('admin.games.pending') }}"
+                   class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-medium text-sm px-3.5 py-2 rounded-lg shadow-2xs whitespace-nowrap">
+                    {{ __('pages/admin/games.pending_games') }}
+                </a>
+                <a href="{{ route('admin.games.pending-translations') }}"
+                   class="bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-medium text-sm px-3.5 py-2 rounded-lg shadow-2xs whitespace-nowrap">
+                    {{ __('pages/admin/games.pending_translations') }}
+                </a>
+            @endhasanyrole
+
+            @hasanyrole('super-admin|editor|writer')
+                <a href="{{ route('admin.games.create') }}"
+                   class="bg-blue-600 hover:bg-blue-700 text-white font-medium text-sm px-4 py-2 rounded-lg shadow-sm flex items-center gap-2 whitespace-nowrap">
+                    <span>{{ __('pages/admin/games.create_game') }}</span>
+                </a>
+            @endhasanyrole
+        </div>
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -35,14 +52,12 @@
                 <tbody class="divide-y divide-slate-100 text-sm">
                     @foreach ($games as $game)
                     <tr class="hover:bg-slate-50/70 transition-colors">
-                        {{-- Category --}}
                         <td class="py-3.5 px-4 font-medium text-slate-700 whitespace-nowrap">
                             <span class="bg-slate-100 text-slate-700 px-2.5 py-1 rounded-md text-xs font-semibold border border-slate-200">
                                 {{ $game->category?->translations->firstWhere('locale', app()->getLocale())?->name ?? $game->category?->label ?? __('pages/admin/games.no_category') }}
                             </span>
                         </td>
 
-                        {{-- Cover Image --}}
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <div class="w-12 h-16 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
                                 @if($game->getFirstMediaUrl('cover_imgs'))
@@ -53,20 +68,19 @@
                             </div>
                         </td>
 
-                        {{-- Internal Title --}}
                         <td class="py-3.5 px-4 text-slate-600 text-xs whitespace-nowrap">
                             {{ $game->label }}
                         </td>
 
-                        {{-- Developer --}}
                         <td class="py-3.5 px-4 text-slate-600 text-xs whitespace-nowrap">
                             {{ $game->developer ?? '-' }} ({{ $game->published_year ?? '-' }})
                         </td>
 
-                        {{-- Status --}}
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             @php
-                                $statusVal = $game->status?->value ?? $game->status;
+                                $statusVal = $game->status instanceof \App\Enums\ContentStatus
+                                    ? $game->status->value
+                                    : (string) $game->status;
                                 $statusLabel = match($statusVal) {
                                     'published' => __('pages/admin/games.status_published'),
                                     'pending'   => __('pages/admin/games.status_pending'),
@@ -80,12 +94,10 @@
                             </span>
                         </td>
 
-                        {{-- Views --}}
                         <td class="py-3.5 px-4 text-slate-600 font-medium whitespace-nowrap">
                             {{ number_format($game->views ?? 0) }}
                         </td>
 
-                        {{-- Translations --}}
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             @php
                                 $translationMap = $game->translations->keyBy('locale');
@@ -94,7 +106,7 @@
                                 @foreach ($supportedLocales as $localeCode => $localeProps)
                                     @php
                                         $existingTrans = $translationMap->get($localeCode);
-                                        $canEdit = Auth::user()->hasRole(['super-admin', 'editor'])
+                                        $canEdit = $canModerate
                                                 || ($existingTrans && $existingTrans->user_id === Auth::id());
                                         $canCreate = Auth::user()->hasAnyRole(['super-admin', 'editor', 'writer']);
                                         $langName = $localeProps['name'] ?? $localeProps['native'] ?? strtoupper($localeCode);
@@ -102,10 +114,13 @@
 
                                     @if ($existingTrans)
                                         @php
-                                            $transStatus = $existingTrans->status?->value ?? $existingTrans->status;
+                                            $transStatus = $existingTrans->status instanceof \App\Enums\ContentStatus
+                                                ? $existingTrans->status->value
+                                                : (string) $existingTrans->status;
                                             $transStatusLabel = match($transStatus) {
                                                 'published' => __('pages/admin/games.status_published'),
                                                 'pending'   => __('pages/admin/games.status_pending'),
+                                                'rejected'  => __('pages/admin/games.status_rejected'),
                                                 default     => __('pages/admin/games.status_draft'),
                                             };
                                         @endphp
@@ -116,7 +131,7 @@
                                                    title="{{ __('pages/admin/games.edit_translation_title', ['lang' => $langName]) }}">
                                                     <span>{{ strtoupper($localeCode) }}</span>
                                                     <span class="text-[9px] px-1 py-0.5 rounded
-                                                        {{ $transStatus === 'published' ? 'bg-emerald-100 text-emerald-700' : ($transStatus === 'pending' ? 'bg-amber-100 text-amber-700' : 'bg-slate-200 text-slate-600') }}">
+                                                        {{ $transStatus === 'published' ? 'bg-emerald-100 text-emerald-700' : ($transStatus === 'pending' ? 'bg-amber-100 text-amber-700' : ($transStatus === 'rejected' ? 'bg-rose-100 text-rose-700' : 'bg-slate-200 text-slate-600')) }}">
                                                         {{ $transStatusLabel }}
                                                     </span>
                                                 </a>
@@ -130,7 +145,7 @@
                                                 </span>
                                             @endif
 
-                                            @if ($canEdit)
+                                            @if ($canModerate)
                                                 <form action="{{ route('admin.games-trans.destroy', $existingTrans->id) }}"
                                                       method="POST" class="inline-flex border-s border-slate-200 shrink-0"
                                                       onsubmit="return confirm('{{ __('pages/admin/games.confirm_delete_translation') }}');">
@@ -160,7 +175,6 @@
                             </div>
                         </td>
 
-                        {{-- Gallery (Livewire) --}}
                         <td class="py-3.5 px-4 whitespace-nowrap">
                             <livewire:admin.content-gallery
                                 :model-type="\App\Models\Game::class"
@@ -169,14 +183,19 @@
                                 :key="'gallery-game-'.$game->id" />
                         </td>
 
-                        {{-- Actions --}}
                         <td class="py-3.5 px-4 text-end whitespace-nowrap">
+                            @php
+                                $canEditGame = $canModerate || ($game->user_id === Auth::id());
+                                $canDeleteGame = $canModerate;
+                            @endphp
                             <div class="flex items-center justify-end gap-2">
-                                @hasanyrole('super-admin|editor')
+                                @if($canEditGame)
                                     <a href="{{ route('admin.games.edit', $game->id) }}"
                                        class="bg-blue-50 text-blue-600 hover:bg-blue-100 border border-blue-200 px-2.5 py-1 rounded-lg text-xs font-medium transition-colors">
                                         {{ __('pages/admin/games.edit_main') }}
                                     </a>
+                                @endif
+                                @if($canDeleteGame)
                                     <form action="{{ route('admin.games.destroy', $game->id) }}"
                                           method="POST" class="inline"
                                           onsubmit="return confirm('{{ __('pages/admin/games.confirm_delete_game') }}');">
@@ -185,9 +204,9 @@
                                             {{ __('pages/admin/games.delete') }}
                                         </button>
                                     </form>
-                                @else
+                                @elseif(!$canEditGame)
                                     <span class="text-slate-400 italic text-xs">{{ __('pages/admin/games.translations_only') }}</span>
-                                @endhasanyrole
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -197,7 +216,6 @@
         </div>
     </div>
 
-    {{-- Pagination --}}
     <div class="mt-6">{{ $games->links() }}</div>
 @endsection
 

@@ -64,7 +64,7 @@
                 {{-- Publication Status --}}
                 <div class="border border-slate-200 p-4 rounded-xl bg-white mb-4">
                     <label class="block text-xs font-semibold text-slate-600 mb-1.5">{{ __('pages/admin/games.translation_status') }}</label>
-                    @can('publish-articles')
+                    @hasanyrole('super-admin|editor')
                         <select name="status" class="w-full rounded-lg border border-slate-300 text-sm p-2.5">
                             <option value="draft" {{ old('status', 'draft') === 'draft' ? 'selected' : '' }}>{{ __('pages/admin/games.status_draft') }}</option>
                             <option value="pending" {{ old('status') === 'pending' ? 'selected' : '' }}>{{ __('pages/admin/games.status_pending') }}</option>
@@ -75,7 +75,7 @@
                         <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-800">
                             {{ __('pages/admin/games.pending_submit_notice') }}
                         </div>
-                    @endcan
+                    @endhasanyrole
                 </div>
 
                 <!-- Price & Affiliate -->

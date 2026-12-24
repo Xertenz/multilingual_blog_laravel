@@ -6,6 +6,7 @@ use App\Enums\ContentStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Game;
+use App\Models\GameTranslation;
 use App\Models\Tag;
 use App\Services\ContentNotificationDispatcher;
 use Illuminate\Http\Request;
@@ -66,10 +67,11 @@ class GameController extends Controller
             ],
         ]);
 
-        $status = ContentStatus::PENDING->value;
-        if ($request->user()->hasRole(['super-admin', 'editor'])) {
-            $status = $request->input('status', ContentStatus::DRAFT->value);
-        }
+        $status = $this->sanitizeStatusForUser(
+            $request,
+            $request->input('status'),
+            ContentStatus::DRAFT->value
+        );
 
         $game = Game::create([
             'category_id'    => (int) $request->category_id,
@@ -94,9 +96,7 @@ class GameController extends Controller
                 ->toMediaCollection('cover_imgs');
         }
 
-        if ($game->status === ContentStatus::PUBLISHED) {
-            $this->dispatchReadyTranslationsForGame($game);
-        }
+        $this->dispatchReadyTranslationsForGame($game);
 
         return redirect()->route('admin.games.index')->with('success', 'Game Created Successfully.');
     }
@@ -104,6 +104,10 @@ class GameController extends Controller
     public function edit(Request $request, int $id)
     {
         $game = Game::with('category', 'tags')->findOrFail($id);
+
+        if (!$request->user()->hasRole(['super-admin', 'editor']) && $game->user_id !== $request->user()->id) {
+            abort(403);
+        }
 
         $cats = Category::where('section', 'game')
             ->where(function ($query) use ($game) {
@@ -125,6 +129,10 @@ class GameController extends Controller
     {
         $game = Game::findOrFail($id);
 
+        if (!$request->user()->hasRole(['super-admin', 'editor']) && $game->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
         $request->validate([
             'category_id' => [
                 'required',
@@ -143,12 +151,19 @@ class GameController extends Controller
             ],
         ]);
 
-        $status = $game->status?->value ?? (string) $game->status;
-        if ($request->user()->hasRole(['super-admin', 'editor'])) {
-            $status = $request->input('status', $status);
-        } else {
-            $status = ContentStatus::PENDING->value;
-        }
+        $canModerate = $request->user()->hasRole(['super-admin', 'editor']);
+        $currentStatus = $game->status instanceof ContentStatus
+            ? $game->status->value
+            : (string) ($game->status ?? ContentStatus::DRAFT->value);
+
+        $writerCanToggleStatus = in_array($currentStatus, [
+            ContentStatus::DRAFT->value,
+            ContentStatus::PENDING->value,
+        ], true);
+
+        $status = ($canModerate || $writerCanToggleStatus)
+            ? $this->sanitizeStatusForUser($request, $request->input('status'), $currentStatus)
+            : $currentStatus;
 
         $game->update([
             'category_id'    => (int) $request->category_id,
@@ -173,15 +188,18 @@ class GameController extends Controller
 
         $game->tags()->sync($request->input('tags', []));
 
-        if ($game->status === ContentStatus::PUBLISHED) {
-            $this->dispatchReadyTranslationsForGame($game);
-        }
+        $game->refresh();
+        $this->dispatchReadyTranslationsForGame($game);
 
         return redirect()->route('admin.games.index')->with('success', 'Game Updated Successfully.');
     }
 
     public function destroy(Request $request, int $id)
     {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403);
+        }
+
         $game = Game::findOrFail($id);
         $game->clearMediaCollection('cover_imgs');
         $game->clearMediaCollection('content_imgs');
@@ -198,6 +216,10 @@ class GameController extends Controller
         ]);
 
         $game = Game::findOrFail($request->game_id);
+        if (!$request->user()->hasRole(['super-admin', 'editor']) && $game->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
         if ($request->hasFile('content_img')) {
             $file = $request->file('content_img');
             $fileName = uniqid() . '.' . strtolower($file->getClientOriginalExtension());
@@ -213,18 +235,28 @@ class GameController extends Controller
 
     public function getGameContentImgs(Request $request)
     {
-        $content_imgs = Game::findOrFail($request->game_id)->getMedia('content_imgs')->all();
-        return response()->json($content_imgs);
+        $game = Game::findOrFail($request->game_id);
+        if (!$request->user()->hasRole(['super-admin', 'editor']) && $game->user_id !== $request->user()->id) {
+            abort(403);
+        }
+
+        return response()->json($game->getMedia('content_imgs')->all());
     }
 
     public function deleteContentImg(Request $request)
     {
         $content_img = Media::find($request->content_img_id);
-        if ($content_img) {
-            $content_img->delete();
-            return response()->json(['message' => 'media deleted successfully']);
+        if (!$content_img) {
+            return response()->json(['error' => 'error in delete media'], 400);
         }
-        return response()->json(['error' => 'error in delete media']);
+
+        $game = $content_img->model instanceof Game ? $content_img->model : null;
+        if (!$request->user()->hasRole(['super-admin', 'editor']) && (!$game || $game->user_id !== $request->user()->id)) {
+            abort(403);
+        }
+
+        $content_img->delete();
+        return response()->json(['message' => 'media deleted successfully']);
     }
 
     public function pending(Request $request)
@@ -269,12 +301,95 @@ class GameController extends Controller
             ->with('success', 'Game rejected and moved back to draft.');
     }
 
+    public function pendingTranslations(Request $request)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403);
+        }
+
+        $translations = GameTranslation::with(['game', 'author'])
+            ->whereIn('status', [
+                ContentStatus::PENDING->value,
+                ContentStatus::REJECTED->value,
+            ])
+            ->latest()
+            ->paginate(15);
+
+        return view('admin.games.pending-translations', compact('translations'));
+    }
+
+    public function approveTranslation(Request $request, int $translation_id)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403);
+        }
+
+        $translation = GameTranslation::with('game')->findOrFail($translation_id);
+        $translation->update([
+            'status' => ContentStatus::PUBLISHED->value,
+            'rejection_reason' => null,
+        ]);
+
+        if ($translation->game) {
+            $this->dispatchReadyTranslationsForGame($translation->game);
+        }
+
+        return back()->with('success', 'Game translation approved and published successfully.');
+    }
+
+    public function rejectTranslation(Request $request, int $translation_id)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403);
+        }
+
+        $validated = $request->validate([
+            'rejection_reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $translation = GameTranslation::findOrFail($translation_id);
+        $translation->update([
+            'status' => ContentStatus::REJECTED->value,
+            'rejection_reason' => isset($validated['rejection_reason'])
+                ? trim($validated['rejection_reason'])
+                : null,
+        ]);
+
+        return back()->with('success', 'Game translation rejected.');
+    }
+
+    private function sanitizeStatusForUser(Request $request, ?string $status, string $fallback): string
+    {
+        $canModerate = $request->user()?->hasRole(['super-admin', 'editor']) ?? false;
+        $value = $status ?: $fallback;
+
+        if ($canModerate) {
+            return $value;
+        }
+
+        return in_array($value, [ContentStatus::DRAFT->value, ContentStatus::PENDING->value], true)
+            ? $value
+            : ContentStatus::PENDING->value;
+    }
+
     private function dispatchReadyTranslationsForGame(Game $game): void
     {
+        $gameStatus = $game->status instanceof ContentStatus
+            ? $game->status
+            : ContentStatus::tryFrom((string) $game->status);
+
+        if ($gameStatus !== ContentStatus::PUBLISHED) {
+            return;
+        }
+
         $game->loadMissing('translations');
 
         foreach ($game->translations as $translation) {
-            if ($translation->status === ContentStatus::PUBLISHED && is_null($translation->notification_sent_at)) {
+            $translationStatus = $translation->status instanceof ContentStatus
+                ? $translation->status
+                : ContentStatus::tryFrom((string) $translation->status);
+
+            if ($translationStatus === ContentStatus::PUBLISHED && is_null($translation->notification_sent_at)) {
                 app(ContentNotificationDispatcher::class)->dispatchIfReady(
                     translation: $translation,
                     contentType: 'game',
