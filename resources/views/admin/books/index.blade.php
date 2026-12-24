@@ -10,9 +10,21 @@
             <h1 class="text-xl font-bold text-slate-900">{{ __('pages/admin/books.page_title_index') }}</h1>
             <p class="text-xs text-slate-500">{{ __('pages/admin/books.page_subtitle_index') }}</p>
         </div>
-        <a href="{{ route('admin.books.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-2xs whitespace-nowrap">
-            {{ __('pages/admin/books.add_new_book_short') }}
-        </a>
+        <div class="flex items-center gap-2 flex-wrap">
+            <a href="{{ route('admin.books.create') }}" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-4 py-2 rounded-lg transition shadow-2xs whitespace-nowrap">
+                {{ __('pages/admin/books.add_new_book_short') }}
+            </a>
+            @hasanyrole('super-admin|editor')
+                <a href="{{ route('admin.books.pending') }}"
+                class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold px-4 py-2 rounded-lg transition whitespace-nowrap">
+                    Pending Books
+                </a>
+                <a href="{{ route('admin.books-trans.pending') }}"
+                class="bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 text-xs font-semibold px-4 py-2 rounded-lg transition whitespace-nowrap">
+                    Pending Translations
+                </a>
+            @endhasanyrole
+        </div>
     </div>
 
     <!-- Table Card -->
@@ -46,12 +58,14 @@
                             $bookStatusLabel = match($bookStatusVal) {
                                 'published' => __('pages/admin/books.status_published'),
                                 'pending'   => __('pages/admin/books.status_pending'),
+                                'rejected'  => __('pages/admin/books.status_rejected'),
                                 default     => __('pages/admin/books.status_draft'),
                             };
 
                             $statusBadgeClasses = match($bookStatusVal) {
                                 'published' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
                                 'pending'   => 'bg-amber-50 text-amber-700 border-amber-200',
+                                'rejected'  => 'bg-rose-50 text-rose-700 border-rose-200',
                                 default     => 'bg-slate-100 text-slate-600 border-slate-200',
                             };
 
@@ -118,12 +132,14 @@
                                                     $tStatusLabel = match($tStatus) {
                                                         'published' => __('pages/admin/books.status_published'),
                                                         'pending'   => __('pages/admin/books.status_pending'),
+                                                        'rejected'  => __('pages/admin/books.status_rejected'),
                                                         default     => __('pages/admin/books.status_draft'),
                                                     };
                                                     $tColor = match($tStatus) {
                                                         'published' => 'bg-emerald-100 text-emerald-800 border border-emerald-200',
                                                         'pending'   => 'bg-amber-100 text-amber-800 border border-amber-200',
-                                                        default     => 'bg-rose-100 text-rose-700 border border-rose-200',
+                                                        'rejected'  => 'bg-rose-100 text-rose-700 border border-rose-200',
+                                                        default     => 'bg-slate-100 text-slate-600 border border-slate-200',
                                                     };
                                                 @endphp
                                                 <span class="text-[10px] px-1.5 py-0.5 rounded font-semibold whitespace-nowrap {{ $tColor }}" title="{{ __('pages/admin/books.translation_status_tooltip', ['lang' => $langNative, 'status' => $tStatusLabel]) }}">
@@ -149,13 +165,15 @@
                                     <a href="{{ route('admin.books.edit', $book->id) }}" class="inline-block px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-lg transition whitespace-nowrap">
                                         {{ __('pages/admin/books.edit') }}
                                     </a>
-                                    <form action="{{ route('admin.books.destroy', $book->id) }}" method="POST" class="inline-block whitespace-nowrap" onsubmit="return confirm('{{ __('pages/admin/books.confirm_delete_book') }}');">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium rounded-lg transition whitespace-nowrap cursor-pointer">
-                                            {{ __('pages/admin/books.delete') }}
-                                        </button>
-                                    </form>
+                                    @hasanyrole('super-admin|editor')
+                                        <form action="{{ route('admin.books.destroy', $book->id) }}" method="POST" class="inline-block whitespace-nowrap" onsubmit="return confirm('{{ __('pages/admin/books.confirm_delete_book') }}');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium rounded-lg transition whitespace-nowrap cursor-pointer">
+                                                {{ __('pages/admin/books.delete') }}
+                                            </button>
+                                        </form>
+                                    @endhasanyrole
                                 </div>
                             </td>
                         </tr>

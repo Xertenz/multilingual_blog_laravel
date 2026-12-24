@@ -3,7 +3,13 @@
 
 @section('content')
 @php
-    $isRtl = in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);
+    $isRtl = in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);$canModerate = auth()->user()?->hasRole(['super-admin', 'editor']) ?? false;
+    $allowedStatuses =$canModerate
+        ? \App\Enums\ContentStatus::cases()
+        : array_values(array_filter(
+            \App\Enums\ContentStatus::cases(),
+            fn($s) => in_array($s->value, ['draft', 'pending'], true)
+        ));
 @endphp
 
 <div class="container mx-auto pb-8 px-4 max-w-4xl">
@@ -32,7 +38,7 @@
                     <option value="" disabled selected>{{ __('pages/admin/books.select_category_placeholder') }}</option>
                     @foreach($bookCategories as $cat)
                         @php
-                            $catName = $cat->currentTranslation?->name
+                            $catName =$cat->currentTranslation?->name
                                 ?? $cat->translations->first()?->name
                                 ?? $cat->label;
                         @endphp
@@ -52,7 +58,7 @@
                 <div class="flex flex-wrap gap-2 p-3 bg-white rounded-lg border border-slate-200">
                     @forelse($tags as $tag)
                         @php
-                            $tagName = $tag->currentTranslation?->name
+                            $tagName =$tag->currentTranslation?->name
                                 ?? $tag->translations->first()?->name
                                 ?? $tag->label;
                         @endphp
@@ -101,11 +107,12 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.book_status') }}</label>
                         <select name="status" class="w-full rounded-lg border @error('status') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
-                            @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                            @foreach($allowedStatuses as $statusCase)
                                 @php
                                     $statusText = match($statusCase->value) {
                                         'published' => __('pages/admin/books.status_published'),
                                         'pending'   => __('pages/admin/books.status_pending'),
+                                        'rejected'  => __('pages/admin/books.status_rejected'),
                                         default     => __('pages/admin/books.status_draft'),
                                     };
                                 @endphp
@@ -216,11 +223,12 @@
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.status_lang', ['lang' => $upperLocale]) }}</label>
                                 <select name="translations[{{ $localeCode }}][status]" class="w-full rounded-lg border @error("translations.{$localeCode}.status") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
-                                    @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                                    @foreach($allowedStatuses as $statusCase)
                                         @php
                                             $statusText = match($statusCase->value) {
                                                 'published' => __('pages/admin/books.status_published'),
                                                 'pending'   => __('pages/admin/books.status_pending'),
+                                                'rejected'  => __('pages/admin/books.status_rejected'),
                                                 default     => __('pages/admin/books.status_draft'),
                                             };
                                         @endphp

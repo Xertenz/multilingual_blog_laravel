@@ -29,6 +29,7 @@ return [
     'profile_settings' => 'Profilinnstillinger',
     'my_stories' => 'Mine historier',
     'admin_dashboard' => 'Admin Dashbord',
+    'writer_dashboard' => 'Forfatterdashbord',
     'log_out' => 'Logg Ut',
     'log_in' => 'Logg Inn',
     'sign_up' => 'Registrer Deg',

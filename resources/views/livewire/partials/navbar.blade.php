@@ -437,10 +437,16 @@ new class extends Component {
                                             <span>{{ __('components/navbar.my_stories') }}</span>
                                         </a>
 
-                                        @if(Auth::user()->hasAnyRole(['super-admin', 'editor']))
+                                        @if(Auth::user()->hasAnyRole(['super-admin', 'editor', 'writer']))
                                         <a href="{{ route('dashboard') }}" class="flex items-center gap-2 px-3 py-2 text-xs text-gray-300 hover:bg-slate-800/80 hover:text-white transition">
-                                            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path></svg>
-                                            <span>{{ __('components/navbar.admin_dashboard') }}</span>
+                                            <svg class="w-3.5 h-3.5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h7"></path>
+                                            </svg>
+                                            <span>
+                                                {{ Auth::user()->hasRole('writer') && !Auth::user()->hasAnyRole(['super-admin', 'editor'])
+                                                    ? __('components/navbar.writer_dashboard')
+                                                    : __('components/navbar.admin_dashboard') }}
+                                            </span>
                                         </a>
                                         @endif
                                     </div>

@@ -28,6 +28,7 @@ return [
     'profile_settings' => 'إعدادات الحساب',
     'my_stories' => 'قصصي',
     'admin_dashboard' => 'لوحة التحكم',
+    'writer_dashboard' => 'لوحة تحكم الكاتب',
     'log_out' => 'تسجيل الخروج',
     'log_in' => 'تسجيل الدخول',
     'sign_up' => 'إنشاء حساب',

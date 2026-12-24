@@ -89,6 +89,7 @@ class BookController extends Controller
             'translations.*.faqs'            => 'nullable|array',
             'translations.*.faqs.*.question' => 'nullable|string|max:500|required_with:translations.*.faqs.*.answer',
             'translations.*.faqs.*.answer'   => 'nullable|string|max:5000|required_with:translations.*.faqs.*.question',
+            'translations.*.rejection_reason' => 'nullable|string|max:1000',
         ];
 
         $request->validate($rules);
@@ -116,7 +117,12 @@ class BookController extends Controller
             'label'          => $request->label,
             'published_year' => $request->published_year,
             'pages_count'    => (int) $request->pages_count,
-            'status'         => $request->input('status', ContentStatus::DRAFT->value),
+            //'status'         => $request->input('status', ContentStatus::DRAFT->value),
+            'status' => $this->sanitizeStatusForUser(
+                $request,
+                $request->input('status'),
+                ContentStatus::DRAFT->value
+            ),
         ]);
 
         // ربط الوسوم بوليمورفياً عبر جدول taggables
@@ -152,7 +158,12 @@ class BookController extends Controller
                     'affiliate_url' => $transData['affiliate_url'] ?? null,
                     'price'         => $transData['price'] ?? null,
                     'currency'      => $transData['currency'] ?? 'USD',
-                    'status'        => $transData['status'] ?? ContentStatus::DRAFT->value,
+                    //'status'        => $transData['status'] ?? ContentStatus::DRAFT->value,
+                    'status' => $this->sanitizeStatusForUser(
+                        $request,
+                        $transData['status'] ?? null,
+                        ContentStatus::DRAFT->value
+                    ),
                     'faqs'          => $cleanFaqs ?: null,
                 ]);
 
@@ -218,17 +229,18 @@ class BookController extends Controller
             'cover_image'      => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'status'           => ['sometimes', new Enum(ContentStatus::class)],
 
-            'translations.*.title'         => 'nullable|string|max:255',
-            'translations.*.author'        => 'nullable|string|max:255',
-            'translations.*.summary'       => 'nullable|string',
-            'translations.*.affiliate_url' => 'nullable|url',
-            'translations.*.price'         => 'nullable|numeric|min:0',
-            'translations.*.currency'      => 'nullable|string|max:10',
-            'translations.*.status'        => ['sometimes', new Enum(ContentStatus::class)],
+            'translations.*.title'            => 'nullable|string|max:255',
+            'translations.*.author'           => 'nullable|string|max:255',
+            'translations.*.summary'          => 'nullable|string',
+            'translations.*.affiliate_url'    => 'nullable|url',
+            'translations.*.price'            => 'nullable|numeric|min:0',
+            'translations.*.currency'         => 'nullable|string|max:10',
+            'translations.*.status'           => ['sometimes', new Enum(ContentStatus::class)],
 
-            'translations.*.faqs'            => 'nullable|array',
-            'translations.*.faqs.*.question' => 'nullable|string|max:500|required_with:translations.*.faqs.*.answer',
-            'translations.*.faqs.*.answer'   => 'nullable|string|max:5000|required_with:translations.*.faqs.*.question',
+            'translations.*.faqs'             => 'nullable|array',
+            'translations.*.faqs.*.question'  => 'nullable|string|max:500|required_with:translations.*.faqs.*.answer',
+            'translations.*.faqs.*.answer'    => 'nullable|string|max:5000|required_with:translations.*.faqs.*.question',
+            'translations.*.rejection_reason' => 'nullable|string|max:1000',
         ];
 
         $request->validate($rules);
@@ -239,20 +251,32 @@ class BookController extends Controller
                 if (!empty($transData['slug'])) {
                     $currentTransId = $book->translations()->where('locale', $localeCode)->value('id');
                     $request->validate([
-                        // "translations.{$localeCode}.slug" => "nullable|string|max:255|unique:book_translations,slug,{$currentTransId}",
-                        "translations.{$localeCode}.slug" => Rule::unique('book_translations', 'slug')->where('locale', $localeCode)->ignore($currentTransId)
+                        "translations.{$localeCode}.slug" => Rule::unique('book_translations', 'slug')
+                            ->where('locale', $localeCode)
+                            ->ignore($currentTransId),
                     ]);
                 }
             }
         }
 
         // 1. تحديث البيانات العامة
+        $canModerate = $request->user()?->hasRole(['super-admin', 'editor']) ?? false;
+        $currentBookStatus = $book->status?->value ?? ContentStatus::DRAFT->value;
+        $writerCanToggleBookStatus = in_array($currentBookStatus, [
+            ContentStatus::DRAFT->value,
+            ContentStatus::PENDING->value,
+        ], true);
+
+        $nextBookStatus = ($canModerate || $writerCanToggleBookStatus)
+            ? $this->sanitizeStatusForUser($request, $request->input('status'), $currentBookStatus)
+            : $currentBookStatus;
+
         $book->update([
             'category_id'    => (int) $request->category_id,
             'label'          => $request->label,
             'published_year' => $request->published_year,
             'pages_count'    => (int) $request->pages_count,
-            'status'         => $request->input('status', $book->status?->value ?? ContentStatus::DRAFT->value),
+            'status'         => $nextBookStatus,
         ]);
 
         // تحديث الوسوم بوليمورفياً عبر جدول taggables
@@ -286,18 +310,34 @@ class BookController extends Controller
 
                 $cleanFaqs = $this->sanitizeFaqs($transData['faqs'] ?? []);
 
+                $existingStatus = $existingStatuses[$localeCode] ?? ContentStatus::DRAFT->value;
+                $rawStatus = $transData['status'] ?? $existingStatus;
+                $writerCanToggleTransStatus = in_array($existingStatus, [
+                    ContentStatus::DRAFT->value,
+                    ContentStatus::PENDING->value,
+                ], true);
+
+                $newStatus = ($canModerate || $writerCanToggleTransStatus)
+                    ? $this->sanitizeStatusForUser($request, $rawStatus, $existingStatus)
+                    : $existingStatus;
+
+                $rejectionReason = ($canModerate && $newStatus === ContentStatus::REJECTED->value)
+                    ? (isset($transData['rejection_reason']) ? trim($transData['rejection_reason']) : null)
+                    : null;
+
                 $translation = $book->translations()->updateOrCreate(
                     ['locale' => $localeCode],
                     [
-                        'title'         => trim($transData['title']),
-                        'book_author'   => trim($transData['author'] ?? ''),
-                        'slug'          => trim($slug),
-                        'summary'       => $transData['summary'] ?? null,
-                        'affiliate_url' => $transData['affiliate_url'] ?? null,
-                        'price'         => $transData['price'] ?? null,
-                        'currency'      => $transData['currency'] ?? 'USD',
-                        'status'        => $transData['status'] ?? $existingStatuses[$localeCode] ?? ContentStatus::DRAFT->value,
-                        'faqs'          => $cleanFaqs ?: null,
+                        'title'            => trim($transData['title']),
+                        'book_author'      => trim($transData['author'] ?? ''),
+                        'slug'             => trim($slug),
+                        'summary'          => $transData['summary'] ?? null,
+                        'affiliate_url'    => $transData['affiliate_url'] ?? null,
+                        'price'            => $transData['price'] ?? null,
+                        'currency'         => $transData['currency'] ?? 'USD',
+                        'status'           => $newStatus,
+                        'faqs'             => $cleanFaqs ?: null,
+                        'rejection_reason' => $rejectionReason,
                     ]
                 );
 
@@ -361,5 +401,104 @@ class BookController extends Controller
                 );
             }
         }
+    }
+
+    public function pendingTranslations(Request $request)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403, 'غير مسموح لك بمراجعة ترجمات الكتب.');
+        }
+
+        $translations = \App\Models\BookTranslation::with(['book', 'author'])
+            ->whereIn('status', [
+                ContentStatus::PENDING->value,
+                ContentStatus::REJECTED->value,
+            ])
+            ->latest()
+            ->paginate(15);
+
+        return view('admin.books.pending-translations', compact('translations'));
+    }
+
+    public function approveTranslation(Request $request, int $translation_id)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403, 'غير مسموح لك باعتماد ترجمات الكتب.');
+        }
+
+        $translation = \App\Models\BookTranslation::with('book')->findOrFail($translation_id);
+        $translation->update([
+            'status' => ContentStatus::PUBLISHED->value,
+            'rejection_reason' => null,
+        ]);
+
+        app(ContentNotificationDispatcher::class)->dispatchIfReady(
+            translation: $translation,
+            contentType: 'book',
+            translationTable: 'book_translations',
+            parentRelation: 'book',
+            parentTable: 'books',
+            parentForeignKey: 'book_id',
+        );
+
+        return back()->with('success', 'تم اعتماد ونشر ترجمة الكتاب بنجاح.');
+    }
+
+    public function rejectTranslation(Request $request, int $translation_id)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403, 'غير مسموح لك برفض ترجمات الكتب.');
+        }
+
+        $validated = $request->validate([
+            'rejection_reason' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $translation = \App\Models\BookTranslation::findOrFail($translation_id);
+        $translation->update([
+            'status' => ContentStatus::REJECTED->value,
+            'rejection_reason' => isset($validated['rejection_reason'])
+                ? trim($validated['rejection_reason'])
+                : null,
+        ]);
+
+        return back()->with('success', 'تم رفض ترجمة الكتاب وحفظ السبب.');
+    }
+
+    public function pending(Request $request)
+    {
+        if (!$request->user()->hasRole(['super-admin', 'editor'])) {
+            abort(403, 'غير مسموح لك بمراجعة الكتب المعلقة.');
+        }
+
+        $books = Book::with([
+            'translations',
+            'media',
+            'category.translations',
+            'category.currentTranslation',
+            'tags.translations',
+            'tags.currentTranslation',
+        ])
+            ->where('status', ContentStatus::PENDING->value)
+            ->latest()
+            ->paginate(10);
+
+        $supportedLocales = LaravelLocalization::getSupportedLocales();
+
+        return view('admin.books.index', compact('books', 'supportedLocales'));
+    }
+
+    private function sanitizeStatusForUser(Request $request, ?string $status, string $fallback): string
+    {
+        $canModerate = $request->user()?->hasRole(['super-admin', 'editor']) ?? false;
+        $value = $status ?: $fallback;
+
+        if ($canModerate) {
+            return $value;
+        }
+
+        return in_array($value, [ContentStatus::DRAFT->value, ContentStatus::PENDING->value], true)
+            ? $value
+            : ContentStatus::PENDING->value;
     }
 }

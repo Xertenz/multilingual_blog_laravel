@@ -29,6 +29,7 @@ return [
     'profile_settings' => 'Configurações do Perfil',
     'my_stories' => 'Minhas histórias',
     'admin_dashboard' => 'Painel Administrativo',
+    'writer_dashboard' => 'Painel do escritor',
     'log_out' => 'Sair',
     'log_in' => 'Entrar',
     'sign_up' => 'Cadastrar',

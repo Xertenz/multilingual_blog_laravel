@@ -28,6 +28,7 @@ return [
     'profile_settings' => 'Profile Settings',
     'my_stories' => 'My Stories',
     'admin_dashboard' => 'Admin Dashboard',
+    'writer_dashboard' => 'Writer Dashboard',
     'log_out' => 'Log Out',
     'log_in' => 'Log In',
     'sign_up' => 'Sign Up',

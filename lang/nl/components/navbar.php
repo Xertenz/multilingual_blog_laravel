@@ -29,6 +29,7 @@ return [
     'profile_settings' => 'Profielinstellingen',
     'my_stories' => 'Mijn verhalen',
     'admin_dashboard' => 'Admin Dashboard',
+    'writer_dashboard' => 'Auteursdashboard',
     'log_out' => 'Uitloggen',
     'log_in' => 'Inloggen',
     'sign_up' => 'Registreren',

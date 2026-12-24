@@ -29,6 +29,7 @@ return [
     'profile_settings' => 'Impostazioni del Profilo',
     'my_stories' => 'Le mie storie',
     'admin_dashboard' => 'Pannello di Amministrazione',
+    'writer_dashboard' => 'Dashboard autore',
     'log_out' => 'Esci',
     'log_in' => 'Accedi',
     'sign_up' => 'Registrati',

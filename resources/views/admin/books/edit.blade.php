@@ -4,6 +4,29 @@
 @section('content')
 @php
     $isRtl = in_array(app()->getLocale(), ['ar', 'fa', 'ur'], true);
+    $canModerate = auth()->user()?->hasRole(['super-admin', 'editor']) ?? false;
+    $allowedStatuses = $canModerate
+        ? \App\Enums\ContentStatus::cases()
+        : array_values(array_filter(
+            \App\Enums\ContentStatus::cases(),
+            fn($s) => in_array($s->value, ['draft', 'pending'], true)
+        ));
+
+    $buildSelectStatuses = function (string $currentValue) use ($allowedStatuses) {
+        $items = collect($allowedStatuses)->keyBy(fn($s) => $s->value);
+        $currentEnum = \App\Enums\ContentStatus::tryFrom($currentValue);
+        if ($currentEnum && !$items->has($currentEnum->value)) {
+            $items->put($currentEnum->value, $currentEnum);
+        }
+        return $items->values();
+    };
+
+    $canUserEditStatus = function (string $currentValue) use ($canModerate): bool {
+        if ($canModerate) {
+            return true;
+        }
+        return in_array($currentValue, ['draft', 'pending'], true);
+    };
 @endphp
 
 <div class="container mx-auto pb-8 px-4 max-w-4xl">
@@ -106,15 +129,20 @@
                         $currentBookStatus = $book->status instanceof \App\Enums\ContentStatus
                             ? $book->status->value
                             : (string) ($book->status ?? \App\Enums\ContentStatus::DRAFT->value);
+                        $canEditBookStatus = $canUserEditStatus($currentBookStatus);
+                        $bookStatusOptions = $buildSelectStatuses(old('status', $currentBookStatus));
                     @endphp
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.book_status') }}</label>
-                        <select name="status" class="w-full rounded-lg border @error('status') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
-                            @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                        <select name="status"
+                                @unless($canEditBookStatus) disabled @endunless
+                                class="w-full rounded-lg border @error('status') border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition {{ $canEditBookStatus ? 'bg-white' : 'bg-slate-100 text-slate-600 cursor-not-allowed' }}">
+                            @foreach($bookStatusOptions as $statusCase)
                                 @php
                                     $statusText = match($statusCase->value) {
                                         'published' => __('pages/admin/books.status_published'),
                                         'pending'   => __('pages/admin/books.status_pending'),
+                                        'rejected'  => __('pages/admin/books.status_rejected'),
                                         default     => __('pages/admin/books.status_draft'),
                                     };
                                 @endphp
@@ -123,6 +151,9 @@
                                 </option>
                             @endforeach
                         </select>
+                        @unless($canEditBookStatus)
+                            <input type="hidden" name="status" value="{{ $currentBookStatus }}">
+                        @endunless
                         @error('status')
                             <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                         @enderror
@@ -226,6 +257,8 @@
                             $currentTransStatus = $translation?->status instanceof \App\Enums\ContentStatus
                                 ? $translation->status->value
                                 : (string) ($translation?->status ?? \App\Enums\ContentStatus::DRAFT->value);
+                            $canEditTransStatus = $canUserEditStatus($currentTransStatus);
+                            $transStatusOptions = $buildSelectStatuses(old("translations.{$localeCode}.status", $currentTransStatus));
                         @endphp
                         <!-- Slug & Translation Status -->
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -239,12 +272,15 @@
 
                             <div>
                                 <label class="block text-xs font-semibold text-slate-600 mb-1">{{ __('pages/admin/books.status_lang', ['lang' => $upperLocale]) }}</label>
-                                <select name="translations[{{ $localeCode }}][status]" class="w-full rounded-lg border @error("translations.{$localeCode}.status") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition bg-white">
-                                    @foreach(\App\Enums\ContentStatus::cases() as $statusCase)
+                                <select name="translations[{{ $localeCode }}][status]"
+                                        @unless($canEditTransStatus) disabled @endunless
+                                        class="w-full rounded-lg border @error("translations.{$localeCode}.status") border-red-500 bg-red-50/50 @else border-slate-300 @enderror focus:border-indigo-500 text-sm py-2 px-3 outline-none transition {{ $canEditTransStatus ? 'bg-white' : 'bg-slate-100 text-slate-600 cursor-not-allowed' }}">
+                                    @foreach($transStatusOptions as $statusCase)
                                         @php
                                             $statusText = match($statusCase->value) {
                                                 'published' => __('pages/admin/books.status_published'),
                                                 'pending'   => __('pages/admin/books.status_pending'),
+                                                'rejected'  => __('pages/admin/books.status_rejected'),
                                                 default     => __('pages/admin/books.status_draft'),
                                             };
                                         @endphp
@@ -253,11 +289,30 @@
                                         </option>
                                     @endforeach
                                 </select>
+                                @unless($canEditTransStatus)
+                                    <input type="hidden" name="translations[{{ $localeCode }}][status]" value="{{ $currentTransStatus }}">
+                                @endunless
                                 @error("translations.{$localeCode}.status")
                                     <p class="text-red-500 text-[11px] mt-1">{{ $message }}</p>
                                 @enderror
                             </div>
                         </div>
+
+                        @if(!empty($translation?->rejection_reason))
+                            <div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3 text-xs">
+                                <div class="font-semibold mb-1">Rejection Reason ({{ $upperLocale }})</div>
+                                <p class="leading-relaxed">{{ $translation->rejection_reason }}</p>
+                            </div>
+                        @endif
+
+                        @hasanyrole('super-admin|editor')
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Rejection Reason ({{ $upperLocale }}) — optional</label>
+                                <textarea name="translations[{{ $localeCode }}][rejection_reason]" rows="2"
+                                        class="w-full rounded-lg border border-slate-300 focus:border-rose-500 text-xs p-2.5 outline-none transition bg-white"
+                                        placeholder="Write rejection reason if status is rejected...">{{ old("translations.{$localeCode}.rejection_reason", $translation->rejection_reason ?? '') }}</textarea>
+                            </div>
+                        @endhasanyrole
 
                         <!-- Summary -->
                         <div>

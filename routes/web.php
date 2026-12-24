@@ -339,6 +339,16 @@ Route::group([
             Route::post('/articles-trans/{translation_id}/reject', [ArticleController::class, 'rejectTranslation'])
                 ->name('admin.articles-trans.reject');
 
+            // Book Translation Moderation
+            Route::get('/books/pending', [BookController::class, 'pending'])
+                ->name('admin.books.pending');
+            Route::get('books/pending-trans', [BookController::class, 'pendingTranslations'])
+                ->name('admin.books-trans.pending');
+            Route::post('books-trans/{translation_id}/approve', [BookController::class, 'approveTranslation'])
+                ->name('admin.books-trans.approve');
+            Route::post('books-trans/{translation_id}/reject', [BookController::class, 'rejectTranslation'])
+                ->name('admin.books-trans.reject');
+
             // حذف الترجمات والاعتماد/الرفض للأقسام الأربعة
             Route::delete('/articles-trans/{article_id}', [ArticleTranslationController::class, 'destroy'])->name('admin.articles-trans.destroy');
             Route::delete('/books/{book}', [BookController::class, 'destroy'])->name('admin.books.destroy');

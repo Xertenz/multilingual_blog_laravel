@@ -29,6 +29,7 @@ return [
     'profile_settings' => 'Paramètres du Profil',
     'my_stories' => 'Mes histoires',
     'admin_dashboard' => 'Tableau de Bord Admin',
+    'writer_dashboard' => 'Tableau de bord auteur',
     'log_out' => 'Se Déconnecter',
     'log_in' => 'Se Connecter',
     'sign_up' => 'S\'Inscrire',

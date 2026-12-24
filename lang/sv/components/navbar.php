@@ -29,6 +29,7 @@ return [
     'profile_settings' => 'Profilinställningar',
     'my_stories' => 'Mina berättelser',
     'admin_dashboard' => 'Adminpanel',
+    'writer_dashboard' => 'Författardashboard',
     'log_out' => 'Logga Ut',
     'log_in' => 'Logga In',
     'sign_up' => 'Registrera Dig',
